@@ -1,6 +1,6 @@
 [package]
 name = "object-rainbow-lamport-signature"
-version = "0.0.0-a.1"
+version = "0.0.0-a.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

@@ -2023,7 +2023,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-lamport-signature"
-version = "0.0.0-a.1"
+version = "0.0.0-a.0"
 dependencies = [
  "bitvec",
  "object-rainbow",
@@ -2103,7 +2103,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-sign"
-version = "0.0.0-a.1"
+version = "0.0.0-a.0"
 dependencies = [
  "futures-concurrency",
  "object-rainbow",
