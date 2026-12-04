@@ -1,0 +1,25 @@
+use std::sync::Arc;
+
+use object_rainbow::inline_extra::InlineExtra;
+
+use crate::*;
+
+#[derive(
+    Debug, ToOutput, InlineOutput, ListHashes, Topological, Tagged, Parse, ParseInline, PartialEq,
+)]
+pub struct InlineDynamic(
+    pub MappedExtra<MappedExtra<Arc<InlineValue>, Extra0>, InlineExtra<Arc<InlineSchema>>>,
+);
+
+impl InlineDynamic {
+    pub fn new(value: Arc<InlineValue>) -> Self {
+        Self(MappedExtra(
+            InlineExtra(value.canonical_extra()),
+            MappedExtra(Default::default(), value),
+        ))
+    }
+
+    pub fn value(&self) -> Arc<InlineValue> {
+        self.0.1.1.clone()
+    }
+}

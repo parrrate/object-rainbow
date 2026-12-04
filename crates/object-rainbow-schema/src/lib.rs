@@ -1,0 +1,1012 @@
+#![forbid(unsafe_code)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+#![cfg_attr(docsrs, doc(cfg_hide(doc)))]
+
+use std::{convert::Infallible, ops::Deref, sync::Arc};
+
+use object_rainbow::{
+    CanonicalExtra, Inline, InlineOutput, ListHashes, OptionParse, OptionParseInline, Output,
+    Parse, ParseAsInline, ParseInline, PointInput, ReflessInline, Tagged, ToCanonicalExtra,
+    ToOutput, Topological, Traversible, assert_impl,
+    extra_option::ExtraNoneOutput,
+    extras::Extras,
+    length_prefixed::LpVec,
+    map_extra::MappedExtra,
+    pod,
+    tuple_extra::{Extra0, Extra1},
+    tuple_of_arrays::try_divide,
+};
+
+#[cfg(feature = "_collections")]
+use self::collections::{CollectionSchema, CollectionValue};
+#[cfg(feature = "point")]
+use self::point::{PointSchema, ValuePoint};
+use self::{
+    array::{ArraySchema, ArrayValue},
+    map::InlineMap,
+    nt::NtValue,
+    numeric::{NumericSchema, NumericValue},
+    option::OptionValue,
+    sequence::SequenceValue,
+    variants::{EnumSchema, EnumValue},
+    zt::{ZtValue, zt_schema_default},
+};
+
+pub mod array;
+#[cfg(feature = "_collections")]
+pub mod collections;
+pub mod dynamic;
+pub mod map;
+pub mod nt;
+pub mod numeric;
+pub mod option;
+#[cfg(feature = "point")]
+pub mod point;
+pub mod sequence;
+pub mod variants;
+pub mod zt;
+
+pub trait AbstractSchema: ReflessInline + Traversible {
+    fn niche(&self) -> SchemaNiche;
+    fn none_output(&self, output: &mut (impl ?Sized + Output)) {
+        let niche = self.niche();
+        if niche.needs_tag() {
+            0xfeu8.to_output(output);
+        } else {
+            niche.to_output(output);
+        }
+    }
+}
+
+pub trait OptionSchema: AbstractSchema {
+    fn option(self: Arc<Self>) -> Self;
+}
+
+pub trait AbstractValue: ToOutput {
+    type Schema: AbstractSchema;
+    fn schema(&self) -> Self::Schema;
+    fn some_output(&self, output: &mut (impl ?Sized + Output)) {
+        if self.schema().niche().needs_tag() {
+            0xffu8.to_output(output);
+        }
+        self.to_output(output);
+    }
+}
+
+impl AbstractSchema for Infallible {
+    fn niche(&self) -> SchemaNiche {
+        match *self {}
+    }
+}
+
+pub trait IsUnit {
+    fn is_unit(&self) -> bool;
+}
+
+pub trait IsMap {
+    fn is_map(&self) -> bool;
+}
+
+impl DefaultIsMin for Infallible {
+    fn default_is_min(&self) -> bool {
+        match *self {}
+    }
+}
+
+pub trait DefaultIsMin {
+    fn default_is_min(&self) -> bool;
+}
+
+pub trait DefaultSchema<T: AbstractValue<Schema = Self>>: AbstractSchema {
+    fn default_value(&self) -> Option<T>;
+}
+
+pub trait SizeSchema {
+    fn size(&self) -> Option<u64>;
+}
+
+impl SizeSchema for Infallible {
+    fn size(&self) -> Option<u64> {
+        match *self {}
+    }
+}
+
+pub trait ItemSizeSchema {
+    fn item_size(&self) -> Option<u64>;
+}
+
+impl ItemSizeSchema for Infallible {
+    fn item_size(&self) -> Option<u64> {
+        match *self {}
+    }
+}
+
+pub trait AbstractCollection {
+    fn items(&self) -> Vec<Arc<InlineValue>>;
+}
+
+#[pod(no_copy, no_tagged, no_size, no_inline_output)]
+#[enumtag("char")]
+#[niche(tag)]
+#[parse(unchecked)]
+pub enum InlineSchema {
+    Never,
+    #[default]
+    Unit,
+    Option(Arc<Self>),
+    Point(
+        #[cfg(feature = "point")] PointSchema,
+        #[cfg(not(feature = "point"))] Infallible,
+    ),
+    Nt(Arc<Self>),
+    Concat(Arc<Self>, Arc<Self>),
+    Array(ArraySchema),
+    Numeric(NumericSchema),
+    Enum(EnumSchema<Self>),
+    Collection(
+        #[cfg(feature = "_collections")] CollectionSchema,
+        #[cfg(not(feature = "_collections"))] Infallible,
+    ),
+    Zt(Arc<TailSchema>),
+    InlineSchema,
+    TailSchema,
+    Map,
+}
+
+impl InlineOutput for InlineSchema {}
+impl Tagged for InlineSchema {}
+
+#[pod(no_copy, no_tagged, no_size, no_inline_output)]
+#[enumtag("char")]
+#[niche(tag)]
+#[parse(unchecked)]
+pub enum TailSchema {
+    #[default]
+    Cut,
+    Option(Arc<Self>),
+    Sequence(Arc<InlineSchema>),
+    Concat(Arc<InlineSchema>, Arc<Self>),
+    ToA(Arc<Self>, Arc<Self>),
+    Enum(EnumSchema<Self>),
+    Bytes,
+    String,
+}
+
+impl InlineOutput for TailSchema {}
+impl Tagged for TailSchema {}
+
+#[derive(Debug, ListHashes, Topological, PartialEq)]
+pub struct ValueToA(
+    pub MappedExtra<Arc<TailValue>, Extra0>,
+    pub MappedExtra<Arc<TailValue>, Extra1>,
+);
+
+impl ToOutput for ValueToA {
+    fn to_output(&self, output: &mut (impl ?Sized + Output)) {
+        self.0.to_output(output);
+        self.1.to_output(output);
+    }
+}
+
+impl Tagged for ValueToA {}
+
+impl<I: PointInput<Extra = (Arc<TailSchema>, Arc<TailSchema>)>> Parse<I> for ValueToA
+where
+    TailValue: Parse<I::WithExtra<Arc<TailSchema>>>,
+{
+    fn parse(input: I) -> object_rainbow::Result<Self> {
+        let (mut input, n) = input.remaining()?;
+        let (a, b) = input.extra().clone();
+        let ae = a
+            .item_size()
+            .ok_or_else(|| object_rainbow::error_parse!("no item size"))?;
+        let be = b
+            .item_size()
+            .ok_or_else(|| object_rainbow::error_parse!("no item size"))?;
+        let k = ae
+            .checked_add(be)
+            .ok_or_else(|| object_rainbow::error_parse!("no item size"))?;
+        let n = try_divide(
+            n,
+            k.try_into()
+                .map_err(|_| object_rainbow::Error::UnsupportedLength)?,
+        )?
+        .checked_mul(
+            ae.try_into()
+                .map_err(|_| object_rainbow::Error::UnsupportedLength)?,
+        )
+        .ok_or(object_rainbow::Error::UnsupportedLength)?;
+        Ok(Self(input.split_parse(n)?, input.parse()?))
+    }
+}
+
+#[derive(Debug, ToOutput, ParseAsInline, ListHashes, Topological, PartialEq)]
+#[rainbow(untagged)]
+pub enum InlineValue {
+    Unit,
+    Option(OptionValue<Self>),
+    #[cfg(feature = "point")]
+    Point(ValuePoint),
+    Nt(NtValue),
+    Concat(Arc<Self>, Arc<Self>),
+    Array(ArrayValue),
+    Numeric(NumericValue),
+    Enum(EnumValue<Self>),
+    #[cfg(feature = "_collections")]
+    Collection(CollectionValue),
+    Zt(ZtValue),
+    InlineSchema(Arc<InlineSchema>),
+    TailSchema(Arc<TailSchema>),
+    Map(Arc<InlineMap>),
+}
+
+impl InlineOutput for InlineValue {}
+impl Tagged for InlineValue {}
+
+#[derive(Debug, ToOutput, ListHashes, Topological, PartialEq)]
+#[rainbow(untagged)]
+pub enum TailValue {
+    Cut,
+    Option(OptionValue<Self>),
+    Sequence(SequenceValue),
+    Concat(Arc<InlineValue>, Arc<Self>),
+    ToA(ValueToA),
+    Enum(EnumValue<Self>),
+    Bytes(Vec<u8>),
+    String(String),
+}
+
+impl Tagged for TailValue {}
+
+#[derive(Clone)]
+pub enum SchemaNiche {
+    Zeroes(usize),
+    ZeroNoNiche(usize),
+    DecrByte(u8),
+    AndNiche(Arc<Self>, Arc<Self>),
+    NicheAnd(Arc<Self>, Arc<Self>),
+    NoNiche2(Arc<Self>, Arc<Self>),
+    HashNiche(u128),
+    Cut,
+    Repeat(Arc<Self>, u64),
+}
+
+impl ToOutput for SchemaNiche {
+    fn to_output(&self, output: &mut (impl ?Sized + Output)) {
+        match self {
+            Self::Zeroes(_) => {}
+            Self::ZeroNoNiche(_) => {}
+            Self::DecrByte(n) => n.to_output(output),
+            Self::AndNiche(a, b) => (a, b).to_output(output),
+            Self::NicheAnd(a, b) => (a, b).to_output(output),
+            Self::NoNiche2(a, b) => (a, b).to_output(output),
+            Self::HashNiche(n) => {
+                0u128.to_output(output);
+                n.to_output(output);
+            }
+            Self::Cut => {}
+            Self::Repeat(niche, n) => {
+                for _ in 0..*n {
+                    niche.to_output(output);
+                }
+            }
+        }
+    }
+}
+
+impl InlineOutput for SchemaNiche {}
+
+impl SchemaNiche {
+    pub fn point() -> Self {
+        Self::HashNiche(u128::MAX)
+    }
+
+    pub fn needs_tag(&self) -> bool {
+        match self {
+            Self::Zeroes(_) => false,
+            Self::ZeroNoNiche(_) => true,
+            Self::DecrByte(_) => false,
+            Self::AndNiche(_, _) => false,
+            Self::NicheAnd(_, _) => false,
+            Self::NoNiche2(_, _) => true,
+            Self::HashNiche(_) => false,
+            Self::Cut => true,
+            Self::Repeat(_, _) => true,
+        }
+    }
+
+    pub fn cut(&self) -> bool {
+        match self {
+            Self::Zeroes(_) => false,
+            Self::ZeroNoNiche(_) => false,
+            Self::DecrByte(_) => false,
+            Self::AndNiche(a, b) => a.cut() || b.cut(),
+            Self::NicheAnd(a, b) => a.cut() || b.cut(),
+            Self::NoNiche2(a, b) => a.cut() || b.cut(),
+            Self::HashNiche(_) => false,
+            Self::Cut => true,
+            Self::Repeat(_, _) => false,
+        }
+    }
+
+    pub fn concat(a: Arc<Self>, b: Arc<Self>) -> Self {
+        if a.cut() {
+            (*a).clone()
+        } else if a.needs_tag() {
+            if b.needs_tag() {
+                Self::NoNiche2(a, b)
+            } else {
+                Self::AndNiche(a, b)
+            }
+        } else {
+            Self::NicheAnd(a, b)
+        }
+    }
+
+    pub fn stop(self) -> Self {
+        if self.cut() {
+            self
+        } else {
+            Self::concat(Arc::new(self), Arc::new(Self::Cut))
+        }
+    }
+
+    pub fn repeat(self, n: u64) -> Self {
+        if n == 0 {
+            Self::ZeroNoNiche(0)
+        } else if n == 1 || self.cut() {
+            self
+        } else if self.needs_tag() {
+            Self::Repeat(Arc::new(self), n)
+        } else {
+            self.stop()
+        }
+    }
+
+    pub fn next(&self) -> Self {
+        match self {
+            Self::Zeroes(n) => Self::ZeroNoNiche(*n),
+            Self::ZeroNoNiche(n) => Self::ZeroNoNiche(*n),
+            Self::DecrByte(0) => Self::ZeroNoNiche(1),
+            Self::DecrByte(n) => Self::DecrByte(*n - 1),
+            Self::AndNiche(a, b) => Self::concat(a.clone(), Arc::new(b.next())),
+            Self::NicheAnd(a, b) => Self::concat(Arc::new(a.next()), b.clone()),
+            Self::NoNiche2(a, b) => Self::NoNiche2(a.clone(), b.clone()),
+            Self::HashNiche(0) => Self::ZeroNoNiche(32),
+            Self::HashNiche(n) => Self::HashNiche(*n - 1),
+            Self::Cut => Self::Cut,
+            Self::Repeat(niche, n) => Self::Repeat(niche.clone(), *n),
+        }
+    }
+
+    pub fn option(&self) -> Self {
+        if self.needs_tag() {
+            Self::DecrByte(0xfd).stop()
+        } else {
+            self.next()
+        }
+    }
+}
+
+impl AbstractSchema for InlineSchema {
+    fn niche(&self) -> SchemaNiche {
+        match self {
+            Self::Never => SchemaNiche::Zeroes(0),
+            Self::Unit => SchemaNiche::ZeroNoNiche(0),
+            Self::Option(schema) => schema.niche().option(),
+            Self::Point(_) => SchemaNiche::point(),
+            Self::Nt(schema) => schema.niche().option(),
+            Self::Concat(a, b) => SchemaNiche::concat(Arc::new(a.niche()), Arc::new(b.niche())),
+            Self::Array(schema) => schema.niche(),
+            Self::Numeric(schema) => schema.niche(),
+            Self::Enum(schema) => schema.niche(),
+            Self::Collection(schema) => schema.niche(),
+            Self::Zt(_) => SchemaNiche::Cut,
+            Self::InlineSchema => SchemaNiche::Cut,
+            Self::TailSchema => SchemaNiche::Cut,
+            Self::Map => SchemaNiche::Cut,
+        }
+    }
+}
+
+impl OptionSchema for InlineSchema {
+    fn option(self: Arc<Self>) -> Self {
+        Self::Option(self)
+    }
+}
+
+impl DefaultSchema<InlineValue> for InlineSchema {
+    fn default_value(&self) -> Option<InlineValue> {
+        match self {
+            Self::Never => None,
+            Self::Unit => Some(InlineValue::Unit),
+            Self::Option(schema) => Some(InlineValue::Option(OptionValue::none(schema.clone()))),
+            #[cfg(feature = "point")]
+            Self::Point(schema) => schema.default_value().map(From::from),
+            #[cfg(not(feature = "point"))]
+            Self::Point(_) => None,
+            Self::Nt(schema) => Some(InlineValue::Nt(NtValue {
+                extra: Extras(schema.clone()),
+                items: Default::default(),
+            })),
+            Self::Concat(a, b) => Some(InlineValue::Concat(
+                Arc::new(a.default_value()?),
+                Arc::new(b.default_value()?),
+            )),
+            Self::Array(schema) => schema.default_value().map(From::from),
+            Self::Numeric(schema) => schema.default_value().map(From::from),
+            Self::Enum(schema) => schema.default_value().map(From::from),
+            #[cfg(feature = "_collections")]
+            Self::Collection(schema) => schema.default_value().map(From::from),
+            #[cfg(not(feature = "_collections"))]
+            Self::Collection(_) => None,
+            Self::Zt(schema) => zt_schema_default(schema.clone()).map(From::from),
+            Self::InlineSchema => Some(InlineValue::InlineSchema(Arc::new(InlineSchema::Unit))),
+            Self::TailSchema => Some(InlineValue::TailSchema(Arc::new(TailSchema::Cut))),
+            Self::Map => None,
+        }
+    }
+}
+
+impl DefaultIsMin for InlineSchema {
+    fn default_is_min(&self) -> bool {
+        match self {
+            Self::Never => false,
+            Self::Unit => true,
+            Self::Option(_) => true,
+            Self::Point(_) => false,
+            Self::Nt(_) => true,
+            Self::Concat(a, b) => a.default_is_min() && b.default_is_min(),
+            Self::Array(schema) => schema.default_is_min(),
+            Self::Numeric(schema) => schema.default_is_min(),
+            Self::Enum(schema) => schema.default_is_min(),
+            Self::Collection(schema) => schema.default_is_min(),
+            Self::Zt(schema) => schema.default_is_min(),
+            Self::InlineSchema => false,
+            Self::TailSchema => false,
+            Self::Map => false,
+        }
+    }
+}
+
+impl AbstractValue for InlineValue {
+    type Schema = InlineSchema;
+    fn schema(&self) -> Self::Schema {
+        match self {
+            Self::Unit => InlineSchema::Unit,
+            Self::Option(o) => InlineSchema::Option(o.canonical_extra()),
+            #[cfg(feature = "point")]
+            Self::Point(p) => p.schema().into(),
+            Self::Nt(nt) => nt.schema(),
+            Self::Concat(a, b) => InlineSchema::Concat(Arc::new(a.schema()), Arc::new(b.schema())),
+            Self::Array(a) => a.schema().into(),
+            Self::Numeric(n) => n.schema().into(),
+            Self::Enum(e) => e.schema().into(),
+            #[cfg(feature = "_collections")]
+            Self::Collection(c) => c.schema().into(),
+            Self::Zt(z) => z.schema(),
+            Self::InlineSchema(_) => InlineSchema::InlineSchema,
+            Self::TailSchema(_) => InlineSchema::TailSchema,
+            Self::Map(_) => InlineSchema::Map,
+        }
+    }
+}
+
+impl CanonicalExtra for InlineValue {
+    type Extra = Arc<InlineSchema>;
+}
+
+impl ToCanonicalExtra for InlineValue {
+    fn canonical_extra(&self) -> Self::Extra {
+        Arc::new(self.schema())
+    }
+}
+
+impl AbstractSchema for TailSchema {
+    fn niche(&self) -> SchemaNiche {
+        match self {
+            Self::Cut => SchemaNiche::Cut,
+            Self::Option(schema) => schema.niche().option(),
+            Self::Sequence(_) => SchemaNiche::Cut,
+            Self::Concat(a, b) => SchemaNiche::concat(Arc::new(a.niche()), Arc::new(b.niche())),
+            Self::ToA(_, _) => SchemaNiche::Cut,
+            Self::Enum(schema) => schema.niche(),
+            Self::Bytes => SchemaNiche::Cut,
+            Self::String => SchemaNiche::Cut,
+        }
+    }
+}
+
+impl OptionSchema for TailSchema {
+    fn option(self: Arc<Self>) -> Self {
+        Self::Option(self)
+    }
+}
+
+impl DefaultSchema<TailValue> for TailSchema {
+    fn default_value(&self) -> Option<TailValue> {
+        match self {
+            Self::Cut => Some(TailValue::Cut),
+            Self::Option(schema) => Some(TailValue::Option(OptionValue::none(schema.clone()))),
+            Self::Sequence(schema) => Some(TailValue::Sequence((
+                Extras(schema.clone()),
+                Default::default(),
+            ))),
+            Self::Concat(a, b) => Some(TailValue::Concat(
+                Arc::new(a.default_value()?),
+                Arc::new(b.default_value()?),
+            )),
+            Self::ToA(a, b) => Some(TailValue::ToA(ValueToA(
+                Arc::new(a.default_value()?).into(),
+                Arc::new(b.default_value()?).into(),
+            ))),
+            Self::Enum(schema) => schema.default_value().map(From::from),
+            Self::Bytes => Some(TailValue::Bytes(Default::default())),
+            Self::String => Some(TailValue::String(Default::default())),
+        }
+    }
+}
+
+impl DefaultIsMin for TailSchema {
+    fn default_is_min(&self) -> bool {
+        match self {
+            Self::Cut => true,
+            Self::Option(_) => true,
+            Self::Sequence(_) => true,
+            Self::Concat(a, b) => a.default_is_min() && b.default_is_min(),
+            Self::ToA(_, _) => false,
+            Self::Enum(schema) => schema.default_is_min(),
+            Self::Bytes => true,
+            Self::String => true,
+        }
+    }
+}
+
+impl AbstractValue for TailValue {
+    type Schema = TailSchema;
+    fn schema(&self) -> Self::Schema {
+        match self {
+            Self::Cut => TailSchema::Cut,
+            Self::Option(o) => o.schema(),
+            Self::Sequence(s) => s.schema(),
+            Self::Concat(a, b) => TailSchema::Concat(Arc::new(a.schema()), Arc::new(b.schema())),
+            Self::ToA(ValueToA(a, b)) => {
+                TailSchema::ToA(Arc::new(a.schema()), Arc::new(b.schema()))
+            }
+            Self::Enum(e) => e.schema().into(),
+            Self::Bytes(_) => TailSchema::Bytes,
+            Self::String(_) => TailSchema::String,
+        }
+    }
+}
+
+impl CanonicalExtra for TailValue {
+    type Extra = Arc<TailSchema>;
+}
+
+impl ToCanonicalExtra for TailValue {
+    fn canonical_extra(&self) -> Self::Extra {
+        Arc::new(self.schema())
+    }
+}
+
+impl<
+    I: PointInput<
+            Extra = Arc<InlineSchema>,
+            WithExtra<Arc<InlineSchema>> = I,
+            WithExtra<Arc<TailSchema>> = J,
+        >,
+    J: PointInput<
+            Extra = Arc<TailSchema>,
+            WithExtra<Arc<InlineSchema>> = I,
+            WithExtra<Arc<TailSchema>> = J,
+        >,
+> ParseInline<I> for InlineValue
+{
+    fn parse_inline(input: &mut I) -> object_rainbow::Result<Self> {
+        let schema = input.extra().clone();
+        Ok(match &*schema {
+            InlineSchema::Never => match input.parse_inline::<Infallible>()? {},
+            InlineSchema::Unit => Self::Unit,
+            InlineSchema::Option(schema) => Self::Option(input.parse_inline_extra(schema.clone())?),
+            #[cfg(feature = "point")]
+            InlineSchema::Point(schema) => {
+                Self::Point(input.parse_inline_extra(schema.clone().schema)?)
+            }
+            #[cfg(not(feature = "point"))]
+            InlineSchema::Point(i) => match *i {},
+            InlineSchema::Nt(schema) => Self::Nt(input.parse_inline_extra(schema.clone())?),
+            InlineSchema::Concat(a, b) => Self::Concat(
+                input.parse_inline_extra(a.clone())?,
+                input.parse_inline_extra(b.clone())?,
+            ),
+            InlineSchema::Array(schema) => Self::Array(input.parse_inline_extra(schema.clone())?),
+            InlineSchema::Numeric(schema) => Self::Numeric(input.parse_inline_extra(*schema)?),
+            InlineSchema::Enum(schema) => Self::Enum(input.parse_inline_extra(schema.clone())?),
+            #[cfg(feature = "_collections")]
+            InlineSchema::Collection(schema) => {
+                Self::Collection(input.parse_inline_extra(schema.clone())?)
+            }
+            #[cfg(not(feature = "_collections"))]
+            InlineSchema::Collection(i) => match *i {},
+            InlineSchema::Zt(schema) => Self::Zt(input.parse_inline_extra(schema.clone())?),
+            InlineSchema::InlineSchema => Self::InlineSchema(input.parse_inline()?),
+            InlineSchema::TailSchema => Self::TailSchema(input.parse_inline()?),
+            InlineSchema::Map => Self::InlineSchema(input.parse_inline()?),
+        })
+    }
+}
+
+impl<I: PointInput<Extra = Arc<TailSchema>, WithExtra<Arc<TailSchema>> = I>> Parse<I> for TailValue
+where
+    InlineValue: ParseInline<I::WithExtra<Arc<InlineSchema>>>,
+{
+    fn parse(mut input: I) -> object_rainbow::Result<Self> {
+        let schema = input.extra().clone();
+        Ok(match &*schema {
+            TailSchema::Cut => Self::Cut,
+            TailSchema::Option(schema) => Self::Option(input.parse_extra(schema.clone())?),
+            TailSchema::Sequence(schema) => Self::Sequence(input.parse_extra(schema.clone())?),
+            TailSchema::Concat(a, b) => Self::Concat(
+                input.parse_inline_extra(a.clone())?,
+                input.parse_extra(b.clone())?,
+            ),
+            TailSchema::ToA(a, b) => Self::ToA(input.parse_extra((a.clone(), b.clone()))?),
+            TailSchema::Enum(schema) => Self::Enum(input.parse_extra(schema.clone())?),
+            TailSchema::Bytes => Self::Bytes(input.parse()?),
+            TailSchema::String => Self::Bytes(input.parse()?),
+        })
+    }
+}
+
+assert_impl!(
+    impl Inline for InlineSchema {}
+);
+assert_impl!(
+    impl ReflessInline for InlineSchema {}
+);
+assert_impl!(
+    impl Inline for TailSchema {}
+);
+assert_impl!(
+    impl ReflessInline for TailSchema {}
+);
+
+impl SizeSchema for InlineSchema {
+    fn size(&self) -> Option<u64> {
+        match self {
+            Self::Never => Some(0),
+            Self::Unit => Some(0),
+            Self::Option(schema) => {
+                if schema.niche().needs_tag() {
+                    if schema.size()? == 0 { Some(1) } else { None }
+                } else {
+                    schema.size()
+                }
+            }
+            Self::Point(_) => Some(32),
+            Self::Nt(_) => None,
+            Self::Concat(a, b) => a.size()?.checked_add(b.size()?),
+            Self::Array(schema) => schema.size(),
+            Self::Numeric(schema) => schema.size(),
+            Self::Enum(schema) => schema.size(),
+            #[cfg(feature = "_collections")]
+            Self::Collection(schema) => schema.size(),
+            #[cfg(not(feature = "_collections"))]
+            Self::Collection(i) => match *i {},
+            Self::Zt(_) => None,
+            Self::InlineSchema => None,
+            Self::TailSchema => None,
+            Self::Map => None,
+        }
+    }
+}
+
+impl ItemSizeSchema for TailSchema {
+    fn item_size(&self) -> Option<u64> {
+        match self {
+            Self::Cut => None,
+            Self::Option(_) => None,
+            Self::Sequence(schema) => schema.size(),
+            Self::Concat(_, _) => None,
+            Self::ToA(a, b) => a.item_size()?.checked_add(b.item_size()?),
+            Self::Enum(_) => None,
+            Self::Bytes => Some(1),
+            Self::String => None,
+        }
+    }
+}
+
+impl<T: AbstractValue + AbstractCollection> AbstractCollection for EnumValue<T> {
+    fn items(&self) -> Vec<Arc<InlineValue>> {
+        self.value.items()
+    }
+}
+
+impl AbstractCollection for InlineValue {
+    fn items(&self) -> Vec<Arc<InlineValue>> {
+        match self {
+            Self::Unit => Vec::new(),
+            Self::Option(value) => value.items(),
+            #[cfg(feature = "point")]
+            Self::Point(_) => Vec::new(),
+            Self::Nt(value) => value.items(),
+            Self::Concat(a, b) => [a.items(), b.items()].concat(),
+            Self::Array(value) => value.items(),
+            Self::Numeric(_) => Vec::new(),
+            Self::Enum(value) => value.items(),
+            #[cfg(feature = "_collections")]
+            Self::Collection(_) => Vec::new(),
+            Self::Zt(value) => value.items(),
+            Self::InlineSchema(_) => Vec::new(),
+            Self::TailSchema(_) => Vec::new(),
+            Self::Map(_) => Vec::new(),
+        }
+    }
+}
+
+impl AbstractCollection for ValueToA {
+    fn items(&self) -> Vec<Arc<InlineValue>> {
+        self.0
+            .items()
+            .into_iter()
+            .zip(self.1.items())
+            .map(|(a, b)| InlineValue::Concat(a, b))
+            .map(Arc::new)
+            .collect()
+    }
+}
+
+impl AbstractCollection for TailValue {
+    fn items(&self) -> Vec<Arc<InlineValue>> {
+        match self {
+            Self::Cut => Vec::new(),
+            Self::Option(value) => value.items(),
+            Self::Sequence(value) => value.items(),
+            Self::Concat(a, b) => [a.items(), b.items()].concat(),
+            Self::ToA(t) => t.items(),
+            Self::Enum(value) => value.items(),
+            Self::Bytes(bytes) => bytes
+                .iter()
+                .copied()
+                .map(NumericValue::U8)
+                .map(InlineValue::Numeric)
+                .map(Arc::new)
+                .collect(),
+            Self::String(string) => string
+                .chars()
+                .map(NumericValue::OpaqueChar)
+                .map(InlineValue::Numeric)
+                .map(Arc::new)
+                .collect(),
+        }
+    }
+}
+
+#[test]
+fn tuple_of_arrays() -> object_rainbow::Result<()> {
+    use object_rainbow::{ParseSlice, ParseSliceExtra};
+    let resolve = &(Arc::new(object_rainbow::TopoVec::new()) as _);
+    let schema = TailSchema::parse_slice(&[4, 2, 7, 0, 2, 7, 2], resolve)?;
+    let value = TailValue::parse_slice_extra(&[1, 2, 3, 4, 5, 6], resolve, &Arc::new(schema))?;
+    assert_eq!(
+        value,
+        TailValue::ToA(ValueToA(
+            MappedExtra(
+                Default::default(),
+                Arc::new(TailValue::Sequence((
+                    Extras(Arc::new(InlineSchema::Numeric(NumericSchema::U8))),
+                    vec![
+                        Arc::new(InlineValue::Numeric(NumericValue::U8(1))),
+                        Arc::new(InlineValue::Numeric(NumericValue::U8(2))),
+                    ]
+                ))),
+            ),
+            MappedExtra(
+                Default::default(),
+                Arc::new(TailValue::Sequence((
+                    Extras(Arc::new(InlineSchema::Numeric(NumericSchema::U16))),
+                    vec![
+                        Arc::new(InlineValue::Numeric(NumericValue::U16(0x0304))),
+                        Arc::new(InlineValue::Numeric(NumericValue::U16(0x0506))),
+                    ]
+                ))),
+            ),
+        )),
+    );
+    assert_eq!(
+        value.items(),
+        vec![
+            Arc::new(InlineValue::Concat(
+                Arc::new(InlineValue::Numeric(NumericValue::U8(1))),
+                Arc::new(InlineValue::Numeric(NumericValue::U16(0x0304))),
+            )),
+            Arc::new(InlineValue::Concat(
+                Arc::new(InlineValue::Numeric(NumericValue::U8(2))),
+                Arc::new(InlineValue::Numeric(NumericValue::U16(0x0506))),
+            )),
+        ],
+    );
+    Ok(())
+}
+
+#[test]
+fn toa_seq_equiv() -> object_rainbow::Result<()> {
+    use object_rainbow::{ParseAs, ParseAsExtra};
+    let toa_schema = [4, 2, 7, 0, 2, 7, 2].as_slice().parse_as()?;
+    let toa_value: TailValue = [1, 2, 3, 4, 5, 6].as_slice().parse_as_extra(&toa_schema)?;
+    let seq_schema = [2, 5, 7, 0, 7, 2].as_slice().parse_as()?;
+    let seq_value: TailValue = [1, 3, 4, 2, 5, 6].as_slice().parse_as_extra(&seq_schema)?;
+    assert_eq!(toa_value.items(), seq_value.items());
+    Ok(())
+}
+
+#[derive(
+    Debug, ToOutput, InlineOutput, ListHashes, Topological, Tagged, PartialEq, Parse, ParseInline,
+)]
+pub struct Shared<T>(pub Arc<T>);
+
+impl<T> Clone for Shared<T> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+impl<T> Deref for Shared<T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl<T: AbstractValue> ExtraNoneOutput<Arc<T::Schema>> for Shared<T> {
+    fn extra_some_output(&self, output: &mut (impl ?Sized + Output)) {
+        self.some_output(output);
+    }
+
+    fn extra_none_output(schema: &Arc<T::Schema>, output: &mut (impl ?Sized + Output)) {
+        schema.none_output(output);
+    }
+}
+
+impl<T: AbstractValue> ExtraNoneOutput<Arc<T::Schema>> for &Shared<T> {
+    fn extra_some_output(&self, output: &mut (impl ?Sized + Output)) {
+        self.some_output(output);
+    }
+
+    fn extra_none_output(schema: &Arc<T::Schema>, output: &mut (impl ?Sized + Output)) {
+        schema.none_output(output);
+    }
+}
+
+impl<T: AbstractValue + Parse<I>, I: PointInput<Extra = Arc<T::Schema>>> OptionParse<I>
+    for Shared<T>
+{
+    fn parse_option(mut input: I) -> object_rainbow::Result<Option<Self>> {
+        let schema = input.extra().clone();
+        let niche = schema.niche();
+        if niche.needs_tag() {
+            match input.parse_inline::<u8>()? {
+                0xff => Ok(Some(input.parse()?)),
+                0xfe => Ok(None),
+                _ => Err(object_rainbow::Error::OutOfBounds),
+            }
+        } else {
+            input.parse_compare(&niche.vec())
+        }
+    }
+}
+
+impl<T: AbstractValue + ParseInline<I>, I: PointInput<Extra = Arc<T::Schema>>> OptionParseInline<I>
+    for Shared<T>
+{
+    fn parse_option_inline(input: &mut I) -> object_rainbow::Result<Option<Self>> {
+        let schema = input.extra().clone();
+        let niche = schema.niche();
+        if niche.needs_tag() {
+            match input.parse_inline::<u8>()? {
+                0xff => Ok(Some(input.parse_inline()?)),
+                0xfe => Ok(None),
+                _ => Err(object_rainbow::Error::OutOfBounds),
+            }
+        } else {
+            input.parse_compare_inline(&niche.vec())
+        }
+    }
+}
+
+impl<T: AbstractValue> CanonicalExtra for Shared<T> {
+    type Extra = Arc<T::Schema>;
+}
+
+impl<T: AbstractValue> ToCanonicalExtra for Shared<T> {
+    fn canonical_extra(&self) -> Self::Extra {
+        Arc::new(self.schema())
+    }
+}
+
+impl IsUnit for InlineSchema {
+    fn is_unit(&self) -> bool {
+        match self {
+            Self::Never => false,
+            Self::Unit => true,
+            Self::Option(schema) if **schema == Self::Never => true,
+            Self::Option(_) => false,
+            Self::Point(_) => false,
+            Self::Nt(_) => false,
+            Self::Concat(a, b) => a.is_unit() && b.is_unit(),
+            Self::Array((n, schema)) => *n == 0 || schema.is_unit(),
+            Self::Numeric(_) => false,
+            Self::Enum(_) => false,
+            Self::Collection(_) => false,
+            Self::Zt(_) => false,
+            Self::InlineSchema => false,
+            Self::TailSchema => false,
+            Self::Map => false,
+        }
+    }
+}
+
+impl IsUnit for InlineValue {
+    fn is_unit(&self) -> bool {
+        self.schema().is_unit()
+    }
+}
+
+impl IsMap for InlineSchema {
+    fn is_map(&self) -> bool {
+        match self {
+            Self::Never => false,
+            Self::Unit => false,
+            Self::Option(_) => false,
+            Self::Point(_) => false,
+            Self::Nt(_) => false,
+            Self::Concat(a, b) => a.is_map() && b.is_unit() || a.is_unit() && b.is_map(),
+            Self::Array((n, schema)) => *n == 1 && schema.is_map(),
+            Self::Numeric(_) => false,
+            Self::Enum(_) => false,
+            Self::Collection(_) => false,
+            Self::Zt(_) => false,
+            Self::InlineSchema => false,
+            Self::TailSchema => false,
+            Self::Map => true,
+        }
+    }
+}
+
+impl IsUnit for TailSchema {
+    fn is_unit(&self) -> bool {
+        match self {
+            Self::Cut => true,
+            Self::Option(_) => false,
+            Self::Sequence(_) => false,
+            Self::Concat(a, b) => a.is_unit() && b.is_unit(),
+            Self::ToA(a, b) => a.is_unit() && b.is_unit(),
+            Self::Enum(_) => false,
+            Self::Bytes => false,
+            Self::String => false,
+        }
+    }
+}
+
+impl IsUnit for TailValue {
+    fn is_unit(&self) -> bool {
+        self.schema().is_map()
+    }
+}
+
+impl IsMap for TailSchema {
+    fn is_map(&self) -> bool {
+        match self {
+            Self::Cut => false,
+            Self::Option(_) => false,
+            Self::Sequence(_) => false,
+            Self::Concat(a, b) => a.is_map() && b.is_unit() || a.is_unit() && b.is_map(),
+            Self::ToA(a, b) => a.is_map() && b.is_unit() || a.is_unit() && b.is_map(),
+            Self::Enum(_) => false,
+            Self::Bytes => false,
+            Self::String => false,
+        }
+    }
+}

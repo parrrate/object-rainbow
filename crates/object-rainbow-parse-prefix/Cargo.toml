@@ -1,0 +1,12 @@
+[package]
+name = "object-rainbow-parse-prefix"
+version = "0.0.0-a.9"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "prefix compression for AMT in object-rainbow"
+
+[dependencies]
+object-rainbow.workspace = true

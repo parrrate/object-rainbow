@@ -1,0 +1,37 @@
+[package]
+name = "object-rainbow-cdc"
+version = "0.0.0-a.8"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "FastCDC for object-rainbow"
+
+[dependencies]
+object-rainbow.workspace = true
+object-rainbow-dirtree = { workspace = true, optional = true }
+object-rainbow-point.workspace = true
+
+async-fs = { workspace = true, optional = true }
+blocking = { workspace = true, optional = true }
+futures-util = { workspace = true, features = ["io", "std"] }
+pin-project.workspace = true
+sha2.workspace = true
+static_assertions.workspace = true
+
+[features]
+dirtree = ["fs", "dep:object-rainbow-dirtree"]
+fs = ["dep:async-fs", "dep:blocking"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dev-dependencies]
+rand.workspace = true
+smol.workspace = true
+
+[[example]]
+name = "file"
+required-features = ["fs"]

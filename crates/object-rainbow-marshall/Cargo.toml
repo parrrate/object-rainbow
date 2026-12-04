@@ -1,0 +1,28 @@
+[package]
+name = "object-rainbow-marshall"
+version = "0.0.0-a.17"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "serialized format for object-rainbow"
+
+[dependencies]
+object-rainbow.workspace = true
+object-rainbow-apply = { workspace = true, optional = true }
+object-rainbow-fetchall.workspace = true
+object-rainbow-local-map.workspace = true
+
+[features]
+apply = ["dep:object-rainbow-apply"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dev-dependencies]
+object-rainbow-point.workspace = true
+
+anyhow.workspace = true
+smol.workspace = true

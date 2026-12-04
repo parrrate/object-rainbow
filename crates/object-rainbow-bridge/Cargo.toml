@@ -1,0 +1,23 @@
+[package]
+name = "object-rainbow-bridge"
+version = "0.0.0-a.3"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "sending objects over network"
+
+[dependencies]
+object-rainbow.workspace = true
+
+async-executor.workspace = true
+flume.workspace = true
+futures-channel.workspace = true
+futures-util = { workspace = true, features = ["sink", "std"] }
+genawaiter-try-stream.workspace = true
+
+[dev-dependencies]
+object-rainbow-point.workspace = true
+
+smol.workspace = true

@@ -1,0 +1,22 @@
+[package]
+name = "object-rainbow-derive"
+version = "0.0.0-a.29"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "derive macros for object-rainbow"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+darling.workspace = true
+proc-macro2.workspace = true
+quote.workspace = true
+syn.workspace = true
+
+[dev-dependencies]
+object-rainbow = { version = "0.0.0-a.0", path = "../object-rainbow" }
+typenum.workspace = true

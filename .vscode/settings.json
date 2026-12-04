@@ -1,0 +1,10 @@
+{
+    "search.exclude": {
+        "**/Cargo.lock": true,
+        "**/target": true
+    },
+    "markdownlint.config": {
+        "MD042": false
+    },
+    "coverage-gutters.coverageBaseDir": "target/lcov"
+}

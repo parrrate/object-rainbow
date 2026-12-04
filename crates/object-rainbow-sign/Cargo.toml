@@ -1,0 +1,20 @@
+[package]
+name = "object-rainbow-sign"
+version = "0.0.0-a.1"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+object-rainbow.workspace = true
+
+futures-concurrency.workspace = true
+signature = { workspace = true, optional = true }
+
+[features]
+signature = ["dep:signature"]
+
+[package.metadata.tagit]
+skip = true

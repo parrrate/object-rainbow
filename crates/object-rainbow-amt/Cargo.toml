@@ -1,0 +1,31 @@
+[package]
+name = "object-rainbow-amt"
+version = "0.0.0-a.13"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "key-sorted distributed AMT"
+
+[dependencies]
+object-rainbow.workspace = true
+object-rainbow-apply = { workspace = true, optional = true }
+object-rainbow-array-map.workspace = true
+object-rainbow-parse-prefix.workspace = true
+object-rainbow-point.workspace = true
+
+futures-util = { workspace = true, features = ["std"] }
+genawaiter-try-stream.workspace = true
+
+[features]
+apply = ["dep:object-rainbow-apply"]
+bulk2 = ["get-mut"]
+get-mut = ["object-rainbow/nested-mut"]
+
+[dev-dependencies]
+object-rainbow = { workspace = true, features = ["owp-union"] }
+
+macro_rules_attribute.workspace = true
+smol.workspace = true
+smol-macros.workspace = true

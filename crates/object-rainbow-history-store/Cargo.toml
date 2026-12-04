@@ -1,0 +1,25 @@
+[package]
+name = "object-rainbow-history-store"
+version = "0.0.0-a.11"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "object-rainbow-{history+store} integration"
+
+[dependencies]
+object-rainbow.workspace = true
+object-rainbow-apply.workspace = true
+object-rainbow-history.workspace = true
+object-rainbow-store.workspace = true
+
+[dev-dependencies]
+object-rainbow-apply.workspace = true
+object-rainbow-history.workspace = true
+object-rainbow-store-opendal.workspace = true
+object-rainbow-trie = { workspace = true, features = ["apply"] }
+
+anyhow.workspace = true
+opendal.workspace = true
+smol.workspace = true
