@@ -78,6 +78,7 @@ impl<T> ToOutput for Json<T> {
     }
 }
 
+/// Requires [`Serialize`] because it checks that the bytes are in the canonical form.
 impl<T: DeserializeOwned + Serialize, I: ParseInput> Parse<I> for Json<T> {
     fn parse(input: I) -> object_rainbow::Result<Self> {
         let data = input.parse_all()?;
