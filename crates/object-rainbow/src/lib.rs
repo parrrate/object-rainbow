@@ -370,9 +370,7 @@ impl<T> ToOutput for dyn '_ + Fetch<T = T> {
 
 impl<T> InlineOutput for dyn '_ + Fetch<T = T> {}
 
-impl<T: Tagged> Tagged for dyn '_ + Fetch<T = T> {
-    const TAGS: Tags = T::TAGS;
-}
+impl<T: Tagged> Tagged for dyn '_ + Fetch<T = T> {}
 
 impl<T> PartialEq for dyn '_ + Fetch<T = T> {
     fn eq(&self, _: &Self) -> bool {
