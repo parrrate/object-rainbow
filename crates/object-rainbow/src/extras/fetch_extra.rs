@@ -15,6 +15,7 @@ pub trait ParseFetchInline<E: 'static + Clone>: ParseFetch<E> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, ToOutput, ListHashes, Topological, Size)]
+/// Use [`ParseFetch`] instead of [`Fetch`] and [`ParseFetchInline`] instead of [`ParseInline`].
 pub struct FetchExtra<F>(pub F);
 
 impl<
