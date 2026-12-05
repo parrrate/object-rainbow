@@ -103,6 +103,7 @@ impl<T: Component + Default + Apply<D>, D: Clone + Traversible> History<T, D> {
         Ok(())
     }
 
+    /// Latest pushed tree, or [`Default::default`] if `self` is [`History::ROOT`].
     pub async fn tree(&self) -> object_rainbow::Result<T> {
         Ok(self
             .0
