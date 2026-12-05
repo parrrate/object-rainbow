@@ -62,16 +62,6 @@ assert_impl!(
 );
 
 assert_impl!(
-    impl<Segment, File, Directory> Tagged for DirEntry<Segment, File, Directory>
-    where
-        Segment: Tagged,
-        File: Tagged,
-        Directory: Tagged,
-    {
-    }
-);
-
-assert_impl!(
     impl<Segment, File, Directory, E> Inline<E> for DirEntry<Segment, File, Directory>
     where
         Segment: Inline<E>,
