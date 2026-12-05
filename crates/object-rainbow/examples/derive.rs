@@ -24,16 +24,7 @@ enum Test<U, V, Y> {
 }
 
 #[derive(
-    Enum,
-    ToOutput,
-    InlineOutput,
-    ListHashes,
-    Topological,
-    Tagged,
-    Size,
-    Parse,
-    ParseInline,
-    MaybeHasNiche,
+    Enum, ToOutput, InlineOutput, ListHashes, Topological, Size, Parse, ParseInline, MaybeHasNiche,
 )]
 #[enumtag("Le<NonZero<u16>>")]
 enum Stuff<T> {
