@@ -50,7 +50,6 @@ impl<'a, B: 'a + ToOwned + Topological + ?Sized> Topological for Cow<'a, B> {
 
 impl<'a, B: 'a + ToOwned + Tagged + ?Sized> Tagged for Cow<'a, B> {
     const TAGS: crate::Tags = B::TAGS;
-    const HASH: crate::Hash = B::HASH;
 }
 
 impl<'a, B: 'a + ToOwned + Size + ?Sized> Size for Cow<'a, B> {
