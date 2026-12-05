@@ -40,8 +40,6 @@ impl<T: ParseInline<I>, I: ParseInput> ParseInline<I> for (T,) {
     }
 }
 
-impl<T: Tagged> Tagged for (T,) {}
-
 impl<T: Size> Size for (T,) {
     const SIZE: usize = T::SIZE;
     type Size = T::Size;
