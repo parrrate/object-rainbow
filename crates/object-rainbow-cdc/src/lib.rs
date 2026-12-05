@@ -121,6 +121,7 @@ impl Chunks {
 }
 
 #[pod(no_copy, no_default)]
+/// Reference to data, with known compactly stored length.
 pub struct Chunk {
     len_lower: u16,
     data: Point<Vec<u8>>,
