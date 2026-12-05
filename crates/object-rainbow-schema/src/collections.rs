@@ -26,7 +26,7 @@ pub enum CollectionSchema {
     ),
     AmtSet(
         #[cfg(feature = "amt")] ItemSchema,
-        #[cfg(not(feature = "amt"))] Infallible,
+        #[cfg(not(feature = "amt"))] !,
     ),
     HamtMap(
         #[cfg(feature = "hamt")] ItemSchema,
