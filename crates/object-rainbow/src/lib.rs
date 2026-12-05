@@ -1053,9 +1053,7 @@ pub trait Topological: ListHashes {
 
 /// Compile-time type information used to differentiate objects even when they have same serialised
 /// data. Typically empty.
-pub trait Tagged {
-    const TAGS: Tags = Tags(&[], &[]);
-}
+pub trait Tagged {}
 
 pub trait TagsHash {
     fn tags_hash(&self) -> Hash;
