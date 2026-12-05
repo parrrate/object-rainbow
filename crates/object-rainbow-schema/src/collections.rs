@@ -30,12 +30,9 @@ pub enum CollectionSchema {
     ),
     HamtMap(
         #[cfg(feature = "hamt")] ItemSchema,
-        #[cfg(not(feature = "hamt"))] Infallible,
-    ),
-    HamtSet(
-        #[cfg(feature = "hamt")] (),
         #[cfg(not(feature = "hamt"))] !,
     ),
+    HamtSet(#[cfg(feature = "hamt")] (), #[cfg(not(feature = "hamt"))] !),
 }
 
 impl AbstractSchema for CollectionSchema {
