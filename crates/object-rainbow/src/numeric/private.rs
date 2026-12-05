@@ -251,7 +251,6 @@ macro_rules! lebe {
         }
 
         impl Tagged for $n {}
-        impl Tagged for NonZero<$n> {}
         impl ListHashes for $n {}
         impl ListHashes for NonZero<$n> {}
         impl ListHashes for Le<$n> {}
