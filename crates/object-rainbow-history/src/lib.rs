@@ -95,6 +95,8 @@ impl<T: Component + Default + Apply<D>, D: Clone + Traversible> History<T, D> {
             .await
     }
 
+    /// Fast-forward `self` to `other`. `*self = other` but validated through
+    /// [`Self::check_forward`].
     pub async fn forward(&mut self, other: Self) -> object_rainbow::Result<()> {
         self.check_forward(&other).await?;
         *self = other;
