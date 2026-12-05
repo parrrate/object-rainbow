@@ -173,7 +173,6 @@ pub enum TailSchema {
 }
 
 impl InlineOutput for TailSchema {}
-impl Tagged for TailSchema {}
 
 #[derive(Debug, ListHashes, Topological, PartialEq)]
 pub struct ValueToA(
