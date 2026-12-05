@@ -832,7 +832,7 @@ pub trait ToOutput {
     }
 
     /// "Mangle hash" of the object. This is used to introduce runtime distinction between
-    /// data-identical objects similarly to compile-time [`Tagged::HASH`].
+    /// data-identical objects.
     fn mangle_hash(&self) -> Hash {
         Mangled(self).data_hash()
     }
