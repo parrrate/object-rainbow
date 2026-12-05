@@ -2113,7 +2113,6 @@ impl<T> ToOutput for dyn Send + Sync + ExtraFor<T> {
 
 impl<T: Tagged> Tagged for dyn Send + Sync + ExtraFor<T> {
     const TAGS: Tags = T::TAGS;
-    const HASH: Hash = T::HASH;
 }
 
 impl<T> Size for dyn Send + Sync + ExtraFor<T> {
