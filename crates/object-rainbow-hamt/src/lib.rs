@@ -782,7 +782,7 @@ mod private {
 }
 
 #[derive(
-    ToOutput, InlineOutput, Tagged, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
+    ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
 )]
 pub struct HamtMap<V>(Point<private::N32<V>>);
 
