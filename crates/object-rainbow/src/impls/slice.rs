@@ -18,8 +18,6 @@ impl<T: Topological> Topological for [T] {
     }
 }
 
-impl<T: Tagged> Tagged for [T] {}
-
 impl<T: ByteOrd + InlineOutput> ByteOrd for [T] {
     fn bytes_cmp(&self, other: &Self) -> Ordering {
         self.iter_bytes_cmp(other)
