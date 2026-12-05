@@ -148,7 +148,7 @@ impl<T: IntoIterator<Item = A> + FromIterator<A>, A: OptionParseInline<I>, I: Pa
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, ParseAsInline, Tagged)]
+#[derive(Debug, Clone, Copy, Default, ParseAsInline)]
 pub struct NtString<T>(pub T);
 
 impl<T: AsRef<str>> PartialEq for NtString<T> {
