@@ -4,6 +4,7 @@ pub mod array;
 pub mod fetch_extra;
 
 #[derive(Debug, Clone, ParseAsInline, PartialEq)]
+/// Only participates in [`ParseInline`] (and [`CanonicalExtra`]), by extracting the extra context.
 pub struct Extras<Extra>(pub Extra);
 
 impl<Extra> Deref for Extras<Extra> {
