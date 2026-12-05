@@ -97,7 +97,6 @@ enum Abc {
 }
 
 fn main() {
-    println!("{}", hex::encode(DeriveExample::<(), ()>::HASH));
     println!("{}", DeriveExample::<Be<u8>, Le<u8>>::SIZE);
     println!("{}", Test::<(), (), ()>::SIZE);
     println!("{}", Option::<Stuff<()>>::SIZE);
