@@ -12,7 +12,6 @@ impl InlineOutput for CString {}
 
 impl ListHashes for CString {}
 impl Topological for CString {}
-impl Tagged for CString {}
 
 impl<I: ParseInput> Parse<I> for CString {
     fn parse(input: I) -> crate::Result<Self> {
