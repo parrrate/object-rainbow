@@ -1,5 +1,3 @@
-#[cfg(not(feature = "point"))]
-use std::convert::Infallible;
 use std::{collections::BTreeSet, sync::Arc};
 
 use futures_concurrency::future::TryJoin;
@@ -21,7 +19,7 @@ use crate::{IsMap, point::ValuePoint};
 pub enum InlineMap {
     Point(
         #[cfg(feature = "point")] ValuePoint,
-        #[cfg(not(feature = "point"))] Infallible,
+        #[cfg(not(feature = "point"))] !,
     ),
     I,
     K1(InlineDynamic),
