@@ -1998,8 +1998,6 @@ impl<T> ToOutput for dyn Send + Sync + ExtraFor<T> {
     fn to_output(&self, _: &mut (impl ?Sized + Output)) {}
 }
 
-impl<T: Tagged> Tagged for dyn Send + Sync + ExtraFor<T> {}
-
 impl<T> Size for dyn Send + Sync + ExtraFor<T> {
     type Size = typenum::U0;
     const SIZE: usize = 0;
