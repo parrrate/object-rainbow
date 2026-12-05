@@ -22,7 +22,7 @@ pub type ItemSchema = Arc<InlineSchema>;
 pub enum CollectionSchema {
     AmtMap(
         #[cfg(feature = "amt")] KvSchema,
-        #[cfg(not(feature = "amt"))] Infallible,
+        #[cfg(not(feature = "amt"))] !,
     ),
     AmtSet(
         #[cfg(feature = "amt")] ItemSchema,
