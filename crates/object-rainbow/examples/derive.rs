@@ -8,7 +8,6 @@ use object_rainbow::{
 #[derive(
     ToOutput, InlineOutput, ListHashes, Topological, Tagged, Size, Parse, ParseInline, MaybeHasNiche,
 )]
-#[tags("example")]
 pub struct DeriveExample<A, B> {
     a: A,
     #[tags(skip)]
