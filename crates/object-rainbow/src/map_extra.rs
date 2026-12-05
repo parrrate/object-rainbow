@@ -6,7 +6,6 @@ use crate::*;
     Debug,
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     Clone,
