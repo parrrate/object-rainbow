@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Debug, Tagged, ListHashes, Topological, Clone)]
+#[derive(Debug, ListHashes, Topological, Clone)]
 pub struct WithRepr<T> {
     object: T,
     data: Vec<u8>,
