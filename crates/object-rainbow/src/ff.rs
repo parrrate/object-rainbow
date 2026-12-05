@@ -4,6 +4,7 @@ use crate::{decr_byte_niche::DecrByteNiche, *};
 
 #[pod(no_output, no_parse)]
 #[derive(ParseAsInline)]
+/// Serialises as `0xff`, has a niche of `0xfe`. `Option<Ff>` is largely equivalent to `Option<()>`.
 pub struct Ff;
 
 impl ToOutput for Ff {
