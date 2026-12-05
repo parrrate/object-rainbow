@@ -21,8 +21,7 @@ use std::{
 use object_rainbow::pod;
 use object_rainbow::{
     Address, ByteNode, FailFuture, Fetch, FetchBytes, Hash, ListHashes, Object, Output, Parse,
-    ParseInput, ParseSliceExtra, PointInput, Resolve, Singular, Tagged, ToOutput, Topological,
-    Traversible,
+    ParseInput, ParseSliceExtra, PointInput, Resolve, Singular, ToOutput, Topological, Traversible,
 };
 #[cfg(feature = "apply")]
 use object_rainbow_apply::Apply;
@@ -246,7 +245,6 @@ impl ToOutput for MarshalledRoot {
     }
 }
 
-impl Tagged for MarshalledRoot {}
 impl ListHashes for MarshalledRoot {}
 impl Topological for MarshalledRoot {}
 
