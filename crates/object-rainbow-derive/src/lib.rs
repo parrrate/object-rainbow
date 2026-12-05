@@ -1161,7 +1161,6 @@ pub fn derive_tagged(input: TokenStream) -> TokenStream {
         Ok(g) => g,
         Err(e) => return e.into_compile_error().into(),
     };
-    let tags = gen_tags(&input.data, &input.attrs, &mut errors);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let errors = errors.into_iter().map(|e| e.into_compile_error());
     let target = parse_for(&name, &input.attrs);
@@ -1169,9 +1168,7 @@ pub fn derive_tagged(input: TokenStream) -> TokenStream {
         #(#errors)*
 
         #[automatically_derived]
-        impl #impl_generics ::object_rainbow::Tagged for #target #ty_generics #where_clause {
-            const TAGS: ::object_rainbow::Tags = #tags;
-        }
+        impl #impl_generics ::object_rainbow::Tagged for #target #ty_generics #where_clause {}
     };
     TokenStream::from(output)
 }
@@ -1275,13 +1272,6 @@ fn bounds_tagged(
         }
     }
     Ok(generics)
-}
-
-fn gen_tags(data: &Data, attrs: &[Attribute], errors: &mut Vec<Error>) -> proc_macro2::TokenStream {
-    let _ = (data, attrs, errors);
-    quote! {
-        ::object_rainbow::Tags(&[], &[])
-    }
 }
 
 /// ```rust
