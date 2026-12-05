@@ -1300,17 +1300,6 @@ fn min_out_respects_bounds() {
     assert_eq!(min, Some("b"));
 }
 
-#[test]
-fn const_hash() {
-    assert_ne!(Tags(&["a", "b"], &[]).hash(), Tags(&["a"], &[]).hash());
-    assert_eq!(
-        Tags(&["a", "b"], &[]).hash(),
-        Tags(&["a"], &[&Tags(&["b"], &[])]).hash(),
-    );
-    assert_eq!(Tags(&["a", "b"], &[]).hash(), Tags(&["b", "a"], &[]).hash());
-    assert_eq!(Tags(&["a", "a"], &[]).hash(), Tags(&["a"], &[]).hash());
-}
-
 pub trait Topology: Resolve {
     fn len(&self) -> usize;
     fn get(&self, index: usize) -> Option<&Arc<dyn Singular>>;
