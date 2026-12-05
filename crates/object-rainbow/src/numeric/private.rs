@@ -250,7 +250,6 @@ macro_rules! lebe {
             type MnArray = SomeNiche<ZeroNiche<<Self as Size>::Size>>;
         }
 
-        impl Tagged for $n {}
         impl ListHashes for $n {}
         impl ListHashes for NonZero<$n> {}
         impl ListHashes for Le<$n> {}
