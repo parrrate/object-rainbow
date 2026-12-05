@@ -27,9 +27,7 @@ impl<A: Topological, B: Topological> Topological for (A, B) {
     }
 }
 
-impl<A: Tagged, B: Tagged> Tagged for (A, B) {
-    const TAGS: Tags = Tags(&[], &[&A::TAGS, &B::TAGS]);
-}
+impl<A: Tagged, B: Tagged> Tagged for (A, B) {}
 
 impl<A: Size, B: Size> Size for (A, B)
 where
@@ -92,9 +90,7 @@ impl<A: Topological, B: Topological, C: Topological> Topological for (A, B, C) {
     }
 }
 
-impl<A: Tagged, B: Tagged, C: Tagged> Tagged for (A, B, C) {
-    const TAGS: Tags = Tags(&[], &[&A::TAGS, &B::TAGS, &C::TAGS]);
-}
+impl<A: Tagged, B: Tagged, C: Tagged> Tagged for (A, B, C) {}
 
 impl<A: Size, B: Size, C: Size> Size for (A, B, C)
 where
@@ -170,9 +166,7 @@ impl<A: Topological, B: Topological, C: Topological, D: Topological> Topological
     }
 }
 
-impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged> Tagged for (A, B, C, D) {
-    const TAGS: Tags = Tags(&[], &[&A::TAGS, &B::TAGS, &C::TAGS, &D::TAGS]);
-}
+impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged> Tagged for (A, B, C, D) {}
 
 impl<A: Size, B: Size, C: Size, D: Size> Size for (A, B, C, D)
 where
@@ -270,9 +264,7 @@ impl<A: Topological, B: Topological, C: Topological, D: Topological, E: Topologi
     }
 }
 
-impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged, E: Tagged> Tagged for (A, B, C, D, E) {
-    const TAGS: Tags = Tags(&[], &[&A::TAGS, &B::TAGS, &C::TAGS, &D::TAGS, &E::TAGS]);
-}
+impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged, E: Tagged> Tagged for (A, B, C, D, E) {}
 
 impl<A: Size, B: Size, C: Size, D: Size, E: Size> Size for (A, B, C, D, E)
 where
@@ -411,10 +403,6 @@ impl<A: Topological, B: Topological, C: Topological, D: Topological, E: Topologi
 impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged, E: Tagged, F: Tagged> Tagged
     for (A, B, C, D, E, F)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[&A::TAGS, &B::TAGS, &C::TAGS, &D::TAGS, &E::TAGS, &F::TAGS],
-    );
 }
 
 impl<A: Size, B: Size, C: Size, D: Size, E: Size, F: Size> Size for (A, B, C, D, E, F)
@@ -594,18 +582,6 @@ impl<
 impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged, E: Tagged, F: Tagged, G: Tagged> Tagged
     for (A, B, C, D, E, F, G)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[
-            &A::TAGS,
-            &B::TAGS,
-            &C::TAGS,
-            &D::TAGS,
-            &E::TAGS,
-            &F::TAGS,
-            &G::TAGS,
-        ],
-    );
 }
 
 impl<A: Size, B: Size, C: Size, D: Size, E: Size, F: Size, G: Size> Size for (A, B, C, D, E, F, G)
@@ -821,19 +797,6 @@ impl<
 impl<A: Tagged, B: Tagged, C: Tagged, D: Tagged, E: Tagged, F: Tagged, G: Tagged, H: Tagged> Tagged
     for (A, B, C, D, E, F, G, H)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[
-            &A::TAGS,
-            &B::TAGS,
-            &C::TAGS,
-            &D::TAGS,
-            &E::TAGS,
-            &F::TAGS,
-            &G::TAGS,
-            &H::TAGS,
-        ],
-    );
 }
 
 impl<A: Size, B: Size, C: Size, D: Size, E: Size, F: Size, G: Size, H: Size> Size
@@ -1078,20 +1041,6 @@ impl<
     I: Tagged,
 > Tagged for (A, B, C, D, E, F, G, H, I)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[
-            &A::TAGS,
-            &B::TAGS,
-            &C::TAGS,
-            &D::TAGS,
-            &E::TAGS,
-            &F::TAGS,
-            &G::TAGS,
-            &H::TAGS,
-            &I::TAGS,
-        ],
-    );
 }
 
 impl<A: Size, B: Size, C: Size, D: Size, E: Size, F: Size, G: Size, H: Size, I: Size> Size
@@ -1355,21 +1304,6 @@ impl<
     J: Tagged,
 > Tagged for (A, B, C, D, E, F, G, H, I, J)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[
-            &A::TAGS,
-            &B::TAGS,
-            &C::TAGS,
-            &D::TAGS,
-            &E::TAGS,
-            &F::TAGS,
-            &G::TAGS,
-            &H::TAGS,
-            &I::TAGS,
-            &J::TAGS,
-        ],
-    );
 }
 
 impl<A: Size, B: Size, C: Size, D: Size, E: Size, F: Size, G: Size, H: Size, I: Size, J: Size> Size
@@ -1660,22 +1594,6 @@ impl<
     K: Tagged,
 > Tagged for (A, B, C, D, E, F, G, H, I, J, K)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[
-            &A::TAGS,
-            &B::TAGS,
-            &C::TAGS,
-            &D::TAGS,
-            &E::TAGS,
-            &F::TAGS,
-            &G::TAGS,
-            &H::TAGS,
-            &I::TAGS,
-            &J::TAGS,
-            &K::TAGS,
-        ],
-    );
 }
 
 impl<
@@ -1997,23 +1915,6 @@ impl<
     L: Tagged,
 > Tagged for (A, B, C, D, E, F, G, H, I, J, K, L)
 {
-    const TAGS: Tags = Tags(
-        &[],
-        &[
-            &A::TAGS,
-            &B::TAGS,
-            &C::TAGS,
-            &D::TAGS,
-            &E::TAGS,
-            &F::TAGS,
-            &G::TAGS,
-            &H::TAGS,
-            &I::TAGS,
-            &J::TAGS,
-            &K::TAGS,
-            &L::TAGS,
-        ],
-    );
 }
 
 impl<
