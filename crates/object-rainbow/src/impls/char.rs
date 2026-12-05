@@ -57,7 +57,6 @@ impl<I: ParseInput> ParseInline<I> for char {
 }
 
 impl InlineOutput for char {}
-impl Tagged for char {}
 impl ListHashes for char {}
 impl Topological for char {}
 
