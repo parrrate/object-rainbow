@@ -2881,9 +2881,6 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
             ::core::default::Default,
         }
     };
-    let derive_tagged = quote! {
-        ::object_rainbow::Tagged,
-    };
     let yes_output = !no_output.into_inner();
     let yes_parse = !no_parse.into_inner();
     let yes_inline = !no_inline.into_inner();
@@ -2964,7 +2961,6 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
             #derive_to_output
             #derive_inline_output
             #derive_byte_ord
-            #derive_tagged
             ::object_rainbow::ListHashes,
             ::object_rainbow::Topological,
             #derive_parse
