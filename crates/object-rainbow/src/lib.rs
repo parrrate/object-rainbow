@@ -1204,8 +1204,6 @@ pub trait Component: InlineOutput + Traversible + Clone {}
 
 impl<T: InlineOutput + Traversible + Clone> Component for T {}
 
-pub struct Tags(pub &'static [&'static str], pub &'static [&'static Self]);
-
 pub trait Topology: Resolve {
     fn len(&self) -> usize;
     fn get(&self, index: usize) -> Option<&Arc<dyn Singular>>;
