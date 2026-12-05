@@ -110,6 +110,7 @@ impl<'r> Context<'r> {
     }
 }
 
+/// Construct a [`LocalMap`] from all the objects referred to by the provided one.
 pub async fn fetchall(object: &impl Traversible) -> object_rainbow::Result<LocalMap> {
     let mut map = LocalMap::new();
     {
