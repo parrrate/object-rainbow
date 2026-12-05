@@ -1,6 +1,7 @@
 use crate::*;
 
 #[pod]
+/// In-memory [`SingularFetch`] that return the object as is.
 pub struct Local<T>(pub T);
 
 impl<T> Deref for Local<T> {
