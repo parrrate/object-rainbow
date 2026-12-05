@@ -12,8 +12,8 @@ use genawaiter_try_stream::{Co, try_stream};
 use object_rainbow::nested_mut::{Borrower, LendTo, NestedMut};
 use object_rainbow::{
     Component, Enum, Equivalent, EquivalentFor, FailFuture, Inline, InlineOutput, ListHashes,
-    MaybeHasNiche, Parse, ParseInline, PointInput, Singular, Tagged, ToOutput, Topological,
-    Traversible, assert_impl,
+    MaybeHasNiche, Parse, ParseInline, PointInput, Singular, ToOutput, Topological, Traversible,
+    assert_impl,
     length_prefixed::LpBytes,
     map_extra::MappedExtra,
     streams::owp::{Owp, OwpBounds, OwpBoundsOwned, intersect},
@@ -37,7 +37,6 @@ mod private {
         Enum,
         ToOutput,
         InlineOutput,
-        Tagged,
         ListHashes,
         Topological,
         Parse,
