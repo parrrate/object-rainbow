@@ -8,7 +8,7 @@ use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Address, ExtraFor, FullHash, Hash, Inline, InlineOutput, ListHashes, MaybeHasNiche, Object,
     OptionalHash, Parse, ParseInline, ParseSlice, ParseSliceExtra, PointInput, PointVisitor,
-    ReflessInline, Resolve, Singular, SingularFetch, Size, Tagged, TagsHash, ToOutput, Topological,
+    ReflessInline, Resolve, Singular, SingularFetch, Size, TagsHash, ToOutput, Topological,
     Traversible, WithHash, addressed::ExtractResolve, assert_impl, derive_for_wrapped,
 };
 use object_rainbow_point::{Extras, Point};
@@ -334,7 +334,7 @@ struct StoredInner<S, E> {
 }
 
 #[derive(
-    ToOutput, InlineOutput, Tagged, Size, MaybeHasNiche, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
+    ToOutput, InlineOutput, Size, MaybeHasNiche, Clone, PartialEq, Eq, PartialOrd, Ord, Hash,
 )]
 pub struct Stored<S, T> {
     point: Point<T>,
