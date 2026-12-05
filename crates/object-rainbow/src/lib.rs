@@ -1211,80 +1211,8 @@ impl<T: InlineOutput + Traversible + Clone> Component for T {}
 
 pub struct Tags(pub &'static [&'static str], pub &'static [&'static Self]);
 
-const fn bytes_compare(l: &[u8], r: &[u8]) -> std::cmp::Ordering {
-    let mut i = 0;
-    while i < l.len() && i < r.len() {
-        if l[i] > r[i] {
-            return std::cmp::Ordering::Greater;
-        } else if l[i] < r[i] {
-            return std::cmp::Ordering::Less;
-        } else {
-            i += 1;
-        }
-    }
-    if l.len() > r.len() {
-        std::cmp::Ordering::Greater
-    } else if l.len() < r.len() {
-        std::cmp::Ordering::Less
-    } else {
-        std::cmp::Ordering::Equal
-    }
-}
-
-const fn str_compare(l: &str, r: &str) -> std::cmp::Ordering {
-    bytes_compare(l.as_bytes(), r.as_bytes())
-}
-
 impl Tags {
-    const fn min_out(&self, strict_min: Option<&str>, min: &mut Option<&'static str>) {
-        {
-            let mut i = 0;
-            while i < self.0.len() {
-                let candidate = self.0[i];
-                i += 1;
-                if let Some(strict_min) = strict_min
-                    && str_compare(candidate, strict_min).is_le()
-                {
-                    continue;
-                }
-                if let Some(min) = min
-                    && str_compare(candidate, min).is_ge()
-                {
-                    continue;
-                }
-                *min = Some(candidate);
-            }
-        }
-        {
-            let mut i = 0;
-            while i < self.1.len() {
-                self.1[i].min_out(strict_min, min);
-                i += 1;
-            }
-        }
-        if let Some(l) = min
-            && let Some(r) = strict_min
-        {
-            assert!(str_compare(l, r).is_gt());
-        }
-    }
-
-    const fn min(&self, strict_min: Option<&str>) -> Option<&'static str> {
-        let mut min = None;
-        self.min_out(strict_min, &mut min);
-        min
-    }
-
     const fn const_hash(&self, hasher: sha2_const::Sha256) -> sha2_const::Sha256 {
-        let mut last = None;
-        let mut i = 0;
-        while let Some(next) = self.min(last) {
-            i += 1;
-            if i > 1000 {
-                panic!("{}", next);
-            }
-            last = Some(next);
-        }
         hasher
     }
 
