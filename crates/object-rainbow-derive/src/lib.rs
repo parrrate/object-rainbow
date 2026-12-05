@@ -1161,11 +1161,8 @@ pub fn derive_tagged(input: TokenStream) -> TokenStream {
         Err(e) => return e.into_compile_error().into(),
     };
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
-    let errors = errors.into_iter().map(|e| e.into_compile_error());
     let target = parse_for(&name, &input.attrs);
     let output = quote! {
-        #(#errors)*
-
         #[automatically_derived]
         impl #impl_generics ::object_rainbow::Tagged for #target #ty_generics #where_clause {}
     };
