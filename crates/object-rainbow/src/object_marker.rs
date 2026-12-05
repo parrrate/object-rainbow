@@ -29,8 +29,6 @@ impl<T: ?Sized> ObjectMarker<T> {
     }
 }
 
-impl<T: ?Sized + Tagged> Tagged for ObjectMarker<T> {}
-
 impl<T: ?Sized> PartialEq for ObjectMarker<T> {
     fn eq(&self, other: &Self) -> bool {
         self.object == other.object
