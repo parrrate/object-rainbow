@@ -10,7 +10,6 @@ use object_rainbow::{
 )]
 pub struct DeriveExample<A, B> {
     a: A,
-    #[tags(skip)]
     b: B,
 }
 
