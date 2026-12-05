@@ -125,7 +125,7 @@ pub trait AbstractCollection {
     fn items(&self) -> Vec<Arc<InlineValue>>;
 }
 
-#[pod(no_copy, no_tagged, no_size, no_inline_output)]
+#[pod(no_copy, no_size, no_inline_output)]
 #[enumtag("char")]
 #[niche(tag)]
 #[parse(unchecked)]
