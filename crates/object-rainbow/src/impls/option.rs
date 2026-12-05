@@ -74,8 +74,6 @@ impl<T: Topological> Topological for Option<T> {
     }
 }
 
-impl<T: Tagged> Tagged for Option<T> {}
-
 impl<T: OptionPrefix, N: Unsigned> Size for Option<T>
 where
     (T::OptionPrefix, T):
