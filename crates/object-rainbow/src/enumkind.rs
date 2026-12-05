@@ -20,7 +20,6 @@ pub trait UsizeTag: Sized {
     InlineOutput,
     ListHashes,
     Topological,
-    Tagged,
     ParseAsInline,
     Size,
     MaybeHasNiche,
