@@ -12,7 +12,6 @@ mod hex;
     Debug,
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     ParseAsInline,
