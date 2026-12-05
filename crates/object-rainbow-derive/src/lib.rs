@@ -1005,7 +1005,7 @@ fn bounds_topological(
             .make_where_clause()
             .predicates
             .push(parse_quote_spanned! { name.span() =>
-                Self: #output_bound + ::object_rainbow::Tagged
+                Self: #output_bound
             });
     }
     for bound in wheres {
