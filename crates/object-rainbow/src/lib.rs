@@ -1165,7 +1165,7 @@ pub trait FullHash: ToOutput + ListHashes + TagsHash {
     }
 }
 
-impl<T: ?Sized + ToOutput + ListHashes + Tagged> FullHash for T {}
+impl<T: ?Sized + ToOutput + ListHashes> FullHash for T {}
 
 pub trait DefaultHash: FullHash + Default {
     fn default_hash() -> Hash {
