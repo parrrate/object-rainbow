@@ -2,7 +2,7 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(docsrs, doc(cfg_hide(doc)))]
 
-use std::{convert::Infallible, ops::Deref, sync::Arc};
+use std::{ops::Deref, sync::Arc};
 
 use object_rainbow::{
     CanonicalExtra, Inline, InlineOutput, ListHashes, OptionParse, OptionParseInline, Output,
@@ -73,7 +73,7 @@ pub trait AbstractValue: ToOutput {
     }
 }
 
-impl AbstractSchema for Infallible {
+impl AbstractSchema for ! {
     fn niche(&self) -> SchemaNiche {
         match *self {}
     }
