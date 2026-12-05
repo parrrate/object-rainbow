@@ -64,6 +64,8 @@ impl<T: Component + Default + Apply<D>, D: Clone + Traversible> History<T, D> {
         Ok(o)
     }
 
+    /// Validate that, assuming `self` is correct, `other` can be constructed by applying diffs
+    /// which are in it.
     pub async fn check_forward(&self, other: &Self) -> object_rainbow::Result<()> {
         other
             .0
