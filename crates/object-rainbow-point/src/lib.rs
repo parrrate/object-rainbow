@@ -14,7 +14,7 @@ use object_rainbow::{
     Address, ByteNode, ByteOrd, CanonicalExtra, DefaultHash, Equivalent, ExtraFor, FailFuture,
     Fetch, FetchBytes, FullHash, Hash, InlineOutput, ListHashes, MaybeHasNiche, OptionalHash,
     Output, Parse, ParseAsInline, ParseInline, PointInput, PointVisitor, Resolve, Singular,
-    SingularFetch, Size, Tagged, ToCanonicalExtra, ToOutput, Topological, Traversible,
+    SingularFetch, Size, ToCanonicalExtra, ToOutput, Topological, Traversible,
     addressed::{Addressed, AddressedBytes},
     extras::fetch_extra::{ParseFetch, ParseFetchInline},
     local_fetch::Local,
@@ -89,7 +89,7 @@ trait InnerCast: FetchBytes {
 
 impl<T: ?Sized + FetchBytes> InnerCast for T {}
 
-#[derive(ToOutput, InlineOutput, Tagged, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
+#[derive(ToOutput, InlineOutput, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
 pub struct RawPoint<T, Extra = ()> {
     extra: Extras<Extra>,
     inner: RawPointInner,
