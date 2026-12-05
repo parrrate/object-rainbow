@@ -88,7 +88,7 @@ pub mod with_repr;
 pub mod zero_terminated;
 
 /// SHA-256 hash size in bytes.
-pub const HASH_SIZE: usize = sha2_const::Sha256::DIGEST_SIZE;
+pub const HASH_SIZE: usize = 32;
 
 /// Address within a [`PointInput`].
 ///
