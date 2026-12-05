@@ -1175,7 +1175,7 @@ pub trait DefaultHash: FullHash + Default {
 
 impl<T: FullHash + Default> DefaultHash for T {}
 
-pub trait Traversible: 'static + Sized + Send + Sync + FullHash + Topological + Tagged {
+pub trait Traversible: 'static + Sized + Send + Sync + FullHash + Topological {
     fn local(self) -> Arc<dyn SingularFetch<T = Self>>
     where
         Self: Clone,
@@ -1184,7 +1184,7 @@ pub trait Traversible: 'static + Sized + Send + Sync + FullHash + Topological + 
     }
 }
 
-impl<T: 'static + Send + Sync + FullHash + Topological + Tagged> Traversible for T {}
+impl<T: 'static + Send + Sync + FullHash + Topological> Traversible for T {}
 
 pub trait Object<Extra = ()>: Traversible + for<'a> Parse<Input<'a, Extra>> {}
 
