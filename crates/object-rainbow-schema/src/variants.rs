@@ -67,7 +67,7 @@ impl From<EnumSchema<TailSchema>> for TailSchema {
     }
 }
 
-#[derive(Debug, ToOutput, InlineOutput, ListHashes, Topological, Tagged, PartialEq)]
+#[derive(Debug, ToOutput, InlineOutput, ListHashes, Topological, PartialEq)]
 pub struct EnumValue<T: AbstractValue> {
     pub kind: NumericValue,
     pub variants: Extras<Arc<LpVec<Arc<T::Schema>>>>,
