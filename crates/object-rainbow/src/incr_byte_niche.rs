@@ -4,6 +4,7 @@ use typenum::{B0, B1, IsLess, ToInt, U1, U255, U256};
 
 use crate::*;
 
+/// Niche with size `1` and value `K` that increments with each `None` level.
 pub struct IncrByteNiche<K>(K);
 
 pub trait NextNiche {
