@@ -1,6 +1,7 @@
 use crate::*;
 
 #[derive(Debug, ListHashes, Topological, Clone, Copy, Default, ParseAsInline)]
+/// [Parse]s the object from bytes extra.
 pub struct ParseExtra<T>(pub T);
 
 impl<T: ToOutput> ToOutput for ParseExtra<T> {
