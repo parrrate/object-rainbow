@@ -237,16 +237,7 @@ impl<E> StaticMap<(u8, (Prefix, E))> for StaticWithByte {
 pub type WithByte = SmExtra<StaticWithByte>;
 
 #[derive(
-    Debug,
-    ToOutput,
-    InlineOutput,
-    Tagged,
-    ListHashes,
-    Topological,
-    Parse,
-    ParseInline,
-    Clone,
-    Default,
+    Debug, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Clone, Default,
 )]
 pub struct WithBytes(pub LpBytes);
 
