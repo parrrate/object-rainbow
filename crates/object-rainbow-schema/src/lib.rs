@@ -155,7 +155,7 @@ pub enum InlineSchema {
 
 impl InlineOutput for InlineSchema {}
 
-#[pod(no_copy, no_tagged, no_size, no_inline_output)]
+#[pod(no_copy, no_size, no_inline_output)]
 #[enumtag("char")]
 #[niche(tag)]
 #[parse(unchecked)]
