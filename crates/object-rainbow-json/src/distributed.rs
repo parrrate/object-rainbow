@@ -2,8 +2,8 @@ use std::{collections::BTreeMap, num::NonZero};
 
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
-    Enum, InlineOutput, ListHashes, MaybeHasNiche, Parse, ParseInline, Tagged, ToOutput,
-    Topological, length_prefixed::LpString, numeric::Le,
+    Enum, InlineOutput, ListHashes, MaybeHasNiche, Parse, ParseInline, ToOutput, Topological,
+    length_prefixed::LpString, numeric::Le,
 };
 use object_rainbow_point::{IntoPoint, Point};
 use serde::{Deserialize, Serialize};
@@ -37,8 +37,6 @@ pub enum Distributed {
     Array(#[parse(unchecked)] Point<Vec<Self>>),
     Object(#[parse(unchecked)] Point<BTreeMap<LpString, Self>>),
 }
-
-impl Tagged for Distributed {}
 
 impl Distributed {
     pub async fn to_value(&self) -> object_rainbow::Result<serde_json::Value> {
