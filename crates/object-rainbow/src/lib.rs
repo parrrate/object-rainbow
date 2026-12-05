@@ -22,7 +22,7 @@ use futures_concurrency::future::TryJoin;
 use generic_array::{ArrayLength, GenericArray, functional::FunctionalSequence, sequence::Split};
 pub use object_rainbow_derive::{
     CanonicalExtra, Enum, InlineOutput, ListHashes, MaybeHasNiche, Parse, ParseAsInline,
-    ParseInline, Size, Tagged, ToCanonicalExtra, ToOutput, Topological, derive_for_wrapped, pod,
+    ParseInline, Size, ToCanonicalExtra, ToOutput, Topological, derive_for_wrapped, pod,
 };
 use sha2::{Digest, Sha256};
 #[doc(hidden)]
