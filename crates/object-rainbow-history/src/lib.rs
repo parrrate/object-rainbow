@@ -128,6 +128,7 @@ impl<T: Component + Default + Apply<D>, D: Clone + Traversible> History<T, D> {
         Ok(())
     }
 
+    /// Rebase `other` onto `self`.
     pub async fn rebase_other(&mut self, other: &Self) -> object_rainbow::Result<()> {
         let common_ancestor = self.0.common_ancestor(&[&other.0]).await?;
         let diff = other
