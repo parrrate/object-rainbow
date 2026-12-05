@@ -1329,8 +1329,6 @@ impl<T> ToOutput for dyn '_ + SingularFetch<T = T> {
 
 impl<T> InlineOutput for dyn '_ + SingularFetch<T = T> {}
 
-impl<T: Tagged> Tagged for dyn '_ + SingularFetch<T = T> {}
-
 impl<T> ListHashes for dyn '_ + SingularFetch<T = T> {
     fn list_hashes(&self, f: &mut (impl ?Sized + FnMut(Hash))) {
         f(self.hash());
