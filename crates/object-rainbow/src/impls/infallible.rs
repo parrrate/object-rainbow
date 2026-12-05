@@ -10,7 +10,7 @@ impl ToOutput for ! {
 
 impl InlineOutput for ! {}
 impl ListHashes for ! {}
-impl Topological for Infallible {}
+impl Topological for ! {}
 
 impl Size for Infallible {
     type Size = U0;
