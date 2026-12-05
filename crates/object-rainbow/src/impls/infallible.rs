@@ -9,7 +9,7 @@ impl ToOutput for ! {
 }
 
 impl InlineOutput for ! {}
-impl ListHashes for Infallible {}
+impl ListHashes for ! {}
 impl Topological for Infallible {}
 
 impl Size for Infallible {
