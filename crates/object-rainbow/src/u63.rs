@@ -36,7 +36,6 @@ impl ToOutput for U63 {
 }
 
 impl InlineOutput for U63 {}
-impl Tagged for U63 {}
 impl ListHashes for U63 {}
 impl Topological for U63 {}
 
