@@ -1,6 +1,7 @@
 use crate::*;
 
 #[derive(Debug, ParseAsInline, Clone, Copy, Default)]
+/// [`None`]-terminated sequence.
 pub struct Nt<T>(pub T);
 
 impl<T> PartialEq for Nt<T>
