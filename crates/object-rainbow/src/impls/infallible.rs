@@ -17,7 +17,7 @@ impl Size for ! {
     const SIZE: usize = 0;
 }
 
-impl MaybeHasNiche for Infallible {
+impl MaybeHasNiche for ! {
     type MnArray = SomeNiche<ZeroNiche<U0>>;
 }
 
