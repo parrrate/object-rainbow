@@ -14,6 +14,7 @@ pub trait ExtractResolve: FetchBytes {
 impl<T: ?Sized + FetchBytes> ExtractResolve for T {}
 
 #[derive(Clone, ToOutput, InlineOutput, ListHashes, Parse, ParseInline, Size, MaybeHasNiche)]
+/// [`Singular`] that naturally puts [`Address`] and [`Resolve`] together.
 pub struct AddressedBytes {
     pub address: Address,
     pub resolve: Arc<dyn Resolve>,
