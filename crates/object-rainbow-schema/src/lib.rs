@@ -6,8 +6,8 @@ use std::{convert::Infallible, ops::Deref, sync::Arc};
 
 use object_rainbow::{
     CanonicalExtra, Inline, InlineOutput, ListHashes, OptionParse, OptionParseInline, Output,
-    Parse, ParseAsInline, ParseInline, PointInput, ReflessInline, Tagged, ToCanonicalExtra,
-    ToOutput, Topological, Traversible, assert_impl,
+    Parse, ParseAsInline, ParseInline, PointInput, ReflessInline, ToCanonicalExtra, ToOutput,
+    Topological, Traversible, assert_impl,
     extra_option::ExtraNoneOutput,
     extras::Extras,
     length_prefixed::LpVec,

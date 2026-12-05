@@ -64,7 +64,6 @@ pub type HamtMapInner = HamtMap<Arc<InlineValue>>;
     InlineOutput,
     ListHashes,
     Topological,
-    Tagged,
     Parse,
     ParseInline,
     PartialEq,
