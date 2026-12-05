@@ -188,8 +188,6 @@ impl ToOutput for ValueToA {
     }
 }
 
-impl Tagged for ValueToA {}
-
 impl<I: PointInput<Extra = (Arc<TailSchema>, Arc<TailSchema>)>> Parse<I> for ValueToA
 where
     TailValue: Parse<I::WithExtra<Arc<TailSchema>>>,
