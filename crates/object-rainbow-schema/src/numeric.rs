@@ -30,7 +30,7 @@ pub enum NumericSchema {
     F16(!),
     F32,
     F64,
-    F128(Infallible),
+    F128(!),
     F256(Infallible),
     OpaqueChar,
     OpaqueBool,
