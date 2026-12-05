@@ -1,6 +1,7 @@
 use crate::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, ToOutput, Size)]
+/// Automatically give [`ListHashes`] and [`Topological`] to [`ReflessObject`]s.
 pub struct AssertRefless<T>(pub T);
 
 impl<T: ByteOrd> ByteOrd for AssertRefless<T> {
