@@ -19,7 +19,7 @@ pub enum NumericSchema {
     U128,
     I128,
     U256(!),
-    I256(Infallible),
+    I256(!),
     NzU8,
     NzU16,
     NzU32,
