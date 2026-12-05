@@ -34,6 +34,7 @@ impl<T, D> Clone for History<T, D> {
 }
 
 impl<T, D> History<T, D> {
+    /// [`History`] with no diffs so far.
     pub const ROOT: Self = Self(ChainTree::EMPTY);
 }
 
