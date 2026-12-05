@@ -1,6 +1,7 @@
 use crate::*;
 
 #[derive(Default, ListHashes, Topological, Clone, Copy)]
+/// Always serialise first. Serialise second when first is equal to [`Default::default`].
 pub struct DefaultChain<A, B>(A, B);
 
 impl<A, B: Default> DefaultChain<A, B> {
