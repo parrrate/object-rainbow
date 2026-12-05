@@ -128,9 +128,7 @@ impl<V: Send + Sync + Clone> Amt<u8> for DeepestLeaf<V> {
     }
 }
 
-#[derive(
-    Enum, ToOutput, InlineOutput, Tagged, ListHashes, Topological, Parse, ParseInline, Default,
-)]
+#[derive(Enum, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Default)]
 enum SubTree<T, K, V = <T as Amt<K>>::V> {
     Leaf(K, V),
     Sub(Point<T>),
