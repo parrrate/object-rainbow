@@ -434,7 +434,7 @@ enum TreeKind<T> {
     N8((N8<T>, H8<T>)),
 }
 
-#[derive(Tagged, ListHashes, Topological, Clone, ParseAsInline, PartialEq, Eq, Debug)]
+#[derive(ListHashes, Topological, Clone, ParseAsInline, PartialEq, Eq, Debug)]
 pub struct AppendTree<T> {
     len: u64,
     kind: TreeKind<T>,
