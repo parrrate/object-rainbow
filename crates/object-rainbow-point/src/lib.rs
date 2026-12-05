@@ -286,7 +286,7 @@ impl<U: 'static + Equivalent<T>, T: 'static, Extra> Equivalent<RawPoint<T, Extra
     }
 }
 
-#[derive(ParseAsInline, Tagged, ByteOrd)]
+#[derive(ParseAsInline, ByteOrd)]
 #[must_use]
 pub struct Point<T> {
     hash: OptionalHash,
