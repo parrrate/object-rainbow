@@ -7,7 +7,6 @@ use crate::{enumkind::UsizeTag, incr_byte_niche::IncrByteNiche, *};
 #[derive(
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     ParseAsInline,
