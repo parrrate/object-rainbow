@@ -1134,38 +1134,6 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> proc_macro2::TokenStream {
 }
 
 /// ```rust
-/// use object_rainbow::Tagged;
-///
-/// #[derive(Tagged)]
-/// struct Three<A, B, C> {
-///     a: A,
-///     b: B,
-///     c: C,
-/// }
-///
-/// object_rainbow::assert_impl!(
-///     impl<A, B, C> Tagged for Three<A, B, C>
-///     where
-///         A: Tagged,
-///         C: Tagged,
-///     {}
-/// );
-/// ```
-#[proc_macro_derive(Tagged, attributes(tags))]
-pub fn derive_tagged(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics;
-    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::Tagged for #target #ty_generics #where_clause {}
-    };
-    TokenStream::from(output)
-}
-
-/// ```rust
 /// use object_rainbow::Size;
 ///
 /// #[derive(Size)]
