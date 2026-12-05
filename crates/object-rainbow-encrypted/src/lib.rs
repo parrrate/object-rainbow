@@ -306,7 +306,7 @@ impl<K, D> FetchBytes for InnerFetch<K, D> {
     }
 }
 
-impl<K: Key, D: Fetch<T: Topological + Tagged>> Fetch for InnerFetch<K, D> {
+impl<K: Key, D: Fetch<T: Topological>> Fetch for InnerFetch<K, D> {
     type T = Encrypted<K, D::T>;
 
     fn fetch(&'_ self) -> FailFuture<'_, Self::T> {
