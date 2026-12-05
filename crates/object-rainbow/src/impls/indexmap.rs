@@ -60,9 +60,7 @@ impl<K: ParseInline<I> + Eq + std::hash::Hash, V: ParseInline<I>, I: ParseInput>
     }
 }
 
-impl<K: Tagged, V: Tagged> Tagged for IndexMap<K, V> {
-    const TAGS: Tags = Tags(&[], &[&K::TAGS, &V::TAGS]);
-}
+impl<K: Tagged, V: Tagged> Tagged for IndexMap<K, V> {}
 
 impl<K, V> PlainCollection for IndexMap<K, V> {}
 impl<K, V> VecLike for IndexMap<K, V> {}
