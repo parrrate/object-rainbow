@@ -12,7 +12,7 @@ impl InlineOutput for ! {}
 impl ListHashes for ! {}
 impl Topological for ! {}
 
-impl Size for Infallible {
+impl Size for ! {
     type Size = U0;
     const SIZE: usize = 0;
 }
