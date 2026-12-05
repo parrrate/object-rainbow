@@ -34,7 +34,7 @@ pub enum CollectionSchema {
     ),
     HamtSet(
         #[cfg(feature = "hamt")] (),
-        #[cfg(not(feature = "hamt"))] Infallible,
+        #[cfg(not(feature = "hamt"))] !,
     ),
 }
 
