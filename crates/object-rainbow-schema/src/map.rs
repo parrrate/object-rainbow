@@ -6,7 +6,7 @@ use futures_concurrency::future::TryJoin;
 #[cfg(feature = "point")]
 use object_rainbow::Fetch;
 use object_rainbow::{
-    Enum, InlineOutput, ListHashes, Parse, ParseInline, Tagged, ToOutput, Topological,
+    Enum, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological,
     extra_option::ExtraOption, map_extra::TryMap, u63::U63,
 };
 #[cfg(feature = "apply")]
@@ -36,8 +36,6 @@ pub enum InlineMap {
 }
 
 impl InlineOutput for InlineMap {}
-
-impl Tagged for InlineMap {}
 
 impl TryMap<Arc<InlineValue>> for InlineMap {
     type Mapped = Arc<InlineValue>;
