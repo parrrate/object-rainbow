@@ -4,9 +4,7 @@ use object_rainbow::inline_extra::InlineExtra;
 
 use crate::*;
 
-#[derive(
-    Debug, ToOutput, InlineOutput, ListHashes, Topological, Tagged, Parse, ParseInline, PartialEq,
-)]
+#[derive(Debug, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, PartialEq)]
 pub struct InlineDynamic(
     pub MappedExtra<MappedExtra<Arc<InlineValue>, Extra0>, InlineExtra<Arc<InlineSchema>>>,
 );
