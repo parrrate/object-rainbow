@@ -29,8 +29,6 @@ impl<T: ParseInline<I>, I: ParseInput> Parse<I> for Vec<T> {
     }
 }
 
-impl<T: Tagged> Tagged for Vec<T> {}
-
 impl<T: ByteOrd + InlineOutput> ByteOrd for Vec<T> {
     fn bytes_cmp(&self, other: &Self) -> Ordering {
         self.iter_bytes_cmp(other)
