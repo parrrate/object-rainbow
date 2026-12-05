@@ -1441,7 +1441,6 @@ impl<T> InlineOutput for dyn '_ + SingularFetch<T = T> {}
 
 impl<T: Tagged> Tagged for dyn '_ + SingularFetch<T = T> {
     const TAGS: Tags = T::TAGS;
-    const HASH: Hash = T::HASH;
 }
 
 impl<T> ListHashes for dyn '_ + SingularFetch<T = T> {
