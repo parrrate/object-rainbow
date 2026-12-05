@@ -274,7 +274,7 @@ fn fields_to_output(fields: &syn::Fields) -> proc_macro2::TokenStream {
             }
         }
         syn::Fields::Unit => quote! {
-            => {}
+            { .. } => {}
         },
     }
 }
