@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Debug, ParseAsInline, Clone, Copy, Default, Tagged)]
+#[derive(Debug, ParseAsInline, Clone, Copy, Default)]
 pub struct Nt<T>(pub T);
 
 impl<T> PartialEq for Nt<T>
