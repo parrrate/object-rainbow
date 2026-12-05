@@ -70,8 +70,6 @@ impl<T: ParseInline<I>, I: ParseInput> Parse<I> for VecDeque<T> {
     }
 }
 
-impl<T: Tagged> Tagged for VecDeque<T> {}
-
 impl<T: ByteOrd + InlineOutput> ByteOrd for VecDeque<T> {
     fn bytes_cmp(&self, other: &Self) -> Ordering {
         self.iter_bytes_cmp(other)
