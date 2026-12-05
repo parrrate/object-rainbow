@@ -2032,7 +2032,7 @@ impl<T> MaybeHasNiche for dyn Send + Sync + ExtraFor<T> {
 assert_impl!(
     impl<T, E> Inline<E> for Arc<dyn Send + Sync + ExtraFor<T>>
     where
-        T: Object<E> + Tagged,
+        T: Object<E>,
         E: 'static + Send + Sync + Clone + ExtraFor<T>,
     {
     }
