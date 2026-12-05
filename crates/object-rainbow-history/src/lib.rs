@@ -13,6 +13,8 @@ use object_rainbow_chain_tree::ChainTree;
 #[derive(
     ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
 )]
+/// [`ChainTree`] of diff/"tree" pairs where each next tree is formed by [`Apply`]ing that diff to
+/// the previous tree.
 pub struct History<T, D>(ChainTree<(T, D)>);
 
 assert_impl!(
