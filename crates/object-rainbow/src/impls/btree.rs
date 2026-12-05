@@ -64,8 +64,6 @@ impl<K: ParseInline<I> + Ord, V: ParseInline<I>, I: ParseInput> Parse<I> for BTr
     }
 }
 
-impl<K: Tagged, V: Tagged> Tagged for BTreeMap<K, V> {}
-
 impl<K: ByteOrd + InlineOutput, V: ByteOrd + InlineOutput> ByteOrd for BTreeMap<K, V> {
     fn bytes_cmp(&self, other: &Self) -> Ordering {
         self.iter_bytes_cmp(other)
