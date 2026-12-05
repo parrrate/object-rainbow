@@ -1,6 +1,7 @@
 use crate::*;
 
 #[derive(Debug, ListHashes, Topological, Clone)]
+/// Pre-serialises the object in-memory. Also compares byte-wise.
 pub struct WithRepr<T> {
     object: T,
     data: Vec<u8>,
