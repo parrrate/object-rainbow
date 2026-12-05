@@ -4,13 +4,13 @@ use futures_concurrency::future::TryJoin;
 use futures_core::Stream;
 use genawaiter_try_stream::try_stream;
 use object_rainbow::{
-    Inline, InlineOutput, ListHashes, MaybeHasNiche, Object, Parse, ParseInline, Size, Tagged,
-    ToOutput, Topological, Traversible, assert_impl,
+    Inline, InlineOutput, ListHashes, MaybeHasNiche, Object, Parse, ParseInline, Size, ToOutput,
+    Topological, Traversible, assert_impl,
 };
 use object_rainbow_append_tree::AppendTree;
 use object_rainbow_point::{IntoPoint, Point};
 
-#[derive(ToOutput, Tagged, ListHashes, Topological, Parse, Clone)]
+#[derive(ToOutput, ListHashes, Topological, Parse, Clone)]
 #[topology(recursive)]
 pub struct ChainNode<T> {
     #[parse(unchecked)]
