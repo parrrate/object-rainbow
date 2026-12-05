@@ -732,7 +732,6 @@ impl<'a, T: FullHash> PointMut<'a, T> {
     InlineOutput,
     ListHashes,
     Topological,
-    Tagged,
     Parse,
     ParseInline,
     CanonicalExtra,
