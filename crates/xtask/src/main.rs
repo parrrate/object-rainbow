@@ -304,10 +304,6 @@ fn per_n(n: usize) -> String {
             )],
         },
         Impl {
-            header: "Tagged".bound().header(n),
-            members: vec![],
-        },
-        Impl {
             header: "Size".bound().header(n).suffix(WhereFoldAdd { n }),
             members: vec![
                 Box::new("SIZE".co().add(n, "usize")),
