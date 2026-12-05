@@ -2,6 +2,7 @@ use crate::*;
 
 #[pod(no_copy, no_inline_output, no_parse, no_size, no_niche)]
 #[derive(ParseAsInline)]
+/// Array with its length encoded in the extra.
 pub struct RuntimeArray<T>(pub Vec<T>);
 
 impl<T> Deref for RuntimeArray<T> {
