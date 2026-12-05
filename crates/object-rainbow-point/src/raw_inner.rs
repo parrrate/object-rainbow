@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use object_rainbow::{
     Address, ByteNode, FailFuture, FetchBytes, Hash, InlineOutput, ListHashes, Output,
-    ParseAsInline, ParseInline, PointInput, Resolve, Singular, Tagged, ToOutput,
-    addressed::AddressedBytes,
+    ParseAsInline, ParseInline, PointInput, Resolve, Singular, ToOutput, addressed::AddressedBytes,
 };
 
 use crate::{FromInner, RawPoint};
@@ -55,8 +54,6 @@ impl<I: PointInput> ParseInline<I> for RawPointInner {
         Ok(Self::from_address(input.parse_inline()?, input.resolve()))
     }
 }
-
-impl Tagged for RawPointInner {}
 
 impl Singular for RawPointInner {
     fn hash(&self) -> Hash {
