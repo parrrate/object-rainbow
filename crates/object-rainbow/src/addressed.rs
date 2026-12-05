@@ -64,7 +64,6 @@ impl<I: PointInput> ParseInline<I> for Arc<dyn '_ + Singular> {
 #[derive(
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Parse,
     ParseInline,
