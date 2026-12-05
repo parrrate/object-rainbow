@@ -662,8 +662,6 @@ mod private {
                 }
             }
 
-            impl<V: Tagged> Tagged for $next<V> {}
-
             impl<V: InlineOutput> ToOutput for $next<V> {
                 fn to_output(&self, output: &mut (impl ?Sized + Output)) {
                     self.0.to_output(output);
