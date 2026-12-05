@@ -29,9 +29,7 @@ impl<T: ParseInline<I> + Eq + std::hash::Hash, I: ParseInput> Parse<I> for Index
     }
 }
 
-impl<T: Tagged> Tagged for IndexSet<T> {
-    const TAGS: Tags = T::TAGS;
-}
+impl<T: Tagged> Tagged for IndexSet<T> {}
 
 impl<T> PlainCollection for IndexSet<T> {}
 impl<T> VecLike for IndexSet<T> {}
