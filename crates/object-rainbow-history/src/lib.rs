@@ -5,13 +5,13 @@
 use futures_util::TryStreamExt;
 use object_rainbow::{
     Component, Inline, InlineOutput, ListHashes, MaybeHasNiche, Object, Parse, ParseInline, Size,
-    Tagged, ToOutput, Topological, Traversible, assert_impl,
+    ToOutput, Topological, Traversible, assert_impl,
 };
 use object_rainbow_apply::Apply;
 use object_rainbow_chain_tree::ChainTree;
 
 #[derive(
-    ToOutput, InlineOutput, Tagged, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
+    ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
 )]
 pub struct History<T, D>(ChainTree<(T, D)>);
 
