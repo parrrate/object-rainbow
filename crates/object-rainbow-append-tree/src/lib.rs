@@ -13,7 +13,6 @@ use typenum::{U256, Unsigned};
 struct Node<T, N, M> {
     _capacity: PhantomData<N>,
     _marker: PhantomData<M>,
-    #[tags(skip)]
     #[parse(unchecked)]
     #[topology(unchecked)]
     prev: Option<Point<Self>>,
