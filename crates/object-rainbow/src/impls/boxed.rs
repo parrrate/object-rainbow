@@ -44,8 +44,6 @@ impl<T: ?Sized + Topological> Topological for Box<T> {
     }
 }
 
-impl<T: ?Sized + Tagged> Tagged for Box<T> {}
-
 impl<T: ?Sized + Size> Size for Box<T> {
     const SIZE: usize = T::SIZE;
     type Size = T::Size;
