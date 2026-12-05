@@ -27,7 +27,7 @@ pub enum NumericSchema {
     NzU128,
     NzU256(!),
     F8(!),
-    F16(Infallible),
+    F16(!),
     F32,
     F64,
     F128(Infallible),
