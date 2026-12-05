@@ -82,7 +82,6 @@ pub struct KvValue<T> {
     InlineOutput,
     ListHashes,
     Topological,
-    Tagged,
     Parse,
     ParseInline,
     PartialEq,
