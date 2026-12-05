@@ -2,8 +2,7 @@ use std::sync::Arc;
 
 use object_rainbow::{
     AsAny, ExtraFor, Fetch, FetchBytes, Hash, ListHashes, Output, Parse, PointInput, PointVisitor,
-    Singular, SingularFetch, Tagged, ToOutput, Topological, Traversible,
-    object_marker::ObjectMarker,
+    Singular, SingularFetch, ToOutput, Topological, Traversible, object_marker::ObjectMarker,
 };
 
 pub trait ToOutputDyn {
@@ -112,7 +111,7 @@ impl<T: Traversible> TopologicalDyn for T {
 
 pub struct ParsedOpaque(pub Arc<dyn TraversibleDyn>);
 
-#[derive(ToOutput, Tagged, ListHashes, Topological, Clone)]
+#[derive(ToOutput, ListHashes, Topological, Clone)]
 pub struct Opaque(pub Arc<dyn TraversibleDyn>);
 
 impl<I: PointInput<Extra = Arc<dyn Send + Sync + ExtraFor<ParsedOpaque>>>> Parse<I> for Opaque {
