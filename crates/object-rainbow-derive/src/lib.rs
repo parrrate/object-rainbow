@@ -1173,104 +1173,12 @@ pub fn derive_tagged(input: TokenStream) -> TokenStream {
     TokenStream::from(output)
 }
 
-#[derive(Debug, FromMeta)]
-#[darling(derive_syn_parse)]
-struct FieldTagArgs {
-    #[darling(default)]
-    skip: bool,
-    replace: Option<Type>,
-}
-
 fn bounds_tagged(
-    mut generics: Generics,
+    generics: Generics,
     data: &Data,
     errors: &mut Vec<Error>,
 ) -> syn::Result<Generics> {
-    let g = &bounds_g(&generics);
-    match data {
-        Data::Struct(data) => {
-            for f in data.fields.iter() {
-                let mut skip = false;
-                let mut replace = Vec::new();
-                for attr in &f.attrs {
-                    if attr_str(attr).as_deref() == Some("tags") {
-                        match attr.parse_args::<FieldTagArgs>() {
-                            Ok(args) => {
-                                skip |= args.skip;
-                                replace.extend(args.replace);
-                            }
-                            Err(e) => {
-                                errors.push(e);
-                            }
-                        }
-                    }
-                }
-                if !replace.is_empty() {
-                    for replace in replace {
-                        generics.make_where_clause().predicates.push(
-                            parse_quote_spanned! { replace.span() =>
-                                #replace: ::object_rainbow::Tagged
-                            },
-                        );
-                    }
-                } else if !skip {
-                    let ty = &f.ty;
-                    if type_contains_generics(GContext { g, always: false }, ty) {
-                        generics.make_where_clause().predicates.push(
-                            parse_quote_spanned! { ty.span() =>
-                                #ty: ::object_rainbow::Tagged
-                            },
-                        );
-                    }
-                }
-            }
-        }
-        Data::Enum(data) => {
-            for v in data.variants.iter() {
-                for f in v.fields.iter() {
-                    let mut skip = false;
-                    let mut replace = Vec::new();
-                    for attr in &f.attrs {
-                        if attr_str(attr).as_deref() == Some("tags") {
-                            match attr.parse_args::<FieldTagArgs>() {
-                                Ok(args) => {
-                                    skip |= args.skip;
-                                    replace.extend(args.replace);
-                                }
-                                Err(e) => {
-                                    errors.push(e);
-                                }
-                            }
-                        }
-                    }
-                    if !replace.is_empty() {
-                        for replace in replace {
-                            generics.make_where_clause().predicates.push(
-                                parse_quote_spanned! { replace.span() =>
-                                    #replace: ::object_rainbow::Tagged
-                                },
-                            );
-                        }
-                    } else if !skip {
-                        let ty = &f.ty;
-                        if type_contains_generics(GContext { g, always: false }, ty) {
-                            generics.make_where_clause().predicates.push(
-                                parse_quote_spanned! { ty.span() =>
-                                    #ty: ::object_rainbow::Tagged
-                                },
-                            );
-                        }
-                    }
-                }
-            }
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
-        }
-    }
+    let _ = (data, errors);
     Ok(generics)
 }
 
