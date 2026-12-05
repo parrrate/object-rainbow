@@ -21,7 +21,7 @@ impl MaybeHasNiche for ! {
     type MnArray = SomeNiche<ZeroNiche<U0>>;
 }
 
-impl ByteOrd for Infallible {
+impl ByteOrd for ! {
     fn bytes_cmp(&self, _: &Self) -> Ordering {
         match *self {}
     }
