@@ -1083,7 +1083,7 @@ fn fields_traverse(fields: &syn::Fields) -> proc_macro2::TokenStream {
             }
         }
         syn::Fields::Unit => quote! {
-            => {}
+            { .. } => {}
         },
     }
 }
