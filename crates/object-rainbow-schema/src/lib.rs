@@ -599,7 +599,7 @@ impl<
     fn parse_inline(input: &mut I) -> object_rainbow::Result<Self> {
         let schema = input.extra().clone();
         Ok(match &*schema {
-            InlineSchema::Never => match input.parse_inline::<Infallible>()? {},
+            InlineSchema::Never => match input.parse_inline::<!>()? {},
             InlineSchema::Unit => Self::Unit,
             InlineSchema::Option(schema) => Self::Option(input.parse_inline_extra(schema.clone())?),
             #[cfg(feature = "point")]
