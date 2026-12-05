@@ -9,7 +9,6 @@ use std::{
     borrow::Cow,
     cell::Cell,
     cmp::Ordering,
-    convert::Infallible,
     future::ready,
     marker::PhantomData,
     ops::{Add, Deref, DerefMut, Sub},
