@@ -1155,10 +1155,7 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> proc_macro2::TokenStream {
 pub fn derive_tagged(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = input.ident;
-    let generics = match bounds_tagged(input.generics, &input.data) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
+    let generics = input.generics;
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let target = parse_for(&name, &input.attrs);
     let output = quote! {
@@ -1166,11 +1163,6 @@ pub fn derive_tagged(input: TokenStream) -> TokenStream {
         impl #impl_generics ::object_rainbow::Tagged for #target #ty_generics #where_clause {}
     };
     TokenStream::from(output)
-}
-
-fn bounds_tagged(generics: Generics, data: &Data) -> syn::Result<Generics> {
-    let _ = data;
-    Ok(generics)
 }
 
 /// ```rust
