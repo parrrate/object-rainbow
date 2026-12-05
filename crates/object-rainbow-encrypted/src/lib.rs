@@ -123,7 +123,7 @@ struct InnerHeader<K> {
 }
 
 impl<K: Key> InnerHeader<K> {
-    fn with<T: Topological + Tagged>(self, decrypted: T) -> object_rainbow::Result<Inner<K, T>> {
+    fn with<T: Topological>(self, decrypted: T) -> object_rainbow::Result<Inner<K, T>> {
         if self.tags != decrypted.tags_hash() {
             return Err(object_rainbow::error_consistency!("tags mismatch"));
         }
