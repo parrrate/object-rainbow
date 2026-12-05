@@ -1139,7 +1139,6 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> proc_macro2::TokenStream {
 /// #[derive(Tagged)]
 /// struct Three<A, B, C> {
 ///     a: A,
-///     #[tags(skip)]
 ///     b: B,
 ///     c: C,
 /// }
