@@ -79,7 +79,6 @@ impl<S: ExternalStore, K: Key> ExternalStore for EncryptedStore<S, K> {
 
 #[cfg(test)]
 mod test {
-    use std::convert::Infallible;
 
     use macro_rules_attribute::apply;
     use object_rainbow::{FullHash, Hash, ToOutput, WithHash};
@@ -128,7 +127,7 @@ mod test {
     struct InverseKey;
 
     impl Key for InverseKey {
-        type Error = Infallible;
+        type Error = !;
 
         fn encrypt(&self, data: &[u8]) -> Vec<u8> {
             data.iter().copied().map(|x| !x).collect()
