@@ -5,7 +5,7 @@ use futures_util::TryStreamExt;
 use object_rainbow::nested_mut::{Borrower, LendTo, NestedMut};
 use object_rainbow::{
     Component, Enum, Hash, Inline, InlineOutput, ListHashes, MaybeHasNiche, Output, Parse,
-    ParseInline, PointInput, PointVisitor, Singular, Size, SizeExt, Tagged, ToOutput, Topological,
+    ParseInline, PointInput, PointVisitor, Singular, Size, SizeExt, ToOutput, Topological,
     Traversible, assert_impl,
 };
 use object_rainbow_array_map::ArrayMap;
@@ -41,7 +41,7 @@ trait Amt<K>: Sized + Send {
         Self::V: PartialEq;
 }
 
-#[derive(ToOutput, Tagged, ListHashes, Topological, Parse, Clone)]
+#[derive(ToOutput, ListHashes, Topological, Parse, Clone)]
 /// what are you even doing at this point
 struct DeepestLeaf<V = ()>(ArrayMap<V>);
 
