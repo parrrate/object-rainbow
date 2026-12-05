@@ -1,6 +1,6 @@
 use crate::*;
 
-#[derive(Debug, Tagged, ListHashes, Topological, Clone, Copy, Default, ParseAsInline)]
+#[derive(Debug, ListHashes, Topological, Clone, Copy, Default, ParseAsInline)]
 pub struct ParseExtra<T>(pub T);
 
 impl<T: ToOutput> ToOutput for ParseExtra<T> {
