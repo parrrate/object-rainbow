@@ -45,6 +45,7 @@ impl<T, D> Default for History<T, D> {
 }
 
 impl<T, D> History<T, D> {
+    /// Same as [`History::ROOT`].
     pub const fn new() -> Self {
         Self::ROOT
     }
