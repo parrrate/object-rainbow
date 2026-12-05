@@ -26,8 +26,6 @@ impl<T: ?Sized + ListHashes> ListHashes for &T {
     }
 }
 
-impl<T: ?Sized + Tagged> Tagged for &T {}
-
 impl<T: ?Sized + Topological> Topological for &T {
     fn traverse(&self, visitor: &mut (impl ?Sized + PointVisitor)) {
         (**self).traverse(visitor);
