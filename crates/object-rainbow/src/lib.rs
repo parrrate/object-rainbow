@@ -1064,7 +1064,7 @@ pub trait TagsHash {
     fn tags_hash(&self) -> Hash;
 }
 
-impl<T: ?Sized + Tagged> TagsHash for T {
+impl<T: ?Sized> TagsHash for T {
     fn tags_hash(&self) -> Hash {
         Default::default()
     }
