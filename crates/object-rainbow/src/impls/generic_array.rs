@@ -25,8 +25,6 @@ impl<T: Topological, N: ArrayLength> Topological for GenericArray<T, N> {
     }
 }
 
-impl<T: Tagged, N: ArrayLength> Tagged for GenericArray<T, N> {}
-
 impl<T: Size, N: ArrayLength> Size for GenericArray<T, N>
 where
     N: Mul<T::Size, Output: Unsigned>,
