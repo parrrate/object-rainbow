@@ -44,8 +44,6 @@ impl ToOutput for dyn TraversibleDyn {
     }
 }
 
-impl Tagged for dyn TraversibleDyn {}
-
 impl ListHashes for dyn TraversibleDyn {
     fn list_hashes(&self, f: &mut (impl ?Sized + FnMut(Hash))) {
         self.list_hashes_dyn(&mut &mut *f);
