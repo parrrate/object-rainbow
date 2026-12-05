@@ -2,6 +2,7 @@ use typenum::{B0, B1, IsGreater, ToInt, U0, U1};
 
 use crate::*;
 
+/// Niche with size `1` and value `K` that decrements with each `None` level.
 pub struct DecrByteNiche<K>(K);
 
 pub trait NextNiche {
