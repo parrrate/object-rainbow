@@ -841,9 +841,7 @@ fn toa_seq_equiv() -> object_rainbow::Result<()> {
     Ok(())
 }
 
-#[derive(
-    Debug, ToOutput, InlineOutput, ListHashes, Topological, Tagged, PartialEq, Parse, ParseInline,
-)]
+#[derive(Debug, ToOutput, InlineOutput, ListHashes, Topological, PartialEq, Parse, ParseInline)]
 pub struct Shared<T>(pub Arc<T>);
 
 impl<T> Clone for Shared<T> {
