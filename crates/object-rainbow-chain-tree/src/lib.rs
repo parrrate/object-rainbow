@@ -74,7 +74,7 @@ impl<T: Clone + Traversible> ChainHandle<T> {
 }
 
 #[derive(
-    ToOutput, InlineOutput, Tagged, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
+    ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Size, MaybeHasNiche,
 )]
 pub struct ChainTree<T>(Option<Point<ChainNode<T>>>);
 
