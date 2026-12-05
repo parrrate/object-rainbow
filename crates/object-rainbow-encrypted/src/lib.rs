@@ -470,7 +470,7 @@ impl<K: 'static + Send + Sync + Clone> EncryptedExtra<K> for K {
 
 impl<
     K: Key,
-    T: Topological + Tagged,
+    T: Topological,
     Extra: 'static + Send + Sync + Clone + ExtraFor<T>,
     I: PointInput<Extra: EncryptedExtra<K, Extra = Extra>>,
 > Parse<I> for Encrypted<K, T>
