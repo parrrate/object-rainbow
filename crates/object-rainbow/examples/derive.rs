@@ -36,16 +36,7 @@ enum Stuff<T> {
 }
 
 #[derive(
-    Enum,
-    ToOutput,
-    InlineOutput,
-    ListHashes,
-    Topological,
-    Tagged,
-    Size,
-    Parse,
-    ParseInline,
-    MaybeHasNiche,
+    Enum, ToOutput, InlineOutput, ListHashes, Topological, Size, Parse, ParseInline, MaybeHasNiche,
 )]
 #[enumtag("bool")]
 enum Either<L, R> {
