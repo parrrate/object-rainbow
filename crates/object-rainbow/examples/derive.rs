@@ -50,7 +50,6 @@ enum Either<L, R> {
     InlineOutput,
     ListHashes,
     Topological,
-    Tagged,
     Size,
     Parse,
     ParseInline,
