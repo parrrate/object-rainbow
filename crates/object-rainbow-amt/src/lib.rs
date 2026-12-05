@@ -1532,17 +1532,7 @@ impl<K: Component, V: Component> FromIterator<(K, V)> for AmtMap<K, V> {
 }
 
 #[derive(
-    Debug,
-    Clone,
-    ToOutput,
-    InlineOutput,
-    Tagged,
-    ListHashes,
-    Topological,
-    Parse,
-    ParseInline,
-    PartialEq,
-    Eq,
+    Debug, Clone, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, PartialEq, Eq,
 )]
 pub struct AmtSet<T>(AmtMap<T, ()>);
 
