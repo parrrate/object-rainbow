@@ -30,7 +30,6 @@ pin-project.workspace = true
 ruchei-wakelist = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"], optional = true }
 sha2.workspace = true
-sha2-const.workspace = true
 thiserror.workspace = true
 typenum.workspace = true
 ulid = { workspace = true, optional = true }
