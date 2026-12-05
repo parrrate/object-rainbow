@@ -62,7 +62,7 @@ mod private {
         #[default]
         Empty,
         Leaf(WithPrefix<K>, MappedExtra<V, Extra1>),
-        Sub(#[tags(skip)] Point<Subs<K, V>>),
+        Sub(Point<Subs<K, V>>),
     }
 }
 
