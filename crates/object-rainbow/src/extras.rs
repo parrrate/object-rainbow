@@ -26,7 +26,6 @@ impl<I: PointInput> ParseInline<I> for Extras<I::Extra> {
     }
 }
 
-impl<Extra> Tagged for Extras<Extra> {}
 impl<Extra> ListHashes for Extras<Extra> {}
 impl<Extra> Topological for Extras<Extra> {}
 
