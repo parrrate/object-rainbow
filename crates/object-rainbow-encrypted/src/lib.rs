@@ -247,7 +247,7 @@ impl<'a, K: Key, V: PointVisitor> PointVisitor for RawVisit<'a, K, V> {
 
 impl<
     K: Key,
-    T: Topological + Tagged,
+    T: Topological,
     Extra: 'static + Send + Sync + Clone + ExtraFor<T>,
     I: PointInput<Extra = (K, Extra)>,
 > Parse<I> for Inner<K, T>
