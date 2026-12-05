@@ -1212,12 +1212,8 @@ impl<T: InlineOutput + Traversible + Clone> Component for T {}
 pub struct Tags(pub &'static [&'static str], pub &'static [&'static Self]);
 
 impl Tags {
-    const fn const_hash(&self, hasher: sha2_const::Sha256) -> sha2_const::Sha256 {
-        hasher
-    }
-
     const fn hash(&self) -> Hash {
-        Hash::from_sha256(self.const_hash(sha2_const::Sha256::new()).finalize())
+        Hash::from_sha256(sha2_const::Sha256::new().finalize())
     }
 }
 
