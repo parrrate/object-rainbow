@@ -14,16 +14,7 @@ pub struct DeriveExample<A, B> {
 }
 
 #[derive(
-    Enum,
-    ToOutput,
-    InlineOutput,
-    ListHashes,
-    Topological,
-    Tagged,
-    Size,
-    Parse,
-    ParseInline,
-    MaybeHasNiche,
+    Enum, ToOutput, InlineOutput, ListHashes, Topological, Size, Parse, ParseInline, MaybeHasNiche,
 )]
 #[enumtag("Le<u16>")]
 enum Test<U, V, Y> {
