@@ -2,13 +2,13 @@ use std::{fmt::Debug, future::ready, marker::PhantomData};
 
 use object_rainbow::{
     Component, Enum, ExtraFor, FullHash, Inline, InlineOutput, ListHashes, Object, Output, Parse,
-    ParseAsInline, ParseInline, ParseInput, PointInput, Tagged, ToOutput, Topological, Traversible,
+    ParseAsInline, ParseInline, ParseInput, PointInput, ToOutput, Topological, Traversible,
     assert_impl,
 };
 use object_rainbow_point::{IntoPoint, Point};
 use typenum::{U256, Unsigned};
 
-#[derive(ToOutput, InlineOutput, Tagged, ListHashes, Topological, Parse)]
+#[derive(ToOutput, InlineOutput, ListHashes, Topological, Parse)]
 #[topology(recursive)]
 struct Node<T, N, M> {
     _capacity: PhantomData<N>,
