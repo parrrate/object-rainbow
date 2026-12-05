@@ -241,7 +241,6 @@ pub enum InlineValue {
 }
 
 impl InlineOutput for InlineValue {}
-impl Tagged for InlineValue {}
 
 #[derive(Debug, ToOutput, ListHashes, Topological, PartialEq)]
 #[rainbow(untagged)]
