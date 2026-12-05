@@ -11,7 +11,6 @@ impl ToOutput for Ulid {
 
 impl InlineOutput for Ulid {}
 
-impl Tagged for Ulid {}
 impl ListHashes for Ulid {}
 impl Topological for Ulid {}
 
