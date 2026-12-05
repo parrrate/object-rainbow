@@ -27,8 +27,6 @@ impl<T: Topological, const N: usize> Topological for [T; N] {
     }
 }
 
-impl<T: Tagged, const N: usize> Tagged for [T; N] {}
-
 impl<T: Size, const N: usize> Size for [T; N]
 where
     typenum::generic_const_mappings::Const<N>:
