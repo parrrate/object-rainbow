@@ -1,5 +1,6 @@
 use crate::*;
 
+/// [`Parse`] objects that don't require immediate value of the extra, so those can be [`Fetch`]ed.
 pub trait ParseFetch<E: 'static + Clone>: Sized {
     fn parse_fetch<I: PointInput<Extra: Fetch<T = E>>>(input: I) -> Result<Self>;
 }
