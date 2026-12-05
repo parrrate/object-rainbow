@@ -96,7 +96,7 @@ impl From<&[u8]> for Prefix {
     }
 }
 
-#[derive(Debug, Tagged, ListHashes, Topological, Clone)]
+#[derive(Debug, ListHashes, Topological, Clone)]
 pub struct WithPrefix<T> {
     prefix: Prefix,
     value: T,
