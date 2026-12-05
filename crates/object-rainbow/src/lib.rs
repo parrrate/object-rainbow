@@ -1057,7 +1057,6 @@ pub trait Topological: ListHashes {
 /// data. Typically empty.
 pub trait Tagged {
     const TAGS: Tags = Tags(&[], &[]);
-    const HASH: Hash = Self::TAGS.hash();
 }
 
 pub trait TagsHash {
@@ -1210,12 +1209,6 @@ pub trait Component: InlineOutput + Traversible + Clone {}
 impl<T: InlineOutput + Traversible + Clone> Component for T {}
 
 pub struct Tags(pub &'static [&'static str], pub &'static [&'static Self]);
-
-impl Tags {
-    const fn hash(&self) -> Hash {
-        Hash::from_sha256(sha2_const::Sha256::new().finalize())
-    }
-}
 
 pub trait Topology: Resolve {
     fn len(&self) -> usize;
