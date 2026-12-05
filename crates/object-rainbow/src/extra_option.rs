@@ -4,6 +4,7 @@ use crate::{extras::Extras, *};
     Enum, Debug, Clone, PartialEq, ListHashes, Topological, CanonicalExtra, ToCanonicalExtra,
 )]
 #[rainbow(untagged)]
+/// [`Option`] that implements [`CanonicalExtra`].
 pub enum ExtraOption<T, E = ()> {
     Some(T),
     None(Extras<E>),
