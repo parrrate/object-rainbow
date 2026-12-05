@@ -25,7 +25,7 @@ use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Address, ByteNode, Error, ExtraFor, FailFuture, Fetch, FetchBytes, Hash, ListHashes, Parse,
     ParseInline, ParseSliceExtra, PointInput, PointVisitor, Resolve, Singular, SingularFetch,
-    Tagged, TagsHash, ToOutput, TopoVec, Topological, Traversible,
+    TagsHash, ToOutput, TopoVec, Topological, Traversible,
     addressed::ExtractResolve,
     derive_for_wrapped,
     fn_fetch::{FnFetch, closure_fetch},
@@ -486,8 +486,6 @@ impl<
         Ok(Self { inner })
     }
 }
-
-impl<K, T> Tagged for Encrypted<K, T> {}
 
 type Extracted =
     Vec<std::pin::Pin<Box<dyn Future<Output = Result<Arc<dyn Singular>, Error>> + Send + 'static>>>;
