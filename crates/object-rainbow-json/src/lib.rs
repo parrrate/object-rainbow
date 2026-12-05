@@ -5,8 +5,8 @@
 use std::{ops::Deref, sync::Arc};
 
 use object_rainbow::{
-    InlineOutput, ListHashes, MaybeHasNiche, Output, Parse, ParseInput, Size, SomeNiche, Tagged,
-    ToOutput, Topological, TryDefault, ZeroNiche,
+    InlineOutput, ListHashes, MaybeHasNiche, Output, Parse, ParseInput, Size, SomeNiche, ToOutput,
+    Topological, TryDefault, ZeroNiche,
 };
 use serde::{Serialize, de::DeserializeOwned};
 
@@ -94,7 +94,6 @@ impl<T: DeserializeOwned + Serialize, I: ParseInput> Parse<I> for Json<T> {
 
 impl<T> ListHashes for Json<T> {}
 impl<T> Topological for Json<T> {}
-impl<T> Tagged for Json<T> {}
 
 impl InlineOutput for Json<()> {}
 
