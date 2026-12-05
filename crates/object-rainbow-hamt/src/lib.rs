@@ -5,8 +5,8 @@ use futures_util::TryStreamExt;
 use object_rainbow::nested_mut::{Borrower, LendTo, NestedMut};
 use object_rainbow::{
     Component, Enum, Hash, Inline, InlineOutput, ListHashes, MaybeHasNiche, Output, Parse,
-    ParseInline, PointInput, PointVisitor, Singular, Size, SizeExt, Tagged, Tags, ToOutput,
-    Topological, Traversible, assert_impl,
+    ParseInline, PointInput, PointVisitor, Singular, Size, SizeExt, Tagged, ToOutput, Topological,
+    Traversible, assert_impl,
 };
 use object_rainbow_array_map::ArrayMap;
 use object_rainbow_point::{IntoPoint, Point};
@@ -662,9 +662,7 @@ mod private {
                 }
             }
 
-            impl<V: Tagged> Tagged for $next<V> {
-                const TAGS: Tags = V::TAGS;
-            }
+            impl<V: Tagged> Tagged for $next<V> {}
 
             impl<V: InlineOutput> ToOutput for $next<V> {
                 fn to_output(&self, output: &mut (impl ?Sized + Output)) {
