@@ -426,7 +426,7 @@ impl<T: Amt<K, V: Clone> + Clone + Traversible, K: Send + Sync + PartialEq + Clo
     }
 }
 
-#[derive(ToOutput, Tagged, ListHashes, Topological, Parse)]
+#[derive(ToOutput, ListHashes, Topological, Parse)]
 struct SetNode<T, K, V = <T as Amt<K>>::V>(ArrayMap<SubTree<T, K, V>>);
 
 impl<T, K: Clone, V: Clone> Clone for SetNode<T, K, V> {
