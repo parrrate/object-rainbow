@@ -2,7 +2,7 @@ use typenum::U0;
 
 use crate::*;
 
-impl ToOutput for Infallible {
+impl ToOutput for ! {
     fn to_output(&self, _: &mut (impl ?Sized + Output)) {
         match *self {}
     }
