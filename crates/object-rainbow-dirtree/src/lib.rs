@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
 use object_rainbow::{
-    Enum, Inline, InlineOutput, ListHashes, Parse, ParseInline, PointInput, Tagged, ToOutput,
-    Topological, Traversible, assert_impl,
+    Enum, Inline, InlineOutput, ListHashes, Parse, ParseInline, PointInput, ToOutput, Topological,
+    Traversible, assert_impl,
 };
 use object_rainbow_amt::AmtMap;
 
 #[derive(
-    Debug, Enum, ToOutput, InlineOutput, ListHashes, Tagged, Topological, Parse, ParseInline, Clone,
+    Debug, Enum, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, Clone,
 )]
 #[output(bound = "Segment: InlineOutput")]
 #[hashes(bound = "Segment: ListHashes")]
