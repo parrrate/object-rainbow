@@ -105,7 +105,7 @@ pub trait SizeSchema {
     fn size(&self) -> Option<u64>;
 }
 
-impl SizeSchema for Infallible {
+impl SizeSchema for ! {
     fn size(&self) -> Option<u64> {
         match *self {}
     }
