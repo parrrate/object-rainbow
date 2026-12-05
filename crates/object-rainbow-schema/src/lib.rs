@@ -87,7 +87,7 @@ pub trait IsMap {
     fn is_map(&self) -> bool;
 }
 
-impl DefaultIsMin for Infallible {
+impl DefaultIsMin for ! {
     fn default_is_min(&self) -> bool {
         match *self {}
     }
