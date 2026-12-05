@@ -28,7 +28,6 @@ impl<T: ?Sized + ListHashes> ListHashes for &T {
 
 impl<T: ?Sized + Tagged> Tagged for &T {
     const TAGS: Tags = T::TAGS;
-    const HASH: Hash = T::HASH;
 }
 
 impl<T: ?Sized + Topological> Topological for &T {
