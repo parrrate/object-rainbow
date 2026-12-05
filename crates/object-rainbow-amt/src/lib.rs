@@ -1323,7 +1323,6 @@ impl<K: Component, V: Component> FromIterator<(K, V)> for Node<K, V> {
     Clone,
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     Parse,
