@@ -1,5 +1,6 @@
 use crate::*;
 
+/// Simplified [`Fetch`] that does not implement a special [`FetchBytes`] route.
 pub struct FnFetch<F> {
     fetch: F,
 }
