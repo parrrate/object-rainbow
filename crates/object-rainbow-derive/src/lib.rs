@@ -8,8 +8,8 @@ use proc_macro2::Span;
 use quote::{ToTokens, quote, quote_spanned};
 use syn::{
     Attribute, Data, DeriveInput, Error, Expr, FnArg, GenericParam, Generics, Ident, ImplItem,
-    Item, ItemTrait, LitStr, TraitItem, Type, WherePredicate, parse::Parse, parse_macro_input,
-    parse_quote, parse_quote_spanned, spanned::Spanned, token::Comma,
+    Item, ItemTrait, LitStr, TraitItem, Type, WherePredicate, parse_macro_input, parse_quote,
+    parse_quote_spanned, spanned::Spanned,
 };
 
 use self::contains_generics::{GContext, type_contains_generics};
@@ -1277,123 +1277,10 @@ fn bounds_tagged(
     Ok(generics)
 }
 
-struct StructTagArgs {
-    tags: Vec<LitStr>,
-}
-
-impl Parse for StructTagArgs {
-    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let mut tags = Vec::new();
-        while !input.is_empty() {
-            let tag = input.parse::<LitStr>()?;
-            tags.push(tag);
-            if !input.is_empty() {
-                input.parse::<Comma>()?;
-            }
-        }
-        Ok(Self { tags })
-    }
-}
-
-fn fields_tags(fields: &syn::Fields) -> Vec<proc_macro2::TokenStream> {
-    fields
-        .iter()
-        .filter_map(|f| {
-            let mut skip = false;
-            let mut replace = None;
-            for attr in &f.attrs {
-                if attr_str(attr).as_deref() == Some("tags") {
-                    let args = attr.parse_args::<FieldTagArgs>().ok()?;
-                    skip |= args.skip;
-                    replace = replace.or(args.replace);
-                }
-            }
-            let ty = &f.ty;
-            if let Some(replace) = replace {
-                Some(quote! { <#replace as ::object_rainbow::Tagged>::TAGS })
-            } else if !skip {
-                Some(quote! { <#ty as ::object_rainbow::Tagged>::TAGS })
-            } else {
-                None
-            }
-        })
-        .collect()
-}
-
 fn gen_tags(data: &Data, attrs: &[Attribute], errors: &mut Vec<Error>) -> proc_macro2::TokenStream {
-    let untagged = match parse_untagged(attrs) {
-        Ok(untagged) => untagged,
-        Err(e) => return e.into_compile_error(),
-    };
-    match data {
-        Data::Struct(data) => {
-            let mut tags = Vec::new();
-            for attr in attrs {
-                if attr_str(attr).as_deref() == Some("tags") {
-                    match attr.parse_args::<StructTagArgs>() {
-                        Ok(mut args) => tags.append(&mut args.tags),
-                        Err(e) => errors.push(e),
-                    }
-                }
-            }
-            let nested = fields_tags(&data.fields);
-            if nested.len() == 1 && tags.is_empty() {
-                let nested = nested.into_iter().next().unwrap();
-                quote! {
-                    #nested
-                }
-            } else {
-                quote! {
-                    ::object_rainbow::Tags(&[#(#tags),*], &[#(&#nested),*])
-                }
-            }
-        }
-        Data::Enum(data) => {
-            let mut tags = Vec::new();
-            for attr in attrs {
-                if attr_str(attr).as_deref() == Some("tags") {
-                    match attr.parse_args::<StructTagArgs>() {
-                        Ok(mut args) => tags.append(&mut args.tags),
-                        Err(e) => errors.push(e),
-                    }
-                }
-            }
-            let mut nested: Vec<_> = data
-                .variants
-                .iter()
-                .flat_map(|v| fields_tags(&v.fields))
-                .collect();
-            let kind_tags = quote! {
-                <
-                    <
-                        <
-                            Self
-                            as
-                            ::object_rainbow::Enum
-                        >::Kind
-                        as
-                        ::object_rainbow::enumkind::EnumKind
-                    >::Tag
-                    as  ::object_rainbow::Tagged
-                >::TAGS
-            };
-            if untagged.is_none() {
-                nested.insert(0, kind_tags);
-            }
-            if nested.len() == 1 && tags.is_empty() {
-                let nested = nested.into_iter().next().unwrap();
-                quote! {
-                    #nested
-                }
-            } else {
-                quote! {
-                    ::object_rainbow::Tags(&[#(#tags),*], &[#(&#nested),*])
-                }
-            }
-        }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").into_compile_error()
-        }
+    let _ = (data, attrs, errors);
+    quote! {
+        ::object_rainbow::Tags(&[], &[])
     }
 }
 
