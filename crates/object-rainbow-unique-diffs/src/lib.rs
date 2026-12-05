@@ -1,5 +1,5 @@
 use object_rainbow::{
-    FullHash, Inline, InlineOutput, ListHashes, Parse, ParseInline, Tagged, ToOutput, Topological,
+    FullHash, Inline, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological,
     assert_impl,
     map_extra::{Return, ToHash},
     pod,
@@ -23,7 +23,6 @@ pub type TrackInserted = Sequential<HamtSet, Inserted>;
 #[derive(
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     Parse,
