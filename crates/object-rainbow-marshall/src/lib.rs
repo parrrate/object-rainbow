@@ -259,7 +259,6 @@ impl<I: ParseInput> Parse<I> for MarshalledRoot {
     }
 }
 
-#[derive(Tagged)]
 pub struct Marshalled<T> {
     root: MarshalledRoot,
     object: T,
