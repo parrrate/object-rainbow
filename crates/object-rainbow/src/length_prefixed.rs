@@ -185,6 +185,7 @@ impl<I: ParseInput> ParseInline<I> for LpString {
 }
 
 #[derive(Debug, ListHashes, Topological, ParseAsInline, Clone, PartialEq, Eq, Hash)]
+/// Length-prefixed [`Vec`].
 pub struct LpVec<T>(pub Vec<T>);
 
 impl<T: PartialOrd> PartialOrd for LpVec<T> {
