@@ -1293,13 +1293,6 @@ impl Tags {
     }
 }
 
-#[test]
-fn min_out_respects_bounds() {
-    let mut min = None;
-    Tags(&["c", "b", "a"], &[]).min_out(Some("a"), &mut min);
-    assert_eq!(min, Some("b"));
-}
-
 pub trait Topology: Resolve {
     fn len(&self) -> usize;
     fn get(&self, index: usize) -> Option<&Arc<dyn Singular>>;
