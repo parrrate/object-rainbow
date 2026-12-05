@@ -27,7 +27,6 @@ type TriePoint<Tr> = Point<(Tr, Vec<u8>)>;
 #[topology(recursive, inline)]
 pub struct Trie<T> {
     value: Option<T>,
-    #[tags(skip)]
     #[parse(unchecked)]
     #[topology(unchecked)]
     children: ArrayMap<TriePoint<Self>>,
