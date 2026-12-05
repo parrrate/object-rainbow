@@ -136,7 +136,7 @@ pub enum InlineSchema {
     Option(Arc<Self>),
     Point(
         #[cfg(feature = "point")] PointSchema,
-        #[cfg(not(feature = "point"))] Infallible,
+        #[cfg(not(feature = "point"))] !,
     ),
     Nt(Arc<Self>),
     Concat(Arc<Self>, Arc<Self>),
