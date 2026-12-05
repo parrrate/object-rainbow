@@ -3,6 +3,7 @@ use std::sync::Arc;
 use crate::*;
 
 #[derive(ParseAsInline)]
+/// [`Default::default`]-terminated sequence.
 pub struct Dt<T, A> {
     inner: Arc<(T, A)>,
 }
