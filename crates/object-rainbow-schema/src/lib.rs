@@ -256,8 +256,6 @@ pub enum TailValue {
     String(String),
 }
 
-impl Tagged for TailValue {}
-
 #[derive(Clone)]
 pub enum SchemaNiche {
     Zeroes(usize),
