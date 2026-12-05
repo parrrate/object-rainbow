@@ -121,6 +121,7 @@ impl<T: Component + Default + Apply<D>, D: Clone + Traversible> History<T, D> {
         self.0.is_empty()
     }
 
+    /// Rebase `self` onto `other`.
     pub async fn rebase(&mut self, base: &Self) -> object_rainbow::Result<()> {
         let mut base = base.clone();
         base.rebase_other(self).await?;
