@@ -48,8 +48,6 @@ impl<'a, B: 'a + ToOwned + Topological + ?Sized> Topological for Cow<'a, B> {
     }
 }
 
-impl<'a, B: 'a + ToOwned + Tagged + ?Sized> Tagged for Cow<'a, B> {}
-
 impl<'a, B: 'a + ToOwned + Size + ?Sized> Size for Cow<'a, B> {
     const SIZE: usize = B::SIZE;
     type Size = B::Size;
