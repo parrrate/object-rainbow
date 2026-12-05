@@ -913,7 +913,6 @@ impl<V: Component> HamtMap<V> {
     Debug,
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     Parse,
