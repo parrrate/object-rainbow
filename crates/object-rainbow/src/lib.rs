@@ -1466,7 +1466,7 @@ pub trait ParseSliceRefless: for<'a> Parse<ReflessInput<'a>> {
 impl<T: for<'a> Parse<ReflessInput<'a>>> ParseSliceRefless for T {}
 
 pub trait ReflessObject:
-    'static + Sized + Send + Sync + ToOutput + Tagged + for<'a> Parse<ReflessInput<'a>>
+    'static + Sized + Send + Sync + ToOutput + for<'a> Parse<ReflessInput<'a>>
 {
 }
 
