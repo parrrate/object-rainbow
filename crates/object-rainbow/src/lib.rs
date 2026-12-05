@@ -1275,7 +1275,7 @@ impl Tags {
         min
     }
 
-    const fn const_hash(&self, mut hasher: sha2_const::Sha256) -> sha2_const::Sha256 {
+    const fn const_hash(&self, hasher: sha2_const::Sha256) -> sha2_const::Sha256 {
         let mut last = None;
         let mut i = 0;
         while let Some(next) = self.min(last) {
@@ -1283,7 +1283,6 @@ impl Tags {
             if i > 1000 {
                 panic!("{}", next);
             }
-            hasher = hasher.update(next.as_bytes());
             last = Some(next);
         }
         hasher
