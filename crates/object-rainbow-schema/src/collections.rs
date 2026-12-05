@@ -151,8 +151,6 @@ pub enum CollectionValue {
     HamtSet(HamtSet),
 }
 
-impl Tagged for CollectionValue {}
-
 impl<I: PointInput<Extra = CollectionSchema>> ParseInline<I> for CollectionValue {
     fn parse_inline(input: &mut I) -> object_rainbow::Result<Self> {
         match input.extra().clone() {
