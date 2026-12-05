@@ -5,6 +5,7 @@ pub trait ParseFetch<E: 'static + Clone>: Sized {
     fn parse_fetch<I: PointInput<Extra: Fetch<T = E>>>(input: I) -> Result<Self>;
 }
 
+/// [`ParseFetch`] + [`ParseInline`].
 pub trait ParseFetchInline<E: 'static + Clone>: ParseFetch<E> {
     fn parse_fetch_inline<I: PointInput<Extra: Fetch<T = E>>>(input: &mut I) -> Result<Self>;
 
