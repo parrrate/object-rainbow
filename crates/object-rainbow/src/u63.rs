@@ -3,6 +3,7 @@ use std::fmt::Display;
 use crate::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, ParseAsInline, Default)]
+/// Numeric type that serialises small values as a single byte.
 pub struct U63(u64);
 
 impl U63 {
