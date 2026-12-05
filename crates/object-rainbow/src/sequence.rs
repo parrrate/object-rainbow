@@ -1,6 +1,7 @@
 use crate::*;
 
 #[derive(Debug, Clone, Copy, Default)]
+/// Delegates (de)serialisation to [`Iterator`]-related functionality.
 pub struct Sequence<T>(pub T);
 
 impl<T> PartialEq for Sequence<T>
