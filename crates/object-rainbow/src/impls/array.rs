@@ -27,9 +27,7 @@ impl<T: Topological, const N: usize> Topological for [T; N] {
     }
 }
 
-impl<T: Tagged, const N: usize> Tagged for [T; N] {
-    const TAGS: Tags = T::TAGS;
-}
+impl<T: Tagged, const N: usize> Tagged for [T; N] {}
 
 impl<T: Size, const N: usize> Size for [T; N]
 where
