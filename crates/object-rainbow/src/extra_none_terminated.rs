@@ -1,6 +1,7 @@
 use crate::{extra_option::ExtraNoneOutput, extras::Extras, none_terminated::Nt, *};
 
 #[derive(Debug, ListHashes, Topological, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
+/// [`Nt`] + [`Extras`].
 pub struct Ent<T, E = ()> {
     pub extra: Extras<E>,
     pub items: Nt<T>,
