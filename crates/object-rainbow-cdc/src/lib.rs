@@ -26,6 +26,7 @@ pub mod fastcdc;
 mod fs;
 
 #[pod(no_copy, no_inline, no_size)]
+/// Data split into chunks using FastCDC.
 pub struct Chunks {
     chunks: Vec<Chunk>,
 }
