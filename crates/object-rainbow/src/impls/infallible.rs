@@ -27,7 +27,7 @@ impl ByteOrd for ! {
     }
 }
 
-impl<I: ParseInput> Parse<I> for Infallible {
+impl<I: ParseInput> Parse<I> for ! {
     fn parse(_: I) -> crate::Result<Self> {
         Err(Error::OutOfBounds)
     }
