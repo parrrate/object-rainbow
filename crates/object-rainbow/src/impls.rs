@@ -16,7 +16,7 @@ mod cstring;
 mod generic_array;
 #[cfg(feature = "indexmap")]
 mod indexmap;
-mod infallible;
+mod never;
 mod option;
 mod ordering;
 mod phantom;
