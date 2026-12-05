@@ -52,6 +52,8 @@ impl<T, D> History<T, D> {
 }
 
 impl<T: Component + Default + Apply<D>, D: Clone + Traversible> History<T, D> {
+    /// [`Apply`] the diff and push new tree. If the diff didn't change the tree, don't push
+    /// anything.
     pub async fn commit(&mut self, diff: D) -> object_rainbow::Result<T::Output> {
         let mut tree = self.tree().await?;
         let hash = tree.full_hash();
