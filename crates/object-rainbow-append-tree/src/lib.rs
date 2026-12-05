@@ -422,7 +422,7 @@ type H6<T> = (N5<T>, H5<T>);
 type H7<T> = (N6<T>, H6<T>);
 type H8<T> = (N7<T>, H7<T>);
 
-#[derive(Enum, Tagged, ListHashes, Topological, Clone, PartialEq, Eq, Debug)]
+#[derive(Enum, ListHashes, Topological, Clone, PartialEq, Eq, Debug)]
 enum TreeKind<T> {
     N1((N1<T>, H1)),
     N2((N2<T>, H2<T>)),
