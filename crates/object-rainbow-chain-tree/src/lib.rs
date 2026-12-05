@@ -13,7 +13,6 @@ use object_rainbow_point::{IntoPoint, Point};
 #[derive(ToOutput, Tagged, ListHashes, Topological, Parse, Clone)]
 #[topology(recursive)]
 pub struct ChainNode<T> {
-    #[tags(skip)]
     #[parse(unchecked)]
     #[topology(unchecked)]
     tree: AppendTree<Point<Self>>,
