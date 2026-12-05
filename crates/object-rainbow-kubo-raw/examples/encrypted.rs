@@ -1,5 +1,3 @@
-use std::convert::Infallible;
-
 use object_rainbow_encrypted::{Key, encrypt_point};
 use object_rainbow_kubo_raw::LocalIpfsStore;
 use object_rainbow_point::IntoPoint;
@@ -9,7 +7,7 @@ use object_rainbow_store::RainbowStore;
 struct InverseKey;
 
 impl Key for InverseKey {
-    type Error = Infallible;
+    type Error = !;
 
     fn encrypt(&self, data: &[u8]) -> Vec<u8> {
         println!("encrypting");
