@@ -44,8 +44,6 @@ impl<T: ?Sized + Topological> Topological for Arc<T> {
     }
 }
 
-impl<T: ?Sized + Tagged> Tagged for Arc<T> {}
-
 impl<T: ?Sized + Size> Size for Arc<T> {
     const SIZE: usize = T::SIZE;
     type Size = T::Size;
