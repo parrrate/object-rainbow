@@ -2,9 +2,7 @@ use std::iter::Zip;
 
 use crate::{sequence::PlainCollection, *};
 
-#[derive(
-    ListHashes, Topological, Tagged, Size, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord,
-)]
+#[derive(ListHashes, Topological, Size, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct TupleOfArrays<A, B>(A, B);
 
 impl<A: ByteOrd + Size, B: ByteOrd> ByteOrd for TupleOfArrays<A, B> {
