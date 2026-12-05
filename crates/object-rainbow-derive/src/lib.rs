@@ -772,7 +772,7 @@ fn fields_list_hashes(fields: &syn::Fields) -> proc_macro2::TokenStream {
             }
         }
         syn::Fields::Unit => quote! {
-            => {}
+            { .. } => {}
         },
     }
 }
