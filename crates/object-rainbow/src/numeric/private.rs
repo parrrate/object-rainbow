@@ -438,7 +438,6 @@ macro_rules! float {
             impl Topological for $n {}
             impl Topological for Le<$n> {}
             impl Topological for Be<$n> {}
-            impl Tagged for $n {}
 
             impl ByteOrd for $n {
                 fn bytes_cmp(&self, other: &Self) -> Ordering {
