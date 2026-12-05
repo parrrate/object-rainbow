@@ -192,7 +192,7 @@ impl<K, D> FetchBytes for RawFetch<K, D> {
     }
 }
 
-impl<K: Key, D: Fetch<T: Topological + Tagged>> Fetch for RawFetch<K, D> {
+impl<K: Key, D: Fetch<T: Topological>> Fetch for RawFetch<K, D> {
     type T = Encrypted<K, D::T>;
 
     fn fetch(&'_ self) -> FailFuture<'_, Self::T> {
