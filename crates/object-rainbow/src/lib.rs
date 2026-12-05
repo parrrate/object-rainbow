@@ -1470,8 +1470,8 @@ pub trait ReflessObject:
 {
 }
 
-impl<T: 'static + Sized + Send + Sync + ToOutput + Tagged + for<'a> Parse<ReflessInput<'a>>>
-    ReflessObject for T
+impl<T: 'static + Sized + Send + Sync + ToOutput + for<'a> Parse<ReflessInput<'a>>> ReflessObject
+    for T
 {
 }
 
