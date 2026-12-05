@@ -33,7 +33,7 @@ impl<I: ParseInput> Parse<I> for ! {
     }
 }
 
-impl<I: ParseInput> ParseInline<I> for Infallible {
+impl<I: ParseInput> ParseInline<I> for ! {
     fn parse_inline(_: &mut I) -> crate::Result<Self> {
         Err(Error::OutOfBounds)
     }
