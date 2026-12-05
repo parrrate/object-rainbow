@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
 use object_rainbow::{
-    InlineOutput, ListHashes, Output, Parse, ParseInline, PointInput, Tagged, ToOutput,
-    Topological,
+    InlineOutput, ListHashes, Output, Parse, ParseInline, PointInput, ToOutput, Topological,
     length_prefixed::LpBytes,
     map_extra::{Map, SmExtra, StaticMap},
 };
@@ -78,7 +77,6 @@ impl Prefix {
     }
 }
 
-impl Tagged for Prefix {}
 impl ListHashes for Prefix {}
 impl Topological for Prefix {}
 
