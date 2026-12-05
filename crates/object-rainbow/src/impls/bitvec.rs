@@ -5,7 +5,6 @@ use crate::*;
 #[derive(
     ToOutput,
     InlineOutput,
-    Tagged,
     ListHashes,
     Topological,
     Parse,
