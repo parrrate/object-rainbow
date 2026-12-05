@@ -29,8 +29,6 @@ impl<T: ParseInline<I> + Ord, I: ParseInput> Parse<I> for BTreeSet<T> {
     }
 }
 
-impl<T: Tagged> Tagged for BTreeSet<T> {}
-
 impl<T: ByteOrd + InlineOutput> ByteOrd for BTreeSet<T> {
     fn bytes_cmp(&self, other: &Self) -> Ordering {
         self.iter_bytes_cmp(other)
