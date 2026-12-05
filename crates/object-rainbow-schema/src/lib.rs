@@ -145,7 +145,7 @@ pub enum InlineSchema {
     Enum(EnumSchema<Self>),
     Collection(
         #[cfg(feature = "_collections")] CollectionSchema,
-        #[cfg(not(feature = "_collections"))] Infallible,
+        #[cfg(not(feature = "_collections"))] !,
     ),
     Zt(Arc<TailSchema>),
     InlineSchema,
