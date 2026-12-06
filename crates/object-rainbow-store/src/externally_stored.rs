@@ -176,7 +176,7 @@ pub(crate) async fn load_extra<
     Ok(object)
 }
 
-pub(crate) async fn load<S: ExternalStore, T: ParseSlice + TagsHash>(
+pub(crate) async fn load<S: ExternalStore, T: ParseSlice>(
     store: &S,
     id: &S::Id,
 ) -> object_rainbow::Result<T> {
