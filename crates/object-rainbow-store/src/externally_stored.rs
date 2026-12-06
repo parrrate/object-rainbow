@@ -3,8 +3,8 @@ use std::sync::Arc;
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Address, Error, Hash, InlineOutput, Parse, ParseInline, ParseInput, ParseSlice,
-    ParseSliceExtra, ParseSliceRefless, PointInput, PointVisitor, Resolve, SingularFetch, TagsHash,
-    ToOutput, Traversible, addressed::ExtractResolve, length_prefixed::LpVec,
+    ParseSliceExtra, ParseSliceRefless, PointInput, PointVisitor, Resolve, SingularFetch, ToOutput,
+    Traversible, addressed::ExtractResolve, length_prefixed::LpVec,
 };
 
 use crate::ExternalStore;
@@ -149,7 +149,7 @@ pub(crate) async fn store_object<S: ExternalStore, T: Traversible>(
     let topology = futures.try_join().await?;
     let topology = Arc::new(LpVec(topology));
     let header = Header {
-        tags: object.tags_hash(),
+        tags: Default::default(),
         topology,
     };
     let stored = ExternallyStored { header, object };
