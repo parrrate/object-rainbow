@@ -2,16 +2,15 @@ use std::sync::Arc;
 
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
-    Address, Error, Hash, InlineOutput, Parse, ParseInline, ParseInput, ParseSlice,
-    ParseSliceExtra, ParseSliceRefless, PointInput, PointVisitor, Resolve, SingularFetch, ToOutput,
-    Traversible, addressed::ExtractResolve, length_prefixed::LpVec,
+    Address, Error, InlineOutput, Parse, ParseInline, ParseInput, ParseSlice, ParseSliceExtra,
+    ParseSliceRefless, PointInput, PointVisitor, Resolve, SingularFetch, ToOutput, Traversible,
+    addressed::ExtractResolve, length_prefixed::LpVec,
 };
 
 use crate::ExternalStore;
 
 #[derive(ToOutput, InlineOutput, Parse, ParseInline)]
 struct Header<Id> {
-    tags: Hash,
     topology: Arc<LpVec<Id>>,
 }
 
@@ -39,9 +38,6 @@ impl<
             .with_extra(extra)
             .with_resolve(Arc::new(resolve))
             .parse()?;
-        if header.tags != Hash::default() {
-            return Err(object_rainbow::error_consistency!("tags mismatch"));
-        }
         Ok(Self { header, object })
     }
 }
@@ -148,10 +144,7 @@ pub(crate) async fn store_object<S: ExternalStore, T: Traversible>(
     });
     let topology = futures.try_join().await?;
     let topology = Arc::new(LpVec(topology));
-    let header = Header {
-        tags: Default::default(),
-        topology,
-    };
+    let header = Header { topology };
     let stored = ExternallyStored { header, object };
     let data = &*stored.vec();
     store
