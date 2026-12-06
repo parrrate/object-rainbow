@@ -134,7 +134,6 @@ impl<K: Key> InnerHeader<K> {
         let topology = Arc::new(LpVec(topology));
         let decrypted = Arc::new(decrypted);
         Ok(Inner {
-            tags: Default::default(),
             key: self.resolve.key,
             topology,
             decrypted,
@@ -144,7 +143,6 @@ impl<K: Key> InnerHeader<K> {
 
 #[derive(ToOutput)]
 struct Inner<K, T> {
-    tags: Hash,
     key: Extras<K>,
     topology: Arc<LpVec<Arc<dyn Singular>>>,
     decrypted: Arc<T>,
@@ -269,7 +267,6 @@ impl<
 impl<K: Clone, T> Clone for Inner<K, T> {
     fn clone(&self) -> Self {
         Self {
-            tags: self.tags,
             key: self.key.clone(),
             topology: self.topology.clone(),
             decrypted: self.decrypted.clone(),
@@ -552,7 +549,6 @@ impl<K: Key, T: Traversible> Encrypted<K, T> {
     fn from_topology(key: K, topology: Arc<LpVec<Arc<dyn Singular>>>, decrypted: T) -> Self {
         let decrypted = Arc::new(decrypted);
         let inner = Inner {
-            tags: Default::default(),
             key: Extras(key),
             topology,
             decrypted,
