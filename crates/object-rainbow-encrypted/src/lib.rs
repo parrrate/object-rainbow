@@ -25,7 +25,7 @@ use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Address, ByteNode, Error, ExtraFor, FailFuture, Fetch, FetchBytes, Hash, ListHashes, Parse,
     ParseInline, ParseSliceExtra, PointInput, PointVisitor, Resolve, Singular, SingularFetch,
-    TagsHash, ToOutput, TopoVec, Topological, Traversible,
+    ToOutput, TopoVec, Topological, Traversible,
     addressed::ExtractResolve,
     derive_for_wrapped,
     fn_fetch::{FnFetch, closure_fetch},
@@ -556,7 +556,7 @@ impl<K: Key, T: Traversible> Encrypted<K, T> {
     fn from_topology(key: K, topology: Arc<LpVec<Arc<dyn Singular>>>, decrypted: T) -> Self {
         let decrypted = Arc::new(decrypted);
         let inner = Inner {
-            tags: decrypted.tags_hash(),
+            tags: Default::default(),
             key: Extras(key),
             topology,
             decrypted,
