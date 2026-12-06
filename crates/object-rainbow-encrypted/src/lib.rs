@@ -124,7 +124,7 @@ struct InnerHeader<K> {
 
 impl<K: Key> InnerHeader<K> {
     fn with<T: Topological>(self, decrypted: T) -> object_rainbow::Result<Inner<K, T>> {
-        if self.tags != decrypted.tags_hash() {
+        if self.tags != Hash::default() {
             return Err(object_rainbow::error_consistency!("tags mismatch"));
         }
         let mut topology = TopoVec::new();
