@@ -450,7 +450,7 @@ pub trait ExternalStore: 'static + Send + Sync + Clone + PartialEq {
     fn store_object<T: Traversible>(&self, object: T) -> impl RainbowFuture<T = Self::Id> {
         externally_stored::store_object(self, object)
     }
-    fn load_extra<T: ParseSliceExtra<E> + TagsHash, E: 'static + Send + Sync + Clone>(
+    fn load_extra<T: ParseSliceExtra<E>, E: 'static + Send + Sync + Clone>(
         &self,
         id: &Self::Id,
         extra: E,
