@@ -8,8 +8,8 @@ use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Address, ExtraFor, FullHash, Hash, Inline, InlineOutput, ListHashes, MaybeHasNiche, Object,
     OptionalHash, Parse, ParseInline, ParseSlice, ParseSliceExtra, PointInput, PointVisitor,
-    ReflessInline, Resolve, Singular, SingularFetch, Size, TagsHash, ToOutput, Topological,
-    Traversible, WithHash, addressed::ExtractResolve, assert_impl, derive_for_wrapped,
+    ReflessInline, Resolve, Singular, SingularFetch, Size, ToOutput, Topological, Traversible,
+    WithHash, addressed::ExtractResolve, assert_impl, derive_for_wrapped,
 };
 use object_rainbow_point::{Extras, Point};
 
@@ -457,7 +457,7 @@ pub trait ExternalStore: 'static + Send + Sync + Clone + PartialEq {
     ) -> impl RainbowFuture<T = T> {
         externally_stored::load_extra::<_, T, _>(self, id, extra)
     }
-    fn load<T: ParseSlice + TagsHash>(&self, id: &Self::Id) -> impl RainbowFuture<T = T> {
+    fn load<T: ParseSlice>(&self, id: &Self::Id) -> impl RainbowFuture<T = T> {
         externally_stored::load::<_, T>(self, id)
     }
 }
