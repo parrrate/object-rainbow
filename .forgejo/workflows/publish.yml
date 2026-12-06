@@ -10,6 +10,8 @@ jobs:
     runs-on: sysbox
     steps:
       - uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
       - name: publish
         run: cargo run --package xtask-release
         env:
