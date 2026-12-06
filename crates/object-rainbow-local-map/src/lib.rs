@@ -29,7 +29,6 @@ impl LocalMap {
     pub fn insert(
         &mut self,
         hash: Hash,
-        tags_hash: Hash,
         mangle_hash: Hash,
         topology: Vec<Hash>,
         data: Vec<u8>,
@@ -40,7 +39,7 @@ impl LocalMap {
         let mut map = self.map.clone();
         let expected = WithHash {
             diff: DiffHashes {
-                tags: tags_hash,
+                tags: Default::default(),
                 topology: topology.data_hash(),
                 mangle: mangle_hash,
             }
