@@ -1753,7 +1753,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow"
-version = "0.0.0-a.79"
+version = "0.0.0-a.80"
 dependencies = [
  "anyhow",
  "atomic-waker",
@@ -1904,7 +1904,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-encrypted"
-version = "0.0.0-a.25"
+version = "0.0.0-a.26"
 dependencies = [
  "anyhow",
  "chacha20poly1305",
@@ -1921,7 +1921,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-encrypted-store"
-version = "0.0.0-a.2"
+version = "0.0.0-a.3"
 dependencies = [
  "macro_rules_attribute",
  "object-rainbow",
@@ -1934,7 +1934,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-fetchall"
-version = "0.0.0-a.12"
+version = "0.0.0-a.13"
 dependencies = [
  "anyhow",
  "async-executor",
@@ -2034,7 +2034,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-local-map"
-version = "0.0.0-a.10"
+version = "0.0.0-a.11"
 dependencies = [
  "imbl",
  "object-rainbow",
@@ -2111,7 +2111,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-store"
-version = "0.0.0-a.17"
+version = "0.0.0-a.18"
 dependencies = [
  "dashmap",
  "futures-concurrency",

@@ -1,6 +1,6 @@
 [package]
 name = "object-rainbow"
-version = "0.0.0-a.79"
+version = "0.0.0-a.80"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
