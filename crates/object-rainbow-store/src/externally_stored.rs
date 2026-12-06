@@ -39,7 +39,7 @@ impl<
             .with_extra(extra)
             .with_resolve(Arc::new(resolve))
             .parse()?;
-        if header.tags != object.tags_hash() {
+        if header.tags != Hash::default() {
             return Err(object_rainbow::error_consistency!("tags mismatch"));
         }
         Ok(Self { header, object })
