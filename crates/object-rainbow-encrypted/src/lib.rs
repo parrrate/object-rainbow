@@ -118,15 +118,11 @@ impl<K: Key> Resolve for RawResolve<K> {
 
 #[derive(Parse, ParseInline)]
 struct InnerHeader<K> {
-    tags: Hash,
     resolve: RawResolve<K>,
 }
 
 impl<K: Key> InnerHeader<K> {
     fn with<T: Topological>(self, decrypted: T) -> object_rainbow::Result<Inner<K, T>> {
-        if self.tags != Hash::default() {
-            return Err(object_rainbow::error_consistency!("tags mismatch"));
-        }
         let mut topology = TopoVec::new();
         let mut v = RawVisit {
             at: 0,
@@ -138,7 +134,7 @@ impl<K: Key> InnerHeader<K> {
         let topology = Arc::new(LpVec(topology));
         let decrypted = Arc::new(decrypted);
         Ok(Inner {
-            tags: self.tags,
+            tags: Default::default(),
             key: self.resolve.key,
             topology,
             decrypted,
