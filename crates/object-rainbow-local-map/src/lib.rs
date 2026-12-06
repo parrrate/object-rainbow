@@ -39,7 +39,6 @@ impl LocalMap {
         let mut map = self.map.clone();
         let expected = WithHash {
             diff: DiffHashes {
-                tags: Default::default(),
                 topology: topology.data_hash(),
                 mangle: mangle_hash,
             }

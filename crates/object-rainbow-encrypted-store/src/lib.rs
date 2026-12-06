@@ -25,7 +25,6 @@ impl<S: ExternalStore, K: Key> ExternalStore for EncryptedStore<S, K> {
     ) -> object_rainbow::Result<Self::Id> {
         let encrypted = &self.key.encrypt(data);
         let diff = DiffHashes {
-            tags: Default::default(),
             topology: refs.data_hash(),
             mangle: (self.key.mangle_prefix().data_hash(), wh.data.data_hash()).data_hash(),
         };
@@ -49,7 +48,6 @@ impl<S: ExternalStore, K: Key> ExternalStore for EncryptedStore<S, K> {
     ) -> object_rainbow::Result<bool> {
         let encrypted = &self.key.encrypt(data);
         let diff = DiffHashes {
-            tags: Default::default(),
             topology: refs.data_hash(),
             mangle: (self.key.mangle_prefix().data_hash(), wh.data.data_hash()).data_hash(),
         };

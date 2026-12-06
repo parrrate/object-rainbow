@@ -1114,7 +1114,6 @@ impl<'a, Extra: Clone> ParseAsExtra<'a, Extra> for &'a [u8] {
 
 #[derive(Debug, ToOutput, Default)]
 pub struct DiffHashes {
-    pub tags: Hash,
     pub topology: Hash,
     pub mangle: Hash,
 }
@@ -1128,7 +1127,6 @@ pub struct WithHash<'a, T: ?Sized> {
 pub trait FullHash: ToOutput + ListHashes {
     fn diff_hashes(&self) -> DiffHashes {
         DiffHashes {
-            tags: Default::default(),
             topology: self.topology_hash(),
             mangle: self.mangle_hash(),
         }
