@@ -1138,7 +1138,7 @@ pub struct WithHash<'a, T: ?Sized> {
 pub trait FullHash: ToOutput + ListHashes {
     fn diff_hashes(&self) -> DiffHashes {
         DiffHashes {
-            tags: self.tags_hash(),
+            tags: Default::default(),
             topology: self.topology_hash(),
             mangle: self.mangle_hash(),
         }
