@@ -1050,12 +1050,6 @@ pub trait TagsHash {
     fn tags_hash(&self) -> Hash;
 }
 
-impl<T: ?Sized> TagsHash for T {
-    fn tags_hash(&self) -> Hash {
-        Default::default()
-    }
-}
-
 pub trait ParseSlice: for<'a> Parse<Input<'a>> {
     fn parse_slice(slice: &[u8], resolve: &Arc<dyn Resolve>) -> crate::Result<Self> {
         Self::parse_slice_extra(slice, resolve, &())
