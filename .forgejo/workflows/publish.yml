@@ -9,7 +9,7 @@ jobs:
     name: Publish
     runs-on: sysbox
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: publish
         run: cargo run --package xtask-release
         env:
