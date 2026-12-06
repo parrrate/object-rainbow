@@ -1046,10 +1046,6 @@ pub trait Topological: ListHashes {
     }
 }
 
-pub trait TagsHash {
-    fn tags_hash(&self) -> Hash;
-}
-
 pub trait ParseSlice: for<'a> Parse<Input<'a>> {
     fn parse_slice(slice: &[u8], resolve: &Arc<dyn Resolve>) -> crate::Result<Self> {
         Self::parse_slice_extra(slice, resolve, &())
