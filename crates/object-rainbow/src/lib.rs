@@ -1135,7 +1135,7 @@ pub struct WithHash<'a, T: ?Sized> {
     pub data: &'a T,
 }
 
-pub trait FullHash: ToOutput + ListHashes + TagsHash {
+pub trait FullHash: ToOutput + ListHashes {
     fn diff_hashes(&self) -> DiffHashes {
         DiffHashes {
             tags: self.tags_hash(),
