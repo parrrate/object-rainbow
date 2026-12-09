@@ -721,7 +721,7 @@ impl<'a, T: FullHash> PointMut<'a, T> {
         *self.hash = self.full_hash().into();
     }
 
-    fn forget(self) {
+    pub fn forget(self) {
         self.fetch.get_mut_finalize();
         std::mem::forget(self);
     }
