@@ -24,8 +24,8 @@ generic-array.workspace = true
 ghost.workspace = true
 hex = { workspace = true, optional = true }
 indexmap = { workspace = true, optional = true }
-pin-project.workspace = true
-ruchei-wakelist = { workspace = true, optional = true }
+owp = { workspace = true, optional = true }
+pin-project = { workspace = true, optional = true }
 serde = { workspace = true, features = ["derive"], optional = true }
 sha2.workspace = true
 thiserror.workspace = true
@@ -39,7 +39,7 @@ cid = ["dep:cid"]
 hex = ["dep:hex"]
 indexmap = ["dep:indexmap"]
 nested-mut = ["dep:futures-channel"]
-owp-union = ["dep:ruchei-wakelist"]
+owp = ["dep:owp", "dep:pin-project"]
 serde = ["dep:serde"]
 ulid = ["dep:ulid"]
 

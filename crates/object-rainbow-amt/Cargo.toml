@@ -17,15 +17,16 @@ object-rainbow-point.workspace = true
 
 futures-util = { workspace = true, features = ["std"] }
 genawaiter-try-stream.workspace = true
+owp = { workspace = true, optional = true }
 
 [features]
 apply = ["dep:object-rainbow-apply"]
 bulk2 = ["get-mut"]
 get-mut = ["object-rainbow/nested-mut"]
+owp = ["dep:owp", "object-rainbow/owp"]
 
 [dev-dependencies]
-object-rainbow = { workspace = true, features = ["owp-union"] }
-
 macro_rules_attribute.workspace = true
+owp = { workspace = true, features = ["union"] }
 smol.workspace = true
 smol-macros.workspace = true

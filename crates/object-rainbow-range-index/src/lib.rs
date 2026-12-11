@@ -3,16 +3,9 @@ use std::ops::{Bound, RangeBounds};
 use async_executor::{Executor, Task};
 use futures_concurrency::future::TryJoin;
 use multimap::MultiMap;
-use object_rainbow::{
-    Component, InlineOutput, ToOutput,
-    length_prefixed::LpBytes,
-    pod,
-    streams::{
-        owp::{Owp, OwpBounds},
-        owp_union::OwpUnion,
-    },
-};
+use object_rainbow::{Component, InlineOutput, ToOutput, length_prefixed::LpBytes, pod};
 use object_rainbow_amt::AmtMap;
+use owp::{Owp, OwpBounds, union};
 
 #[cfg(feature = "apply")]
 mod apply;
@@ -301,7 +294,7 @@ pub struct Maps<K>(Vec<AmtMap<K, ()>>);
 
 impl<K: Component + Ord> Maps<K> {
     pub fn owp(self) -> impl Send + Owp<Item = (K, ())> + OwpBounds<K> {
-        OwpUnion::new(self.0.into_iter().map(AmtMap::into_owp))
+        union(self.0.into_iter().map(AmtMap::into_owp))
     }
 }
 
