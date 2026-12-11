@@ -177,11 +177,6 @@ impl OptionalHash {
     pub fn unwrap(&self) -> Hash {
         self.get().unwrap()
     }
-
-    /// Set to [`Self::NONE`].
-    pub fn clear(&mut self) {
-        *self = Self::NONE;
-    }
 }
 
 #[test]
