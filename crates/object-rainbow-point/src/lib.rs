@@ -12,9 +12,9 @@ use std::{
 pub use object_rainbow::extras::Extras;
 use object_rainbow::{
     Address, ByteNode, ByteOrd, CanonicalExtra, DefaultHash, Equivalent, ExtraFor, FailFuture,
-    Fetch, FetchBytes, FullHash, Hash, InlineOutput, ListHashes, MaybeHasNiche, OptionalHash,
-    Output, Parse, ParseAsInline, ParseInline, PointInput, PointVisitor, Resolve, Singular,
-    SingularFetch, Size, ToCanonicalExtra, ToOutput, Topological, Traversible,
+    Fetch, FetchBytes, FullHash, Hash, InlineOutput, ListHashes, MaybeHasNiche, Output, Parse,
+    ParseAsInline, ParseInline, PointInput, PointVisitor, Resolve, Singular, SingularFetch, Size,
+    ToCanonicalExtra, ToOutput, Topological, Traversible,
     addressed::{Addressed, AddressedBytes},
     extras::fetch_extra::{ParseFetch, ParseFetchInline},
     local_fetch::Local,
@@ -289,7 +289,7 @@ impl<U: 'static + Equivalent<T>, T: 'static, Extra> Equivalent<RawPoint<T, Extra
 #[derive(ParseAsInline, ByteOrd)]
 #[must_use]
 pub struct Point<T> {
-    hash: OptionalHash,
+    hash: Option<Hash>,
     fetch: Arc<dyn Fetch<T = T>>,
 }
 
@@ -500,7 +500,7 @@ impl<T: Traversible + Clone> Point<T> {
         self.prepare_yolo_fetch().await?;
         let fetch = Arc::get_mut(&mut self.fetch).expect("shared fetch?");
         assert!(fetch.get_mut().is_some());
-        self.hash.clear();
+        self.hash = None;
         Ok(PointMut {
             hash: &mut self.hash,
             fetch,
@@ -551,7 +551,7 @@ impl<T: FullHash> Fetch for Point<T> {
 
     fn get_mut(&mut self) -> Option<&mut Self::T> {
         let object = Arc::get_mut(&mut self.fetch)?.get_mut()?;
-        self.hash.clear();
+        self.hash = None;
         Some(object)
     }
 
@@ -689,7 +689,7 @@ impl<T, F: Send + Sync + Map1<T>> Fetch for MapEquivalent<T, F> {
 }
 
 pub struct PointMut<'a, T: FullHash> {
-    hash: &'a mut OptionalHash,
+    hash: &'a mut Option<Hash>,
     fetch: &'a mut dyn Fetch<T = T>,
 }
 
