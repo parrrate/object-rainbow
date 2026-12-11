@@ -27,6 +27,12 @@ mod hex;
 )]
 pub struct Hash([u8; HASH_SIZE]);
 
+impl PartialEq<Option<Hash>> for Hash {
+    fn eq(&self, other: &Option<Hash>) -> bool {
+        Some(self) == other.as_ref()
+    }
+}
+
 impl Default for Hash {
     fn default() -> Self {
         "".data_hash()
