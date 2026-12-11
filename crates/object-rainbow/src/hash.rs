@@ -131,7 +131,6 @@ impl AsRef<[u8]> for Hash {
 struct OptionalHash([u8; HASH_SIZE]);
 
 impl OptionalHash {
-    /// No [`Hash`].
     pub const NONE: Self = Self([0; HASH_SIZE]);
 
     /// Get [`Hash`] if it's valid.
