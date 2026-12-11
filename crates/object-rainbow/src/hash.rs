@@ -80,7 +80,7 @@ impl<N: ToInt<u8> + Add<B1>> MinNiche for HashNiche<N> {}
 impl<I: ParseInput> ParseInline<I> for Hash {
     fn parse_inline(input: &mut I) -> crate::Result<Self> {
         input
-            .parse_inline::<OptionalHash>()?
+            .parse_inline::<MaybeHash>()?
             .get()
             .ok_or(Error::Zero)
     }
@@ -128,9 +128,9 @@ impl AsRef<[u8]> for Hash {
 }
 
 #[pod]
-struct OptionalHash([u8; HASH_SIZE]);
+struct MaybeHash([u8; HASH_SIZE]);
 
-impl OptionalHash {
+impl MaybeHash {
     pub const BOTTOM: Self = Self([0; HASH_SIZE]);
 
     pub fn get(&self) -> Option<Hash> {
