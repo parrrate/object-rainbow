@@ -1756,11 +1756,9 @@ name = "object-rainbow"
 version = "0.0.0-a.80"
 dependencies = [
  "anyhow",
- "atomic-waker",
  "bitvec",
  "bytes",
  "cid",
- "flume",
  "futures-channel",
  "futures-concurrency",
  "futures-core",

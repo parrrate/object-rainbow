@@ -14,11 +14,9 @@ exclude = ["/.forgejo", "/bin", "/.gitattribues", "/.gitignore", "/codegen.sh"]
 object-rainbow-derive = { version = "=0.0.0-a.29", path = "../object-rainbow-derive" }
 
 anyhow.workspace = true
-atomic-waker = { workspace = true, optional = true }
 bitvec = { workspace = true, optional = true }
 bytes = { workspace = true, optional = true }
 cid = { workspace = true, optional = true }
-flume = { workspace = true, optional = true }
 futures-channel = { workspace = true, optional = true }
 futures-concurrency.workspace = true
 futures-core.workspace = true
@@ -43,7 +41,6 @@ indexmap = ["dep:indexmap"]
 nested-mut = ["dep:futures-channel"]
 owp-union = ["dep:ruchei-wakelist"]
 serde = ["dep:serde"]
-task-owp = ["dep:atomic-waker", "dep:flume"]
 ulid = ["dep:ulid"]
 
 [package.metadata.docs.rs]
