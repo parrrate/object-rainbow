@@ -184,12 +184,6 @@ impl OptionalHash {
     }
 }
 
-impl PartialEq<Hash> for OptionalHash {
-    fn eq(&self, hash: &Hash) -> bool {
-        self.0 == hash.0
-    }
-}
-
 impl PartialEq<OptionalHash> for Hash {
     fn eq(&self, hash: &OptionalHash) -> bool {
         self.0 == hash.0
