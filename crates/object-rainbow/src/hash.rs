@@ -127,7 +127,6 @@ impl AsRef<[u8]> for Hash {
     }
 }
 
-/// Some level of `Option<Hash>` but more explicitly represented as `[u8; HASH_SIZE]`.
 #[pod]
 pub struct OptionalHash([u8; HASH_SIZE]);
 
