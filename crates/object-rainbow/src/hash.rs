@@ -128,7 +128,7 @@ impl AsRef<[u8]> for Hash {
 }
 
 #[pod]
-pub struct OptionalHash([u8; HASH_SIZE]);
+struct OptionalHash([u8; HASH_SIZE]);
 
 impl OptionalHash {
     /// No [`Hash`].
