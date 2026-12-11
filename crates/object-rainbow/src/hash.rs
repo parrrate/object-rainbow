@@ -137,12 +137,6 @@ impl From<[u8; HASH_SIZE]> for OptionalHash {
     }
 }
 
-impl From<Hash> for OptionalHash {
-    fn from(value: Hash) -> Self {
-        value.0.into()
-    }
-}
-
 impl OptionalHash {
     /// No [`Hash`].
     pub const NONE: Self = Self([0; HASH_SIZE]);
