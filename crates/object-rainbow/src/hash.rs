@@ -131,17 +131,6 @@ impl AsRef<[u8]> for Hash {
 #[pod]
 pub struct OptionalHash([u8; HASH_SIZE]);
 
-impl Display for OptionalHash {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if let Some(hash) = self.get() {
-            write!(f, "{hash}")?;
-        } else {
-            write!(f, "NONE")?;
-        }
-        Ok(())
-    }
-}
-
 impl From<[u8; HASH_SIZE]> for OptionalHash {
     fn from(hash: [u8; HASH_SIZE]) -> Self {
         Self(hash)
