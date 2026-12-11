@@ -131,12 +131,6 @@ impl AsRef<[u8]> for Hash {
 #[pod]
 pub struct OptionalHash([u8; HASH_SIZE]);
 
-impl From<[u8; HASH_SIZE]> for OptionalHash {
-    fn from(hash: [u8; HASH_SIZE]) -> Self {
-        Self(hash)
-    }
-}
-
 impl OptionalHash {
     /// No [`Hash`].
     pub const NONE: Self = Self([0; HASH_SIZE]);
