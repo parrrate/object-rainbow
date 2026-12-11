@@ -184,12 +184,6 @@ impl OptionalHash {
     }
 }
 
-impl PartialEq<OptionalHash> for Hash {
-    fn eq(&self, hash: &OptionalHash) -> bool {
-        self.0 == hash.0
-    }
-}
-
 #[test]
 fn none_is_zeros() {
     assert_eq!(
