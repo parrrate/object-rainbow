@@ -33,6 +33,12 @@ impl PartialEq<Option<Hash>> for Hash {
     }
 }
 
+impl PartialEq<Hash> for Option<Hash> {
+    fn eq(&self, other: &Hash) -> bool {
+        other == self
+    }
+}
+
 impl Default for Hash {
     fn default() -> Self {
         "".data_hash()
