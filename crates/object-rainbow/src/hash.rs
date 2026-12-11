@@ -172,11 +172,6 @@ impl OptionalHash {
     pub fn is_none(&self) -> bool {
         self.0[..16] == Self::NONE.0[..16]
     }
-
-    /// Get [`Hash`] or panic.
-    pub fn unwrap(&self) -> Hash {
-        self.get().unwrap()
-    }
 }
 
 #[test]
