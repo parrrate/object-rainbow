@@ -1753,7 +1753,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow"
-version = "0.0.0-a.80"
+version = "0.0.0-a.81"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -1778,7 +1778,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-amt"
-version = "0.0.0-a.13"
+version = "0.0.0-a.14"
 dependencies = [
  "futures-util",
  "genawaiter-try-stream",
@@ -2068,7 +2068,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-point"
-version = "0.0.0-a.21"
+version = "0.0.0-a.22"
 dependencies = [
  "object-rainbow",
  "object-rainbow-apply",
@@ -2077,7 +2077,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-range-index"
-version = "0.0.0-a.4"
+version = "0.0.0-a.5"
 dependencies = [
  "async-executor",
  "futures-concurrency",
@@ -2111,7 +2111,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-store"
-version = "0.0.0-a.18"
+version = "0.0.0-a.19"
 dependencies = [
  "dashmap",
  "futures-concurrency",
@@ -2122,7 +2122,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-store-opendal"
-version = "0.0.0-a.9"
+version = "0.0.0-a.10"
 dependencies = [
  "anyhow",
  "hex",
