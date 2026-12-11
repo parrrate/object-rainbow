@@ -34,7 +34,7 @@ pub use self::niche::{MaybeNiche, MnArray, NicheFoldOrArray, NicheOr};
 pub use self::{
     enumkind::Enum,
     error::{Error, Result},
-    hash::{Hash, OptionalHash},
+    hash::Hash,
     monostate::Monostate,
     niche::{
         AutoEnumNiche, AutoNiche, HackNiche, MaybeHasNiche, MinNiche, Niche, NicheForUnsized,
