@@ -131,7 +131,7 @@ impl AsRef<[u8]> for Hash {
 struct OptionalHash([u8; HASH_SIZE]);
 
 impl OptionalHash {
-    pub const NONE: Self = Self([0; HASH_SIZE]);
+    pub const BOTTOM: Self = Self([0; HASH_SIZE]);
 
     pub fn get(&self) -> Option<Hash> {
         self.is_some().then_some(Hash(self.0))
@@ -142,7 +142,7 @@ impl OptionalHash {
     }
 
     pub fn is_none(&self) -> bool {
-        self.0[..16] == Self::NONE.0[..16]
+        self.0[..16] == Self::BOTTOM.0[..16]
     }
 }
 
