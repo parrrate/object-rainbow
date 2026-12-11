@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use object_rainbow::{Hash, OptionalHash, ParseSliceRefless, ToOutput, WithHash};
+use object_rainbow::{Hash, ParseSliceRefless, ToOutput, WithHash};
 use object_rainbow_store::{RainbowStore, RainbowStoreMut};
 use opendal::{ErrorKind, Operator};
 
@@ -64,7 +64,7 @@ impl RainbowStoreMut for OpendalStore {
     async fn update_ref(
         &self,
         key: &str,
-        _old: Option<OptionalHash>,
+        _old: Option<Option<Hash>>,
         hash: Hash,
     ) -> object_rainbow::Result<()> {
         self.operator
@@ -74,9 +74,9 @@ impl RainbowStoreMut for OpendalStore {
         Ok(())
     }
 
-    async fn fetch_ref(&self, key: &str) -> object_rainbow::Result<OptionalHash> {
+    async fn fetch_ref(&self, key: &str) -> object_rainbow::Result<Option<Hash>> {
         match self.operator.read(key).await {
-            Ok(value) => OptionalHash::parse_slice_refless(&value.to_vec()),
+            Ok(value) => ParseSliceRefless::parse_slice_refless(&value.to_vec()),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(Default::default()),
             Err(e) => Err(object_rainbow::Error::io(e)),
         }

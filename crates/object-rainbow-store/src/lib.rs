@@ -7,9 +7,9 @@ use std::{
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Address, ExtraFor, FullHash, Hash, Inline, InlineOutput, ListHashes, MaybeHasNiche, Object,
-    OptionalHash, Parse, ParseInline, ParseSlice, ParseSliceExtra, PointInput, PointVisitor,
-    ReflessInline, Resolve, Singular, SingularFetch, Size, ToOutput, Topological, Traversible,
-    WithHash, addressed::ExtractResolve, assert_impl, derive_for_wrapped,
+    Parse, ParseInline, ParseSlice, ParseSliceExtra, PointInput, PointVisitor, ReflessInline,
+    Resolve, Singular, SingularFetch, Size, ToOutput, Topological, Traversible, WithHash,
+    addressed::ExtractResolve, assert_impl, derive_for_wrapped,
 };
 use object_rainbow_point::{Extras, Point};
 
@@ -138,10 +138,10 @@ pub trait RainbowStoreMut: RainbowStore {
     fn update_ref(
         &self,
         key: &str,
-        old: Option<OptionalHash>,
+        old: Option<Option<Hash>>,
         hash: Hash,
     ) -> impl RainbowFuture<T = ()>;
-    fn fetch_ref(&self, key: &str) -> impl RainbowFuture<T = OptionalHash>;
+    fn fetch_ref(&self, key: &str) -> impl RainbowFuture<T = Option<Hash>>;
     fn ref_exists(&self, key: &str) -> impl RainbowFuture<T = bool>;
     fn store_ref_raw<
         T: Object<Extra>,
@@ -218,7 +218,7 @@ impl<S: RainbowStoreMut, Extra: 'static + Send + Sync + Clone> StoreMut<S, Extra
     ) -> object_rainbow::Result<StoreRef<S, K, T, Extra>> {
         let point = self.store.saved_point(&point, self.extra.clone()).await?;
         self.store
-            .update_ref(key.as_ref(), Some(OptionalHash::NONE), point.hash())
+            .update_ref(key.as_ref(), Some(None), point.hash())
             .await?;
         Ok(self.store.store_ref_raw(key, point, self.extra.clone()))
     }
@@ -231,7 +231,6 @@ impl<S: RainbowStoreMut, Extra: 'static + Send + Sync + Clone> StoreMut<S, Extra
             .store
             .fetch_ref(key.as_ref())
             .await?
-            .get()
             .ok_or(object_rainbow::Error::HashNotFound)?;
         let point = self.store.point_extra(hash, self.extra.clone());
         Ok(self.store.store_ref_raw(key, point, self.extra.clone()))
@@ -249,7 +248,7 @@ impl<S: RainbowStoreMut, Extra: 'static + Send + Sync + Clone> StoreMut<S, Extra
         key: K,
         f: impl FnOnce() -> Point<T>,
     ) -> object_rainbow::Result<StoreRef<S, K, T, Extra>> {
-        if let Some(hash) = self.store.fetch_ref(key.as_ref()).await?.get() {
+        if let Some(hash) = self.store.fetch_ref(key.as_ref()).await? {
             let point = self.store.point_extra(hash, self.extra.clone());
             Ok(self.store.store_ref_raw(key, point, self.extra.clone()))
         } else {
@@ -272,7 +271,7 @@ impl<S: RainbowStoreMut, Extra: 'static + Send + Sync + Clone> StoreMut<S, Extra
 pub struct StoreRef<S, K, T, Extra> {
     store: S,
     key: K,
-    old: OptionalHash,
+    old: Option<Hash>,
     point: Point<T>,
     extra: Extra,
 }
