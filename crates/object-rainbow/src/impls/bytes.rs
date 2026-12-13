@@ -52,3 +52,9 @@ impl ByteOrd for BytesMut {
         self.cmp(other)
     }
 }
+
+impl Output for BytesMut {
+    fn write(&mut self, data: &[u8]) {
+        self.extend_from_slice(data);
+    }
+}
