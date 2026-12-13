@@ -58,3 +58,7 @@ impl Output for BytesMut {
         self.extend_from_slice(data);
     }
 }
+
+impl FromOutput for Bytes {
+    type Output = BytesMut;
+}
