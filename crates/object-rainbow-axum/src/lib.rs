@@ -27,7 +27,7 @@ impl<T> DerefMut for Refless<T> {
 
 impl<T: ToOutput> IntoResponse for Refless<T> {
     fn into_response(self) -> Response {
-        self.vec().into_response()
+        self.output::<Bytes>().into_response()
     }
 }
 
