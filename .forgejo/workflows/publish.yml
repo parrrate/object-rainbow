@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v7
         env:
           GIT_DEFAULT_HASH: sha256
-      - name: publish
-        run: cargo run --package xtask-release
-        env:
-          INPUT_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+      - uses: https://codeberg.org/parrrate/cargo-publish@main
+        with:
+          token: ${{ secrets.PUBLISH_TOKEN }}
+      - uses: https://codeberg.org/parrrate/forgejo-release@main
+        with:
+          token: ${{ secrets.PUSH_TOKEN }}
