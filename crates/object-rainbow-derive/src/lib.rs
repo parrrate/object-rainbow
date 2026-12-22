@@ -2695,10 +2695,13 @@ pub fn derive_for_wrapped(args: TokenStream, input: TokenStream) -> TokenStream 
                         .enumerate()
                         .map(|(n, i)| match i {
                             FnArg::Receiver(receiver) => {
-                                let reference = receiver.reference.as_ref().map(|(and, _)| and);
+                                let reference = match &receiver.kind {
+                                    syn::ReceiverKind::Reference(a, b, c) => Some(quote!(#a #b #c)),
+                                    _ => None,
+                                };
                                 let mutability = receiver.mutability.as_ref();
                                 let ident = &receiver.self_token;
-                                quote!(#reference #mutability *#ident)
+                                quote!(#mutability #reference *#ident)
                             }
                             FnArg::Typed(pat_type) => {
                                 let ident = Ident::new(&format!("arg{n}"), pat_type.span());

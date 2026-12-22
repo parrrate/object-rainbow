@@ -1,6 +1,6 @@
 [package]
 name = "object-rainbow"
-version = "0.0.0-a.82"
+version = "0.0.0-a.83"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -11,7 +11,7 @@ documentation = "https://docs.rs/object-rainbow"
 exclude = ["/.forgejo", "/bin", "/.gitattribues", "/.gitignore", "/codegen.sh"]
 
 [dependencies]
-object-rainbow-derive = { version = "=0.0.0-a.29", path = "../object-rainbow-derive" }
+object-rainbow-derive = { version = "=0.0.0-a.30", path = "../object-rainbow-derive" }
 
 anyhow.workspace = true
 bitvec = { workspace = true, optional = true }

@@ -45,7 +45,7 @@ repository = "https://codeberg.org/parrrate/object-rainbow"
 authors = ["Alisa Feistel <alisafeistel@gmail.com>"]
 
 [workspace.dependencies]
-object-rainbow = { version = "0.0.0-a.82", path = "crates/object-rainbow" }
+object-rainbow = { version = "0.0.0-a.83", path = "crates/object-rainbow" }
 object-rainbow-amt = { version = "0.0.0-a.15", path = "crates/object-rainbow-amt" }
 object-rainbow-append-tree = { version = "0.0.0-a.18", path = "crates/object-rainbow-append-tree" }
 object-rainbow-apply = { version = "0.0.0-a.7", path = "crates/object-rainbow-apply" }
@@ -73,7 +73,7 @@ blocking = "1.7.0"
 bytes = "1.11.1"
 chacha20poly1305 = { version = "0.10.1", features = ["std"] }
 cid = "0.11.3"
-darling = "0.23.0"
+darling = "0.24.1"
 dashmap = "6.1.0"
 flume = "0.12.0"
 futures-channel = "0.3.32"
@@ -103,7 +103,7 @@ signature = "3.0.0"
 smol = "2.0.2"
 smol-macros = "0.1.1"
 static_assertions = "1.1.0"
-syn = { version = "2.0.117", features = ["full"] }
+syn = { version = "3.0.10", features = ["full"] }
 thiserror = "2.0.18"
 tokio = "1.52.3"
 tracing = "0.1.44"

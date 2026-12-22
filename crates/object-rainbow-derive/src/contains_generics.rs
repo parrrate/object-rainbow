@@ -40,7 +40,9 @@ fn path_contains_generics(cx: GContext, path: &Path) -> bool {
         syn::PathArguments::None => cx.g.contains(&seg.ident),
         syn::PathArguments::AngleBracketed(args) => args_contains_generics(cx, args),
         syn::PathArguments::Parenthesized(args) => {
-            args.inputs.iter().any(|ty| type_contains_generics(cx, ty))
+            args.inputs
+                .iter()
+                .any(|ty| type_contains_generics(cx, &ty.ty))
                 || match &args.output {
                     syn::ReturnType::Default => false,
                     syn::ReturnType::Type(_, ty) => type_contains_generics(cx, ty),
@@ -62,7 +64,7 @@ pub fn type_contains_generics(cx: GContext, ty: &Type) -> bool {
     }
     match ty {
         Type::Array(ty) => type_contains_generics(cx, &ty.elem),
-        Type::BareFn(ty) => {
+        Type::FnPtr(ty) => {
             ty.inputs.iter().any(|a| type_contains_generics(cx, &a.ty))
                 || match &ty.output {
                     syn::ReturnType::Default => false,
