@@ -1590,6 +1590,12 @@ impl<T: Size<Size: ArrayLength> + ToOutput> SizeExt for T {}
 
 pub trait FromSized: Size<Size: ArrayLength + ArraySize> {
     fn from_sized(data: &GenericArray<u8, Self::Size>) -> Self;
+    fn from_hybrid_array(data: &Array<u8, Self::Size>) -> Self
+    where
+        Self: Sized,
+    {
+        Self::from_sized((&**data).try_into().unwrap())
+    }
 }
 
 impl<
