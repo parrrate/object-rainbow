@@ -1,3 +1,5 @@
+use std::ops::Mul;
+
 use hybrid_array::{Array, ArraySize};
 
 use crate::*;
@@ -20,4 +22,11 @@ impl<T: Topological, N: ArraySize> Topological for Array<T, N> {
     fn traverse(&self, visitor: &mut (impl ?Sized + PointVisitor)) {
         self.iter_traverse(visitor);
     }
+}
+
+impl<T: Size, N: ArraySize> Size for Array<T, N>
+where
+    N: Mul<T::Size, Output: Unsigned>,
+{
+    type Size = <N as Mul<T::Size>>::Output;
 }
