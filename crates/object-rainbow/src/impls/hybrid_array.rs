@@ -1,4 +1,7 @@
-use std::ops::Mul;
+use std::ops::{Div, Mul, Rem};
+
+use hybrid_array::Unflatten;
+use typenum::U0;
 
 use crate::{array_niche::ArrayNiche, *};
 
@@ -52,4 +55,23 @@ where
     ArrayNiche<T, N>: MaybeHasNiche<MnArray = M>,
 {
     type MnArray = M;
+}
+
+impl<T: FromSized, N: ArraySize + ArrayLength> FromSized for Array<T, N>
+where
+    N: Mul<
+            T::Size,
+            Output: ArrayLength + ArraySize + Div<N, Output = T::Size> + Rem<N, Output = U0>,
+        >,
+{
+    fn from_sized(data: &GenericArray<u8, Self::Size>) -> Self {
+        Self::from_hybrid_array((&**data).try_into().unwrap())
+    }
+
+    fn from_hybrid_array(data: &Array<u8, Self::Size>) -> Self
+    where
+        Self: Sized,
+    {
+        data.unflatten().map(T::from_hybrid_array)
+    }
 }
