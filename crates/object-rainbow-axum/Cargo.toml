@@ -1,6 +1,6 @@
 [package]
 name = "object-rainbow-axum"
-version = "0.0.0-a.2"
+version = "0.0.0-a.3"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ authors.workspace = true
 description = "object-rainbow extractor/response for axum"
 
 [dependencies]
-object-rainbow.workspace = true
+object-rainbow = { workspace = true, features = ["bytes"] }
 
 axum.workspace = true
 thiserror.workspace = true
