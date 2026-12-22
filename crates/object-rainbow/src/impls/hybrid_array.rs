@@ -40,3 +40,9 @@ impl<T: ParseInline<I>, N: ArraySize, I: ParseInput> ParseInline<I> for Array<T,
         input.parse_hybrid_array()
     }
 }
+
+impl<T: ByteOrd + InlineOutput, N: ArraySize> ByteOrd for Array<T, N> {
+    fn bytes_cmp(&self, other: &Self) -> Ordering {
+        self.iter_bytes_cmp(other)
+    }
+}
