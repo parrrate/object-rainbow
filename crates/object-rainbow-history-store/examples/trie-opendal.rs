@@ -7,7 +7,7 @@ fn main() -> anyhow::Result<()> {
     smol::block_on(async {
         let store = HistoryStore::<TrieMap<Vec<u8>, u8>, (Option<u8>, Vec<u8>), _>::new(
             "main",
-            OpendalStore::from_operator(Operator::new(Memory::default())?.finish()),
+            OpendalStore::from_operator(Operator::new(Memory::default())?),
         );
         store.commit((Some(123), b"abc".into())).await?;
         assert_eq!(store.load().await?.get(&b"abc".into()).await?, Some(123));

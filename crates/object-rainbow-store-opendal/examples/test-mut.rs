@@ -6,9 +6,9 @@ use opendal::{Operator, services::Memory};
 
 fn main() -> anyhow::Result<()> {
     smol::block_on(async move {
-        let store = StoreMut::new(OpendalStore::from_operator(
-            Operator::new(Memory::default())?.finish(),
-        ));
+        let store = StoreMut::new(OpendalStore::from_operator(Operator::new(
+            Memory::default(),
+        )?));
         let mut r = store
             .update(
                 "test",

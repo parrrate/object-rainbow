@@ -61,7 +61,7 @@ object-rainbow-parse-prefix = { version = "0.0.0-a.9", path = "crates/object-rai
 object-rainbow-point = { version = "0.0.0-a.22", path = "crates/object-rainbow-point" }
 object-rainbow-sign = { version = "0.0.0-a.0", path = "crates/object-rainbow-sign" }
 object-rainbow-store = { version = "0.0.0-a.19", path = "crates/object-rainbow-store" }
-object-rainbow-store-opendal = { version = "0.0.0-a.10", path = "crates/object-rainbow-store-opendal" }
+object-rainbow-store-opendal = { version = "0.0.0-a.11", path = "crates/object-rainbow-store-opendal" }
 object-rainbow-trie = { version = "0.0.0-a.23", path = "crates/object-rainbow-trie" }
 
 anyhow = "1.0.102"
@@ -88,7 +88,7 @@ imbl = "7.0.0"
 indexmap = "2.14.0"
 macro_rules_attribute = "0.2.2"
 multimap = { version = "0.10.1", default-features = false }
-opendal = "0.56.0"
+opendal = "0.60.0"
 owp = "0.1.0"
 pin-project = "1.1.13"
 proc-macro2 = "1.0.106"

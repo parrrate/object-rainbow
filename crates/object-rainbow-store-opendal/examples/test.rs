@@ -6,7 +6,7 @@ use opendal::{Operator, services::Memory};
 
 fn main() -> anyhow::Result<()> {
     smol::block_on(async move {
-        let store = OpendalStore::from_operator(Operator::new(Memory::default())?.finish());
+        let store = OpendalStore::from_operator(Operator::new(Memory::default())?);
         let mut point = store
             .saved_point(
                 &((*b"alisa", *b"feistel").point(), [1u8, 2, 3, 4].point()).point(),
