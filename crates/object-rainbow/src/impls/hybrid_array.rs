@@ -1,7 +1,5 @@
 use std::ops::Mul;
 
-use hybrid_array::{Array, ArraySize};
-
 use crate::*;
 
 impl<T: InlineOutput, N: ArraySize> ToOutput for Array<T, N> {

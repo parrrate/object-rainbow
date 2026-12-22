@@ -20,6 +20,7 @@ use std::{
 pub use anyhow::anyhow;
 use futures_concurrency::future::TryJoin;
 use generic_array::{ArrayLength, GenericArray, functional::FunctionalSequence, sequence::Split};
+use hybrid_array::{Array, ArraySize};
 pub use object_rainbow_derive::{
     CanonicalExtra, Enum, InlineOutput, ListHashes, MaybeHasNiche, Parse, ParseAsInline,
     ParseInline, Size, ToCanonicalExtra, ToOutput, Topological, derive_for_wrapped, pod,
@@ -1914,6 +1915,14 @@ pub trait ParseInline<I: ParseInput>: Parse<I> {
     /// Parse a [`GenericArray`] of `Self`. Customisable for optimisations.
     fn parse_generic_array<N: ArrayLength>(input: &mut I) -> crate::Result<GenericArray<Self, N>> {
         let mut scratch = GenericArray::default();
+        for item in scratch.iter_mut() {
+            *item = Some(input.parse_inline()?);
+        }
+        Ok(scratch.map(Option::unwrap))
+    }
+    /// Parse a [`GenericArray`] of `Self`. Customisable for optimisations.
+    fn parse_hybrid_array<N: ArraySize>(input: &mut I) -> crate::Result<Array<Self, N>> {
+        let mut scratch = Array::default();
         for item in scratch.iter_mut() {
             *item = Some(input.parse_inline()?);
         }
