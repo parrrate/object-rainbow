@@ -9,3 +9,9 @@ impl<T: InlineOutput, N: ArraySize> ToOutput for Array<T, N> {
 }
 
 impl<T: InlineOutput, N: ArraySize> InlineOutput for Array<T, N> {}
+
+impl<T: ListHashes, N: ArraySize> ListHashes for Array<T, N> {
+    fn list_hashes(&self, f: &mut (impl ?Sized + FnMut(Hash))) {
+        self.iter_list_hashes(f);
+    }
+}
