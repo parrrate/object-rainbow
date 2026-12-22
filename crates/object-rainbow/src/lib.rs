@@ -45,6 +45,7 @@ pub use self::{
 };
 
 pub mod addressed;
+pub mod array_niche;
 pub mod ascii;
 mod assert_impl;
 pub mod decr_byte_niche;
