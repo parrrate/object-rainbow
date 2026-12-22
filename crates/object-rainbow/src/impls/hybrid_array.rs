@@ -7,3 +7,5 @@ impl<T: InlineOutput, N: ArraySize> ToOutput for Array<T, N> {
         T::slice_to_output(self, output);
     }
 }
+
+impl<T: InlineOutput, N: ArraySize> InlineOutput for Array<T, N> {}
