@@ -1753,7 +1753,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow"
-version = "0.0.0-a.81"
+version = "0.0.0-a.82"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -1778,7 +1778,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-amt"
-version = "0.0.0-a.14"
+version = "0.0.0-a.15"
 dependencies = [
  "futures-util",
  "genawaiter-try-stream",
@@ -1828,7 +1828,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-axum"
-version = "0.0.0-a.1"
+version = "0.0.0-a.2"
 dependencies = [
  "axum",
  "object-rainbow",
@@ -2077,7 +2077,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow-range-index"
-version = "0.0.0-a.5"
+version = "0.0.0-a.6"
 dependencies = [
  "async-executor",
  "futures-concurrency",
@@ -2263,9 +2263,9 @@ checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
 name = "owp"
-version = "0.0.0-a.1"
+version = "0.1.0+ci.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1b3d5e71f341dccfea5ebd29cd9d5fc690aeb7a659c6cbe367be5d39f9d13a9c"
+checksum = "85da15a0f81e8495704f1662e58a7dbdbae99b5b6452072456fc3eff679e996c"
 dependencies = [
  "futures-core",
  "ghost",
