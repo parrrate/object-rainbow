@@ -3,7 +3,9 @@ use std::ops::{Bound, RangeBounds};
 use async_executor::{Executor, Task};
 use futures_concurrency::future::TryJoin;
 use multimap::MultiMap;
-use object_rainbow::{Component, InlineOutput, ToOutput, length_prefixed::LpBytes, pod};
+use object_rainbow::{
+    Component, InlineOutput, ToOutput, length_prefixed::LpBytes, owp::RainbowOwp, pod,
+};
 use object_rainbow_amt::AmtMap;
 use owp::{Owp, OwpBounds, union};
 
@@ -282,7 +284,7 @@ impl<K: Component> RangeIndex<K> {
     pub async fn owp<F: ToOutput>(
         &self,
         bounds: impl RangeBounds<F>,
-    ) -> object_rainbow::Result<impl Send + Owp<Item = (K, ())> + OwpBounds<K>>
+    ) -> object_rainbow::Result<impl Send + RainbowOwp<Item = (K, ())> + OwpBounds<K>>
     where
         K: Ord,
     {
@@ -293,7 +295,7 @@ impl<K: Component> RangeIndex<K> {
 pub struct Maps<K>(Vec<AmtMap<K, ()>>);
 
 impl<K: Component + Ord> Maps<K> {
-    pub fn owp(self) -> impl Send + Owp<Item = (K, ())> + OwpBounds<K> {
+    pub fn owp(self) -> impl Send + RainbowOwp<Item = (K, ())> + OwpBounds<K> {
         union(self.0.into_iter().map(AmtMap::into_owp))
     }
 }
