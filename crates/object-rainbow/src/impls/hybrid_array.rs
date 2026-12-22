@@ -15,3 +15,9 @@ impl<T: ListHashes, N: ArraySize> ListHashes for Array<T, N> {
         self.iter_list_hashes(f);
     }
 }
+
+impl<T: Topological, N: ArraySize> Topological for Array<T, N> {
+    fn traverse(&self, visitor: &mut (impl ?Sized + PointVisitor)) {
+        self.iter_traverse(visitor);
+    }
+}
