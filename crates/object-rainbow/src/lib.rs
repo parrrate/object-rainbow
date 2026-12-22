@@ -1775,6 +1775,12 @@ pub trait ParseInput: Sized {
         T::parse_generic_array(self)
     }
 
+    fn parse_hybrid_array<T: ParseInline<Self>, N: ArraySize>(
+        &mut self,
+    ) -> crate::Result<Array<T, N>> {
+        T::parse_hybrid_array(self)
+    }
+
     fn as_read<T, E>(
         &mut self,
         f: impl FnOnce(AsRead<'_, Self>) -> std::result::Result<T, E>,
