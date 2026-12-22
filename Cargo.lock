@@ -1618,7 +1618,7 @@ dependencies = [
 
 [[package]]
 name = "object-rainbow"
-version = "0.0.0-a.83"
+version = "0.0.0-a.84"
 dependencies = [
  "anyhow",
  "bitvec",
