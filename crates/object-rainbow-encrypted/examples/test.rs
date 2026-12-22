@@ -1,7 +1,4 @@
-use chacha20poly1305::{
-    XChaCha20Poly1305,
-    aead::{Aead, generic_array::GenericArray},
-};
+use chacha20poly1305::{XChaCha20Poly1305, aead::Aead};
 use object_rainbow::{Object, ToOutput};
 use object_rainbow_encrypted::{Key, encrypt_point};
 use object_rainbow_fetchall::fetchall;
@@ -22,7 +19,7 @@ impl Key for Test {
         let nonce = (self.0, data).data_hash();
         let nonce = &nonce.as_slice()[..24];
         let encrypted = cipher
-            .encrypt(GenericArray::from_slice(nonce), data)
+            .encrypt(&nonce.try_into().unwrap(), data)
             .expect("we do not handle encryption errors");
         [nonce, encrypted.as_slice()].concat()
     }
@@ -32,7 +29,12 @@ impl Key for Test {
             use chacha20poly1305::KeyInit;
             XChaCha20Poly1305::new(&self.0.into())
         };
-        cipher.decrypt(GenericArray::from_slice(&data[..24]), &data[24..])
+        cipher.decrypt(
+            &(&data[..24])
+                .try_into()
+                .map_err(|_| chacha20poly1305::Error)?,
+            &data[24..],
+        )
     }
 }
 
