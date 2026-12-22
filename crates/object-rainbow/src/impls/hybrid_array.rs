@@ -1,6 +1,6 @@
 use std::ops::Mul;
 
-use crate::*;
+use crate::{array_niche::ArrayNiche, *};
 
 impl<T: InlineOutput, N: ArraySize> ToOutput for Array<T, N> {
     fn to_output(&self, output: &mut (impl ?Sized + Output)) {
@@ -45,4 +45,11 @@ impl<T: ByteOrd + InlineOutput, N: ArraySize> ByteOrd for Array<T, N> {
     fn bytes_cmp(&self, other: &Self) -> Ordering {
         self.iter_bytes_cmp(other)
     }
+}
+
+impl<T, N: ArraySize, M> MaybeHasNiche for Array<T, N>
+where
+    ArrayNiche<T, N>: MaybeHasNiche<MnArray = M>,
+{
+    type MnArray = M;
 }
