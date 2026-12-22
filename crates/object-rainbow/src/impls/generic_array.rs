@@ -1,9 +1,9 @@
 use std::ops::{Div, Mul};
 
-use generic_array::sequence::{Flatten, GenericSequence, Unflatten};
+use generic_array::sequence::Unflatten;
 use typenum::{B0, B1, IsGreater, U0, U1};
 
-use crate::*;
+use crate::{repeat_niche::RepeatNiche, *};
 
 impl<T: InlineOutput, N: ArrayLength> ToOutput for GenericArray<T, N> {
     fn to_output(&self, output: &mut (impl ?Sized + Output)) {
@@ -56,21 +56,6 @@ pub trait WideNiche<T, N> {
 
 impl<T, N> WideNiche<T, N> for (B1, B1) {
     type MnArray = NoNiche<ZeroNiche<U0>>;
-}
-
-pub struct RepeatNiche<M, N>(M, N);
-
-impl<M: Niche<NeedsTag = B1, Cut = B0>, N: ArrayLength, K: ArrayLength> Niche for RepeatNiche<M, N>
-where
-    M::N: Mul<N, Output = K>,
-{
-    type NeedsTag = B1;
-    type Cut = B0;
-    type N = K;
-    fn niche() -> GenericArray<u8, Self::N> {
-        GenericArray::<_, N>::repeat(M::niche()).flatten()
-    }
-    type Next = Self;
 }
 
 impl<T: MaybeHasNiche<MnArray: MnArray<MaybeNiche = M>>, N, M> WideNiche<T, N> for (B1, B0) {

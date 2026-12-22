@@ -80,6 +80,7 @@ pub mod owp;
 pub mod parse_extra;
 pub mod partial_byte_tag;
 pub mod refless;
+pub mod repeat_niche;
 pub mod runtime_array;
 pub mod sequence;
 pub mod tuple_extra;
