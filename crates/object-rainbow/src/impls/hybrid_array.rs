@@ -28,3 +28,15 @@ where
 {
     type Size = <N as Mul<T::Size>>::Output;
 }
+
+impl<T: ParseInline<I>, N: ArraySize, I: ParseInput> Parse<I> for Array<T, N> {
+    fn parse(input: I) -> crate::Result<Self> {
+        Self::parse_as_inline(input)
+    }
+}
+
+impl<T: ParseInline<I>, N: ArraySize, I: ParseInput> ParseInline<I> for Array<T, N> {
+    fn parse_inline(input: &mut I) -> crate::Result<Self> {
+        input.parse_hybrid_array()
+    }
+}
