@@ -1588,7 +1588,7 @@ pub trait SizeExt: Size<Size: ArrayLength> + ToOutput {
 
 impl<T: Size<Size: ArrayLength> + ToOutput> SizeExt for T {}
 
-pub trait FromSized: Size<Size: ArrayLength> {
+pub trait FromSized: Size<Size: ArrayLength + ArraySize> {
     fn from_sized(data: &GenericArray<u8, Self::Size>) -> Self;
 }
 
@@ -1596,7 +1596,7 @@ impl<
     A: FromSized<Size = An>,
     B: FromSized<Size = Bn>,
     An,
-    Bn: Add<An, Output: ArrayLength + Sub<An, Output = Bn>>,
+    Bn: Add<An, Output: ArrayLength + ArraySize + Sub<An, Output = Bn>>,
 > FromSized for (A, B)
 {
     fn from_sized(data: &GenericArray<u8, Self::Size>) -> Self {

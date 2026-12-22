@@ -83,6 +83,7 @@ where
                     + Mul<
             T::Size,
             Output: ArrayLength
+                        + ArraySize
                         + Div<
                 T::Size,
                 Output = <typenum::generic_const_mappings::Const<N> as ToUInt>::Output,

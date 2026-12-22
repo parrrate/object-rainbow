@@ -58,7 +58,7 @@ where
 
 impl<T: FromSized, N: ArrayLength> FromSized for GenericArray<T, N>
 where
-    N: Mul<T::Size, Output: ArrayLength + Div<T::Size, Output = N>>,
+    N: Mul<T::Size, Output: ArrayLength + ArraySize + Div<T::Size, Output = N>>,
 {
     fn from_sized(data: &GenericArray<u8, Self::Size>) -> Self {
         data.unflatten().map(T::from_sized)
