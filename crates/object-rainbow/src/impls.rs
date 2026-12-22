@@ -14,6 +14,7 @@ mod cow;
 mod cstr;
 mod cstring;
 mod generic_array;
+mod hybrid_array;
 #[cfg(feature = "indexmap")]
 mod indexmap;
 mod never;

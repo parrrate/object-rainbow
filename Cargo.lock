@@ -1630,6 +1630,7 @@ dependencies = [
  "generic-array",
  "ghost",
  "hex",
+ "hybrid-array",
  "indexmap 2.15.0",
  "object-rainbow-derive",
  "owp",
