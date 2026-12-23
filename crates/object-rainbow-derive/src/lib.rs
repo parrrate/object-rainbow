@@ -2033,9 +2033,9 @@ fn attr_str(attr: &Attribute) -> Option<String> {
 ///     B(u8),
 /// }
 ///
-/// assert_eq!(Some(WithoutNiche::A(32)).vec(), [0, 0, 32]);
-/// assert_eq!(Some(WithoutNiche::B(1)).vec(), [0, 1, 1]);
-/// assert_eq!(None::<WithoutNiche>.vec(), [1]);
+/// assert_eq!(Some(WithoutNiche::A(32)).vec(), [255, 0, 32]);
+/// assert_eq!(Some(WithoutNiche::B(1)).vec(), [255, 1, 1]);
+/// assert_eq!(None::<WithoutNiche>.vec(), [254]);
 ///
 /// #[derive(Enum, ToOutput, MaybeHasNiche)]
 /// #[enumtag("bool")]
