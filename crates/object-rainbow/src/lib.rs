@@ -75,7 +75,6 @@ pub mod object_marker;
 mod ordering;
 #[cfg(feature = "owp")]
 pub mod owp;
-pub mod parse_extra;
 pub mod partial_byte_tag;
 pub mod po;
 pub mod refless;

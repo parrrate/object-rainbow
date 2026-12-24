@@ -5,6 +5,7 @@ pub mod fetch_extra;
 pub mod inline;
 pub mod none_terminated;
 pub mod option;
+pub mod parse_extra;
 pub mod replace;
 pub mod tuple;
 pub mod with_inline;
