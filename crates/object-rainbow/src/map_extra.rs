@@ -185,9 +185,9 @@ impl<M: StaticMap<E, Mapped: 'static + Clone>, E: 'static + Clone> Map<E> for Sm
     }
 }
 
-pub struct StaticReturn;
+pub struct StaticIdentity;
 
-impl<T> StaticMap<T> for StaticReturn {
+impl<T> StaticMap<T> for StaticIdentity {
     type Mapped = T;
 
     fn static_map(x: T) -> Self::Mapped {
@@ -195,7 +195,7 @@ impl<T> StaticMap<T> for StaticReturn {
     }
 }
 
-pub type Return = SmExtra<StaticReturn>;
+pub type Return = SmExtra<StaticIdentity>;
 
 pub struct StaticToHash;
 
