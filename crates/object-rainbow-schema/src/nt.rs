@@ -1,4 +1,4 @@
-use object_rainbow::extras::extra_none_terminated::Ent;
+use object_rainbow::extras::none_terminated::Ent;
 
 use crate::*;
 
