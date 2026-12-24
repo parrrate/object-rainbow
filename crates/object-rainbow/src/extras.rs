@@ -2,6 +2,7 @@ use crate::*;
 
 pub mod array;
 pub mod fetch_extra;
+pub mod inline_extra;
 pub mod none_terminated;
 pub mod option;
 pub mod with_inline;

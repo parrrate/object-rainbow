@@ -4,7 +4,7 @@ use object_rainbow_derive::pod;
 
 use crate::{
     CanonicalExtra, Object, Parse, ParseInline, PointInput, ToCanonicalExtra, assert_impl,
-    inline_extra::ReplaceExtra, map_extra::MappedExtra,
+    extras::inline_extra::ReplaceExtra, map_extra::MappedExtra,
 };
 
 #[pod(no_ord)]
