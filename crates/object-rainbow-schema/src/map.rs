@@ -15,7 +15,7 @@ use crate::{AbstractCollection, InlineValue, IsUnit, TailValue, ValueToA, dynami
 use crate::{IsMap, point::ValuePoint};
 
 #[derive(Enum, Debug, ToOutput, ListHashes, Topological, Parse, ParseInline, PartialEq)]
-#[topology(unchecked)]
+#[topology(unchecked, recursive)]
 pub enum InlineMap {
     Point(
         #[cfg(feature = "point")] WithInline<ValuePoint>,
@@ -24,8 +24,8 @@ pub enum InlineMap {
     I,
     K1(InlineDynamic),
     K,
-    S2(Arc<Self>, Arc<Self>),
-    S1(Arc<Self>),
+    S2(#[parse(unchecked)] Arc<Self>, #[parse(unchecked)] Arc<Self>),
+    S1(#[parse(unchecked)] Arc<Self>),
     S,
     Index(U63),
     Unpack,
