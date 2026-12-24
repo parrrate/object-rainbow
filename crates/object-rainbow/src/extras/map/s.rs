@@ -1,4 +1,6 @@
-use crate::{map_extra::Map, *};
+use crate::*;
+
+use super::Map;
 
 pub trait StaticMap<T> {
     type Mapped;

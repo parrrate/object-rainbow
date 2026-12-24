@@ -1,4 +1,6 @@
-use crate::{map_extra::Map, *};
+use crate::*;
+
+use super::map::Map;
 
 /// Parses `Extra`, then provides it to `T`'s parser.
 #[pod]

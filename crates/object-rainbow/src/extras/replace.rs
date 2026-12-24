@@ -1,4 +1,6 @@
-use crate::{map_extra::Map, *};
+use crate::*;
+
+use super::map::Map;
 
 #[pod]
 pub struct ReplaceExtra<Extra = ()>(pub Extra);
