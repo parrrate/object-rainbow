@@ -21,7 +21,10 @@ pub type AsciiSplit = SmExtra<StaticAsciiSplit>;
 
 #[test]
 fn ascii_split1() -> crate::Result<()> {
-    use crate::{extras::tuple::map::Map1, map_extra::Compose, tuple_extra::OneCrossN};
+    use crate::{
+        extras::tuple::{cross::OneCrossN, map::Map1},
+        map_extra::Compose,
+    };
     type AsciiSplit1 = Compose<Map1<AsciiSplit>, OneCrossN>;
     assert_eq!(
         AsciiSplit1::static_map((1, "a b")),
