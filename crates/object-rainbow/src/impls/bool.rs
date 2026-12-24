@@ -4,9 +4,7 @@ use crate::{enumkind::UsizeTag, incr_byte_niche::IncrByteNiche, *};
 
 impl ToOutput for bool {
     fn to_output(&self, output: &mut (impl ?Sized + Output)) {
-        if output.is_real() {
-            output.write(&[*self as _])
-        }
+        (*self as u8).to_output(output);
     }
 }
 
