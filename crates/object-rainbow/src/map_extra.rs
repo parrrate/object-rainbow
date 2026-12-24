@@ -98,15 +98,14 @@ impl<
     M: 'static + Send + Sync + Clone + ParseInline<I> + TryMap<X, Mapped = E>,
     E: 'static + Send + Sync + Clone,
     X: 'static + Send + Sync + Clone,
-    T: ParseInline<J> + for<'a> ParseInline<Input<'a, E>>,
-    I: PointInput<Extra = X, WithExtra<E> = J>,
-    J: ParseInput,
+    T: for<'a> ParseInline<Input<'a, E>>,
+    I: PointInput<Extra = X>,
 > ParseInline<I> for MappedExtra<T, M>
 {
     fn parse_inline(input: &mut I) -> crate::Result<Self> {
         let m = input.parse_inline::<M>()?;
         let x = input.extra().clone();
-        let t = input.parse_inline_extra(m.map(x)?)?;
+        let Po(t) = input.parse_inline_extra(m.map(x)?)?;
         Ok(Self(m, t))
     }
 }
