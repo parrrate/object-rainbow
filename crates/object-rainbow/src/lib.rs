@@ -53,7 +53,6 @@ pub mod default_chain;
 pub mod default_terminated;
 pub mod enumkind;
 mod error;
-pub mod extra_none_terminated;
 pub mod extras;
 pub mod ff;
 pub mod fn_fetch;
