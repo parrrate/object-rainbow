@@ -26,7 +26,7 @@ use object_rainbow::{
     Address, ByteNode, Error, ExtraFor, FailFuture, Fetch, FetchBytes, Hash, ListHashes, Parse,
     ParseInline, ParseSliceExtra, PointInput, PointVisitor, Resolve, Singular, SingularFetch,
     ToOutput, TopoVec, Topological, Traversible,
-    addressed::ExtractResolve,
+    addressed::{AddressedBytes, ExtractResolve},
     derive_for_wrapped,
     fn_fetch::{FnFetch, closure_fetch},
     length_prefixed::LpVec,
@@ -164,63 +164,6 @@ impl<'a, K, V> RawVisit<'a, K, V> {
     }
 }
 
-#[derive(Clone)]
-struct RawFetch<K, D> {
-    key: K,
-    resolve: Arc<dyn Resolve>,
-    address: Address,
-    decrypted: D,
-}
-
-impl<K, D> FetchBytes for RawFetch<K, D> {
-    fn fetch_bytes(&'_ self) -> FailFuture<'_, ByteNode> {
-        self.resolve.resolve(self.address, &self.resolve)
-    }
-
-    fn fetch_data(&'_ self) -> FailFuture<'_, Vec<u8>> {
-        self.resolve.resolve_data(self.address)
-    }
-
-    fn fetch_bytes_local(&self) -> object_rainbow::Result<Option<ByteNode>> {
-        self.resolve.try_resolve_local(self.address, &self.resolve)
-    }
-}
-
-impl<K: Key, D: Fetch<T: Topological>> Fetch for RawFetch<K, D> {
-    type T = Encrypted<K, D::T>;
-
-    fn fetch(&'_ self) -> FailFuture<'_, Self::T> {
-        Box::pin(async move {
-            let (encrypted, resolve) = self.resolve.resolve(self.address, &self.resolve).await?;
-            let (header, _) = side_parse(&self.key, &encrypted, &resolve)?;
-            let decrypted = self.decrypted.fetch().await?;
-            let inner = header.with(decrypted)?;
-            Ok(Encrypted { inner })
-        })
-    }
-
-    fn try_fetch_local(&self) -> object_rainbow::Result<Option<Self::T>> {
-        let Some((encrypted, resolve)) = self
-            .resolve
-            .try_resolve_local(self.address, &self.resolve)?
-        else {
-            return Ok(None);
-        };
-        let (header, _) = side_parse(&self.key, &encrypted, &resolve)?;
-        let Some(decrypted) = self.decrypted.try_fetch_local()? else {
-            return Ok(None);
-        };
-        let inner = header.with(decrypted)?;
-        Ok(Some(Encrypted { inner }))
-    }
-}
-
-impl<K: Send + Sync, D: Send + Sync> Singular for RawFetch<K, D> {
-    fn hash(&self) -> Hash {
-        self.address.hash
-    }
-}
-
 impl<'a, K: Key, V: PointVisitor> PointVisitor for RawVisit<'a, K, V> {
     fn visit(&mut self, point: &(impl 'static + SingularFetch<T: Traversible> + Clone)) {
         let at = self.at;
@@ -229,10 +172,9 @@ impl<'a, K: Key, V: PointVisitor> PointVisitor for RawVisit<'a, K, V> {
             let key = self.resolve.key.0.clone();
             let resolve = self.resolve.resolve.clone();
             let decrypted = point.clone();
-            self.visitor.visit(&RawFetch {
+            self.visitor.visit(&InnerFetch {
                 key,
-                resolve,
-                address,
+                encrypted: Arc::new(AddressedBytes { address, resolve }),
                 decrypted,
             });
         }
@@ -506,10 +448,12 @@ pub async fn encrypt_point<K: Key, T: Traversible>(
         && resolve.key.0 == key
     {
         let address = resolve.translate(*address)?;
-        let point = Point::from_singular_fetch(RawFetch {
+        let point = Point::from_singular_fetch(InnerFetch {
             key,
-            resolve: resolve.resolve.clone(),
-            address,
+            encrypted: Arc::new(AddressedBytes {
+                resolve: resolve.resolve.clone(),
+                address,
+            }),
             decrypted,
         });
         return Ok(point);
