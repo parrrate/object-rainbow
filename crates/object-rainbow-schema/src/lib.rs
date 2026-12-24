@@ -647,7 +647,7 @@ where
             TailSchema::ToA(a, b) => Self::ToA(input.parse_extra((a.clone(), b.clone()))?),
             TailSchema::Enum(schema) => Self::Enum(input.parse_extra(schema.clone())?),
             TailSchema::Bytes => Self::Bytes(input.parse()?),
-            TailSchema::String => Self::Bytes(input.parse()?),
+            TailSchema::String => Self::String(input.parse()?),
         })
     }
 }
