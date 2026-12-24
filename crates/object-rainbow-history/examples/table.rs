@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use futures_util::TryStreamExt;
 use macro_rules_attribute::apply;
-use object_rainbow::{map_extra::Identity, pod};
+use object_rainbow::{extras::map::identity::Identity, pod};
 use object_rainbow_apply::{
     FromIter, Parallel, Sequential,
     remap::{MapToSet, MappedToSet},

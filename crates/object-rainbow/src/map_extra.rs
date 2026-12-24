@@ -184,15 +184,3 @@ impl<M: StaticMap<E, Mapped: 'static + Clone>, E: 'static + Clone> Map<E> for Sm
         M::static_map(e)
     }
 }
-
-pub struct StaticIdentity;
-
-impl<T> StaticMap<T> for StaticIdentity {
-    type Mapped = T;
-
-    fn static_map(x: T) -> Self::Mapped {
-        x
-    }
-}
-
-pub type Identity = SmExtra<StaticIdentity>;
