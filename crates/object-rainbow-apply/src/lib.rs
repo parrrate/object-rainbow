@@ -7,9 +7,9 @@ use core::future::ready;
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Fetch, derive_for_wrapped,
+    extras::tuple::to::ToTuple2,
     map_extra::{SmExtra, StaticMap},
     pod,
-    tuple_extra::ToTuple2,
 };
 
 pub mod enforce_unique;
