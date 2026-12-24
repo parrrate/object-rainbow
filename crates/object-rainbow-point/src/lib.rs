@@ -864,7 +864,14 @@ impl<F: Fetch<T: FullHash>> Fetch for Checked<F> {
     }
 
     fn try_fetch_local(&self) -> object_rainbow::Result<Option<Self::T>> {
-        self.fetch.try_fetch_local()
+        let Some(object) = self.fetch.try_fetch_local()? else {
+            return Ok(None);
+        };
+        if self.hash == object.full_hash() {
+            Ok(Some(object))
+        } else {
+            Err(object_rainbow::Error::FullHashMismatch)
+        }
     }
 
     fn fetch_local(&self) -> Option<Self::T> {
