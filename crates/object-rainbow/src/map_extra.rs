@@ -99,7 +99,7 @@ impl<
     M: 'static + Send + Sync + Clone + ParseInline<I> + TryMap<X, Mapped = E>,
     E: 'static + Send + Sync + Clone,
     X: 'static + Send + Sync + Clone,
-    T: ParseInline<J> + for<'a> Parse<Input<'a, E>>,
+    T: ParseInline<J> + for<'a> ParseInline<Input<'a, E>>,
     I: PointInput<Extra = X, WithExtra<E> = J>,
     J: ParseInput,
 > ParseInline<I> for MappedExtra<T, M>
