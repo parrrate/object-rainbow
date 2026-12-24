@@ -1,8 +1,16 @@
 use object_rainbow_derive::pod;
 
-use crate::{CanonicalExtra, inline_extra::ReplaceExtra, map_extra::MappedExtra};
+use crate::{CanonicalExtra, ToCanonicalExtra, inline_extra::ReplaceExtra, map_extra::MappedExtra};
 
 #[pod(no_ord)]
 pub struct WithInline<T, E = <T as CanonicalExtra>::Extra> {
     inner: MappedExtra<T, ReplaceExtra<E>>,
+}
+
+impl<T: ToCanonicalExtra> WithInline<T> {
+    pub fn new(value: T) -> Self {
+        Self {
+            inner: MappedExtra(ReplaceExtra(value.canonical_extra()), value),
+        }
+    }
 }
