@@ -83,14 +83,14 @@ impl Retained {
             let point = self.point.clone();
             let request = request.downgrade();
             self.fetching = Some(executor.spawn(async move {
-                let node = point.fetch_bytes().await?;
+                let r = point.fetch_bytes().await;
                 if let Some(request) = request.upgrade() {
                     request
                         .send_async(ProviderEvent::Finish(point.hash()))
                         .await
                         .ok();
                 }
-                Ok(node)
+                r
             }));
             Ok(())
         } else {
