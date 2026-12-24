@@ -3,7 +3,7 @@
 macro_rules! unpack_where {
     ({$($a:tt)*} {$($tr:tt)*} {$ty:ty} {$($w:tt)*} {}) => {
         const _: () = {
-            fn _inner<$($a)* X: $($tr)*>() $($w)* {}
+            fn _inner<$($a)* __X: $($tr)*>() $($w)* {}
             fn _outer<$($a)*>() $($w)* {
                 _inner::<$($a)* $ty>()
             }
