@@ -990,17 +990,9 @@ pub trait Topological: ListHashes {
             fn try_resolve_local(
                 &self,
                 address: Address,
-                _: &Arc<dyn Resolve>,
+                this: &Arc<dyn Resolve>,
             ) -> Result<Option<ByteNode>> {
-                let point = self
-                    .topology
-                    .get(address.index)
-                    .ok_or(Error::AddressOutOfBounds)?;
-                if point.hash() != address.hash {
-                    Err(Error::ResolutionMismatch)
-                } else {
-                    point.fetch_bytes_local()
-                }
+                self.topology.try_resolve_local(address, this)
             }
 
             fn topology_hash(&self) -> Option<Hash> {
