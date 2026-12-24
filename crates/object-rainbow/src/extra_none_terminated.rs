@@ -1,5 +1,5 @@
 use crate::{
-    extras::{Extras, extra_option::ExtraNoneOutput},
+    extras::{Extras, option::ExtraNoneOutput},
     none_terminated::Nt,
     *,
 };

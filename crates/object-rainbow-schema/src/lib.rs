@@ -10,7 +10,7 @@ use object_rainbow::{
     Topological, Traversible, assert_impl,
     extras::{
         Extras,
-        extra_option::{ExtraNoneOutput, ExtraOption},
+        option::{ExtraNoneOutput, ExtraOption},
     },
     length_prefixed::LpVec,
     map_extra::MappedExtra,
