@@ -36,6 +36,12 @@ impl<I: ParseInput> ParseInline<I> for u8 {
         Ok(input.parse_all()?.into())
     }
 
+    fn parse_vec_n(input: &mut I, n: usize) -> crate::Result<Vec<Self>> {
+        let data = input.parse_n_ahead(n)?;
+        input.skip_n(n)?;
+        Ok(data)
+    }
+
     fn parse_array<const N: usize>(input: &mut I) -> crate::Result<[Self; N]> {
         input.parse_chunk()
     }
