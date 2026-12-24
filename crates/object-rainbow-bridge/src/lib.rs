@@ -6,7 +6,9 @@ use std::{
 
 use async_executor::{Executor, Task};
 use futures_channel::oneshot;
-use futures_util::{FutureExt, Sink, SinkExt, Stream, StreamExt, TryStreamExt, future::Shared};
+use futures_util::{
+    FutureExt, Sink, SinkExt, Stream, StreamExt, TryStreamExt, future::Shared, stream::PollNext,
+};
 use genawaiter_try_stream::try_stream;
 use object_rainbow::{
     Address, ByteNode, FetchBytes, Hash, Resolve, Singular, addressed::AddressedBytes, pod,
@@ -196,7 +198,7 @@ where
             ProviderEvent::Over,
         ))));
     let recv = futures_util::stream::select(recv, publish);
-    let recv = futures_util::stream::select(recv, respond);
+    let recv = futures_util::stream::select_with_strategy(recv, respond, |()| PollNext::Right);
     let mut recv = pin!(recv);
     let executor = Executor::new();
     let mut retain = Retain::default();
