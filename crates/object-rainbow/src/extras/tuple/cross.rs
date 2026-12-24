@@ -1,4 +1,4 @@
-use crate::map_extra::{SmExtra, StaticMap};
+use crate::extras::map::s::{SmExtra, StaticMap};
 
 pub struct StaticOneCrossN;
 

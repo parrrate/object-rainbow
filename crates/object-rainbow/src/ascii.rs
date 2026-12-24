@@ -1,5 +1,5 @@
 use crate::{
-    map_extra::{SmExtra, StaticMap},
+    extras::map::s::{SmExtra, StaticMap},
     zero_terminated::Zt,
 };
 

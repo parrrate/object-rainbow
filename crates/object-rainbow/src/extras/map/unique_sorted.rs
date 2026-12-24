@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crate::map_extra::{SmExtra, StaticMap};
+use crate::extras::map::s::{SmExtra, StaticMap};
 
 pub struct StaticUniqueSorted;
 

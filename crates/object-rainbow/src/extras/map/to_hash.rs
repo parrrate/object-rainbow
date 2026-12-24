@@ -1,6 +1,6 @@
 use crate::{
     FullHash, Hash,
-    map_extra::{SmExtra, StaticMap},
+    extras::map::s::{SmExtra, StaticMap},
 };
 
 pub struct StaticToHash;

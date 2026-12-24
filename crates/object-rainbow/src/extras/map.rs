@@ -5,5 +5,6 @@ pub mod fmap;
 pub mod identity;
 pub mod item;
 pub mod option;
+pub mod s;
 pub mod to_hash;
 pub mod unique_sorted;

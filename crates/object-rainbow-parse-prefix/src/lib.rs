@@ -2,8 +2,9 @@ use std::sync::Arc;
 
 use object_rainbow::{
     InlineOutput, ListHashes, Output, Parse, ParseInline, PointInput, ToOutput, Topological,
+    extras::map::s::{SmExtra, StaticMap},
     length_prefixed::LpBytes,
-    map_extra::{Map, SmExtra, StaticMap},
+    map_extra::Map,
 };
 
 #[derive(Debug, Clone, Default)]

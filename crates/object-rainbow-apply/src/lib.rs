@@ -7,8 +7,10 @@ use core::future::ready;
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
     Fetch, derive_for_wrapped,
-    extras::tuple::to::ToTuple2,
-    map_extra::{SmExtra, StaticMap},
+    extras::{
+        map::s::{SmExtra, StaticMap},
+        tuple::to::ToTuple2,
+    },
     pod,
 };
 
