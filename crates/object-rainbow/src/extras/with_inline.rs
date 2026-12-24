@@ -24,6 +24,12 @@ impl<T: ToCanonicalExtra> WithInline<T> {
     }
 }
 
+impl<T: ToCanonicalExtra> From<T> for WithInline<T> {
+    fn from(value: T) -> Self {
+        Self::new(value)
+    }
+}
+
 impl<T: ToCanonicalExtra> Deref for WithInline<T> {
     type Target = T;
 
