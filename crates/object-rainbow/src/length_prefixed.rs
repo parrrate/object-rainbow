@@ -142,6 +142,12 @@ impl Ord for LpString {
     }
 }
 
+impl ByteOrd for LpString {
+    fn bytes_cmp(&self, other: &Self) -> Ordering {
+        self.cmp(other)
+    }
+}
+
 impl Display for LpString {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
