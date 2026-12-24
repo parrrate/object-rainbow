@@ -2,6 +2,7 @@ use crate::*;
 
 pub mod array;
 pub mod fetch_extra;
+pub mod with_inline;
 
 #[derive(Debug, Clone, ParseAsInline, PartialEq)]
 /// Only participates in [`ParseInline`] (and [`CanonicalExtra`]), by extracting the extra context.
