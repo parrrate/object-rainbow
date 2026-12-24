@@ -1,23 +1,22 @@
 use std::sync::Arc;
 
-use object_rainbow::inline_extra::InlineExtra;
+use object_rainbow::inline_extra::ReplaceExtra;
 
 use crate::*;
 
 #[derive(Debug, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, PartialEq)]
-pub struct InlineDynamic(
-    pub MappedExtra<MappedExtra<Arc<InlineValue>, Extra0>, InlineExtra<Arc<InlineSchema>>>,
+pub struct InlineDynamic(pub MappedExtra<Arc<InlineValue>, ReplaceExtra<Arc<InlineSchema>>>);
+
+assert_impl!(
+    impl<E> Inline<E> for InlineDynamic where E: 'static + Send + Sync + Clone {}
 );
 
 impl InlineDynamic {
     pub fn new(value: Arc<InlineValue>) -> Self {
-        Self(MappedExtra(
-            InlineExtra(value.canonical_extra()),
-            MappedExtra(Default::default(), value),
-        ))
+        Self(MappedExtra(ReplaceExtra(value.canonical_extra()), value))
     }
 
     pub fn value(&self) -> Arc<InlineValue> {
-        self.0.1.1.clone()
+        self.0.1.clone()
     }
 }
