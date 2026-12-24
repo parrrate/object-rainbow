@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use futures_util::TryStreamExt;
 use macro_rules_attribute::apply;
-use object_rainbow::{map_extra::Return, pod};
+use object_rainbow::{map_extra::Identity, pod};
 use object_rainbow_apply::{
     FromIter, Parallel, Sequential,
     remap::{MapToSet, MappedToSet},
@@ -86,7 +86,7 @@ type MessagesByChannels =
     Sequential<MappedToSet<MessageToChannel>, FromIter<TrieSet<MessageByChannel>>>;
 type MessagesByUsers = Sequential<MappedToSet<MessageToUser>, FromIter<TrieSet<MessageByUser>>>;
 type Tree = Sequential<
-    Parallel<TrieMap<MessageId, Message>, Return>,
+    Parallel<TrieMap<MessageId, Message>, Identity>,
     Parallel<MessagesByChannels, MessagesByUsers>,
 >;
 type Diff = (Option<Message>, MessageId);

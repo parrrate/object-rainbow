@@ -195,7 +195,7 @@ impl<T> StaticMap<T> for StaticIdentity {
     }
 }
 
-pub type Return = SmExtra<StaticIdentity>;
+pub type Identity = SmExtra<StaticIdentity>;
 
 pub struct StaticToHash;
 

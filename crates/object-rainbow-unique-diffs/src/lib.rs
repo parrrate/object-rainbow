@@ -1,7 +1,7 @@
 use object_rainbow::{
     FullHash, Inline, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological,
     assert_impl,
-    map_extra::{Return, ToHash},
+    map_extra::{Identity, ToHash},
     pod,
 };
 use object_rainbow_apply::{Apply, Parallel, Sequential, skip::FilterDiffs};
@@ -33,7 +33,7 @@ pub type TrackInserted = Sequential<HamtSet, Inserted>;
     Default,
 )]
 pub struct UniqueDiffs<T> {
-    inner: Sequential<Parallel<Sequential<ToHash, TrackInserted>, Return>, FilterDiffs<T>>,
+    inner: Sequential<Parallel<Sequential<ToHash, TrackInserted>, Identity>, FilterDiffs<T>>,
 }
 
 assert_impl!(

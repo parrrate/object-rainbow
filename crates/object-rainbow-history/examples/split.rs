@@ -5,7 +5,7 @@ use object_rainbow::{
         map::{compose::Compose, flatten::Flatten, fmap::FMap, unique_sorted::UniqueSorted},
         tuple::{cross::OneCrossN, map::Map1, swap::Swap},
     },
-    map_extra::Return,
+    map_extra::Identity,
     zero_terminated::Zt,
 };
 use object_rainbow_amt::{AmtMap, AmtSet};
@@ -17,7 +17,7 @@ use smol_macros::main;
 use ulid::Ulid;
 
 type WordSearch = Sequential<
-    Sequential<Parallel<AmtMap<Ulid, Zt<String>>, Return>, MappedToSet<ToSet>>,
+    Sequential<Parallel<AmtMap<Ulid, Zt<String>>, Identity>, MappedToSet<ToSet>>,
     Sequential<
         FromIter<
             Sequential<
@@ -30,7 +30,7 @@ type WordSearch = Sequential<
                     >,
                     OneCrossN,
                 >,
-                FromIter<Parallel<AmtSet<(Zt<String>, Ulid)>, Return>>,
+                FromIter<Parallel<AmtSet<(Zt<String>, Ulid)>, Identity>>,
             >,
         >,
         Flatten,
