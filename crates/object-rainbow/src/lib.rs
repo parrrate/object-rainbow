@@ -974,20 +974,6 @@ pub trait Topological: ListHashes {
             }
         }
 
-        impl ByTopology {
-            fn try_resolve_data(&'_ self, address: Address) -> Result<FailFuture<'_, Vec<u8>>> {
-                let point = self
-                    .topology
-                    .get(address.index)
-                    .ok_or(Error::AddressOutOfBounds)?;
-                if point.hash() != address.hash {
-                    Err(Error::ResolutionMismatch)
-                } else {
-                    Ok(point.fetch_data())
-                }
-            }
-        }
-
         impl Resolve for ByTopology {
             fn resolve<'a>(
                 &'a self,
@@ -998,11 +984,7 @@ pub trait Topological: ListHashes {
             }
 
             fn resolve_data(&'_ self, address: Address) -> FailFuture<'_, Vec<u8>> {
-                self.try_resolve_data(address)
-                    .map_err(Err)
-                    .map_err(ready)
-                    .map_err(Box::pin)
-                    .unwrap_or_else(|x| x)
+                self.topology.resolve_data(address)
             }
 
             fn try_resolve_local(
