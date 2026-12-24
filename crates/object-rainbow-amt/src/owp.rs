@@ -7,7 +7,7 @@ use std::{
 };
 
 use futures_util::task::AtomicWaker;
-use object_rainbow::{Component, FailFuture, extras::map_extra::MappedExtra, owp::RainbowOwp};
+use object_rainbow::{Component, FailFuture, extras::mapped::MappedExtra, owp::RainbowOwp};
 use owp::{Owp, OwpBounds, OwpBoundsOwned, util::intersect};
 
 use crate::{AmtMap, private::Node};

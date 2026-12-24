@@ -4,7 +4,7 @@ pub mod array;
 pub mod fetch_extra;
 pub mod inline;
 pub mod map;
-pub mod map_extra;
+pub mod mapped;
 pub mod none_terminated;
 pub mod option;
 pub mod parse;

@@ -2650,7 +2650,7 @@ pub fn derive_for_wrapped(args: TokenStream, input: TokenStream) -> TokenStream 
     let mut derived = Vec::new();
     for (path, extra) in [
         (
-            quote!(extras::map_extra::MappedExtra),
+            quote!(extras::mapped::MappedExtra),
             vec![(quote!(__M), quote!(#sup))],
         ),
         (quote!(length_prefixed::Lp), vec![]),

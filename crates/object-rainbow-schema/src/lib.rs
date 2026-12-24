@@ -10,7 +10,7 @@ use object_rainbow::{
     Topological, Traversible, assert_impl,
     extras::{
         Extras,
-        map_extra::MappedExtra,
+        mapped::MappedExtra,
         option::{ExtraNoneOutput, ExtraOption},
         tuple::item::{Extra0, Extra1},
     },

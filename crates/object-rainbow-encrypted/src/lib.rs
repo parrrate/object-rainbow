@@ -28,7 +28,7 @@ use object_rainbow::{
     ToOutput, TopoVec, Topological, Traversible,
     addressed::{AddressedBytes, ExtractResolve},
     derive_for_wrapped,
-    extras::{map_extra::MappedExtra, tuple::item::Extra0},
+    extras::{mapped::MappedExtra, tuple::item::Extra0},
     fn_fetch::{FnFetch, closure_fetch},
     length_prefixed::LpVec,
 };

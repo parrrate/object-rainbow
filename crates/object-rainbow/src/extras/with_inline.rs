@@ -6,7 +6,7 @@ use crate::{
     CanonicalExtra, Object, Parse, ParseInline, PointInput, ToCanonicalExtra, assert_impl,
 };
 
-use super::{map_extra::MappedExtra, replace::ReplaceExtra};
+use super::{mapped::MappedExtra, replace::ReplaceExtra};
 
 #[pod(no_ord)]
 pub struct WithInline<T, E = <T as CanonicalExtra>::Extra> {

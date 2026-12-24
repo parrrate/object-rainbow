@@ -5,7 +5,7 @@ use object_rainbow::nested_mut::{Borrower, LendTo, NestedMut};
 use object_rainbow::{
     Component, Enum, Equivalent, EquivalentFor, Inline, InlineOutput, ListHashes, MaybeHasNiche,
     Parse, ParseInline, PointInput, Singular, ToOutput, Topological, Traversible, assert_impl,
-    extras::{map_extra::MappedExtra, tuple::item::Extra1},
+    extras::{mapped::MappedExtra, tuple::item::Extra1},
     length_prefixed::LpBytes,
 };
 use object_rainbow_array_map::KeyedArrayMap;
