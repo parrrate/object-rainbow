@@ -127,9 +127,6 @@ mod private {
 
     #[phantom]
     pub struct StaticCompose<A, B>;
-
-    #[phantom]
-    pub struct StaticCollect<C>;
 }
 #[doc(hidden)]
 pub use self::private::*;
