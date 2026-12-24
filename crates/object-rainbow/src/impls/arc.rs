@@ -174,3 +174,9 @@ impl<T> Fetch for Arc<dyn SingularFetch<T = T>> {
 impl<T: CanonicalExtra> CanonicalExtra for Arc<T> {
     type Extra = T::Extra;
 }
+
+impl<T: ToCanonicalExtra> ToCanonicalExtra for Arc<T> {
+    fn canonical_extra(&self) -> Self::Extra {
+        (**self).canonical_extra()
+    }
+}
