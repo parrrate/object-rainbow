@@ -5,6 +5,7 @@ pub mod fetch_extra;
 pub mod inline;
 pub mod none_terminated;
 pub mod option;
+pub mod replace;
 pub mod with_inline;
 
 #[derive(Debug, Clone, ParseAsInline, PartialEq)]
