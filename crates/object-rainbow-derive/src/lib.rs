@@ -542,7 +542,7 @@ fn let_self_other(fields: &syn::Fields, prefix: &str) -> proc_macro2::TokenStrea
             });
             quote! { (#(#fragments),*) }
         }
-        syn::Fields::Unit => quote! {},
+        syn::Fields::Unit => quote! { { .. } },
     }
 }
 
