@@ -8,8 +8,10 @@ use object_rainbow::{
     CanonicalExtra, Inline, InlineOutput, ListHashes, OptionParse, OptionParseInline, Output,
     Parse, ParseAsInline, ParseInline, PointInput, ReflessInline, ToCanonicalExtra, ToOutput,
     Topological, Traversible, assert_impl,
-    extra_option::ExtraNoneOutput,
-    extras::Extras,
+    extras::{
+        Extras,
+        extra_option::{ExtraNoneOutput, ExtraOption},
+    },
     length_prefixed::LpVec,
     map_extra::MappedExtra,
     pod,

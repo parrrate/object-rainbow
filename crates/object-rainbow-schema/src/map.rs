@@ -2,17 +2,15 @@ use std::{collections::BTreeSet, sync::Arc};
 
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
-    Enum, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological,
-    extra_option::ExtraOption, map_extra::TryMap, u63::U63,
+    Enum, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological, map_extra::TryMap,
+    u63::U63,
 };
 #[cfg(feature = "point")]
 use object_rainbow::{Fetch, extras::with_inline::WithInline};
 #[cfg(feature = "apply")]
 use object_rainbow_apply::Apply;
 
-use crate::{AbstractCollection, InlineValue, IsUnit, TailValue, ValueToA, dynamic::InlineDynamic};
-#[cfg(feature = "point")]
-use crate::{IsMap, point::ValuePoint};
+use crate::{dynamic::InlineDynamic, *};
 
 #[derive(Enum, Debug, ToOutput, ListHashes, Topological, Parse, ParseInline, PartialEq)]
 #[topology(unchecked, recursive)]

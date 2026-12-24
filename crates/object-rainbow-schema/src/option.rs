@@ -1,5 +1,3 @@
-use object_rainbow::extra_option::ExtraOption;
-
 use crate::*;
 
 pub type OptionValue<T> = ExtraOption<Shared<T>, Arc<<T as AbstractValue>::Schema>>;

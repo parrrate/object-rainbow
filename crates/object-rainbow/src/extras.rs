@@ -1,6 +1,7 @@
 use crate::*;
 
 pub mod array;
+pub mod extra_option;
 pub mod fetch_extra;
 pub mod with_inline;
 

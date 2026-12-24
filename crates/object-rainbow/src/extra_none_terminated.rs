@@ -1,4 +1,8 @@
-use crate::{extra_option::ExtraNoneOutput, extras::Extras, none_terminated::Nt, *};
+use crate::{
+    extras::{Extras, extra_option::ExtraNoneOutput},
+    none_terminated::Nt,
+    *,
+};
 
 #[derive(Debug, ListHashes, Topological, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
 /// [`Nt`] + [`Extras`].

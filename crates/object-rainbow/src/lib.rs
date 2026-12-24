@@ -54,7 +54,6 @@ pub mod default_terminated;
 pub mod enumkind;
 mod error;
 pub mod extra_none_terminated;
-pub mod extra_option;
 pub mod extras;
 pub mod ff;
 pub mod fn_fetch;
