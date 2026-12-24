@@ -82,7 +82,6 @@ pub mod refless;
 pub mod repeat_niche;
 pub mod runtime_array;
 pub mod sequence;
-pub mod tuple_extra;
 pub mod tuple_of_arrays;
 pub mod u63;
 pub mod with_repr;

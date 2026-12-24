@@ -28,10 +28,10 @@ use object_rainbow::{
     ToOutput, TopoVec, Topological, Traversible,
     addressed::{AddressedBytes, ExtractResolve},
     derive_for_wrapped,
+    extras::tuple::item::Extra0,
     fn_fetch::{FnFetch, closure_fetch},
     length_prefixed::LpVec,
     map_extra::MappedExtra,
-    tuple_extra::Extra0,
 };
 use object_rainbow_point::{Extras, Point};
 

@@ -11,11 +11,11 @@ use object_rainbow::{
     extras::{
         Extras,
         option::{ExtraNoneOutput, ExtraOption},
+        tuple::item::{Extra0, Extra1},
     },
     length_prefixed::LpVec,
     map_extra::MappedExtra,
     pod,
-    tuple_extra::{Extra0, Extra1},
     tuple_of_arrays::try_divide,
 };
 

@@ -1,5 +1,8 @@
 use crate::{
-    extras::Extras, map_extra::MappedExtra, runtime_array::RuntimeArray, tuple_extra::Extra1, *,
+    extras::{Extras, tuple::item::Extra1},
+    map_extra::MappedExtra,
+    runtime_array::RuntimeArray,
+    *,
 };
 
 #[derive(

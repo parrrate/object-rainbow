@@ -1,7 +1,7 @@
 #[cfg(feature = "_collections-kv")]
 use object_rainbow::{
+    extras::tuple::item::{Extra0, Extra1},
     map_extra::MappedExtra,
-    tuple_extra::{Extra0, Extra1},
 };
 #[cfg(feature = "amt")]
 use object_rainbow_amt::{AmtMap, AmtSet};
