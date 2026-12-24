@@ -1,5 +1,6 @@
 use crate::*;
 
+/// Parse [`Object`].
 pub struct Po<T>(pub T);
 
 impl<I: PointInput<Extra = E>, E: 'static + Clone, T: for<'a> Parse<Input<'a, E>>> Parse<I>
