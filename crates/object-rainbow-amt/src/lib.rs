@@ -352,19 +352,25 @@ impl<K: Component, V: Component> Node<K, V> {
     }
 
     fn from_pair(common: &[u8], first_a: u8, first_b: u8, node_a: Self, node_b: Self) -> Self {
-        Self::Sub(
-            MappedExtra(
-                WithBytes(LpBytes(common.into())),
-                KeyedArrayMap(
-                    [
-                        (first_a, MappedExtra(Default::default(), node_a)),
-                        (first_b, MappedExtra(Default::default(), node_b)),
-                    ]
-                    .into(),
-                ),
+        if node_a.is_empty() {
+            node_b
+        } else if node_b.is_empty() {
+            node_a
+        } else {
+            Self::Sub(
+                MappedExtra(
+                    WithBytes(LpBytes(common.into())),
+                    KeyedArrayMap(
+                        [
+                            (first_a, MappedExtra(Default::default(), node_a)),
+                            (first_b, MappedExtra(Default::default(), node_b)),
+                        ]
+                        .into(),
+                    ),
+                )
+                .point(),
             )
-            .point(),
-        )
+        }
     }
 
     fn from_kv_pairs(
