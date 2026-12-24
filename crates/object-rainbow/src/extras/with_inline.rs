@@ -1,3 +1,5 @@
+use std::ops::Deref;
+
 use object_rainbow_derive::pod;
 
 use crate::{CanonicalExtra, ToCanonicalExtra, inline_extra::ReplaceExtra, map_extra::MappedExtra};
@@ -16,5 +18,13 @@ impl<T: ToCanonicalExtra> WithInline<T> {
 
     pub fn as_inner(&self) -> &T {
         &self.inner
+    }
+}
+
+impl<T: ToCanonicalExtra> Deref for WithInline<T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        self.as_inner()
     }
 }
