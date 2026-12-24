@@ -23,7 +23,6 @@ Alisa Feistel maintains this list for herself, please do NOT treat this as an in
 - `tokio_util::codec`
 - fixed-size reverse parse-ahead
 - externally defined (de)serialisation
-- length-first comparison for length-prefixed
 - better builtin-trait `#[derive]`s
   - `#[derive(PartialEq)]`
   - `#[derive(Eq)]`
