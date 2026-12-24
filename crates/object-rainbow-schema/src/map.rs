@@ -2,7 +2,7 @@ use std::{collections::BTreeSet, sync::Arc};
 
 use futures_concurrency::future::TryJoin;
 use object_rainbow::{
-    Enum, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological, map_extra::TryMap,
+    Enum, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological, extras::map::TryMap,
     u63::U63,
 };
 #[cfg(feature = "point")]

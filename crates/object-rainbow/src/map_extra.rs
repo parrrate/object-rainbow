@@ -1,4 +1,4 @@
-use crate::{po::Po, *};
+use crate::{extras::map::TryMap, po::Po, *};
 
 #[derive(
     Debug,
@@ -55,11 +55,6 @@ impl<T, M> DerefMut for MappedExtra<T, M> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.1
     }
-}
-
-pub trait TryMap<Arg: 'static + Clone> {
-    type Mapped: 'static + Clone;
-    fn map(&self, arg: Arg) -> crate::Result<Self::Mapped>;
 }
 
 impl<
