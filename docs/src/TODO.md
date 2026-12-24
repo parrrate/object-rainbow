@@ -35,3 +35,4 @@ Alisa Feistel maintains this list for herself, please do NOT treat this as an in
   - `#[derive(Debug)]`
 - collations
 - Git
+- Hilbert curve wrapper
