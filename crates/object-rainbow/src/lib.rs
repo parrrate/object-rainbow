@@ -818,6 +818,13 @@ impl<'d, Extra: 'static + Clone> PointInput for Input<'d, Extra> {
     ) -> Result<T> {
         f(self)
     }
+
+    fn borrow_regular<'b, T>(
+        &'b mut self,
+        f: impl for<'a> FnOnce(&'b mut Input<'a, Self::Extra>) -> Result<T>,
+    ) -> Result<T> {
+        f(self)
+    }
 }
 
 /// [`Digest::update`]s the hasher.
@@ -1897,6 +1904,10 @@ pub trait PointInput: ParseInput {
     fn consume_regular<T>(
         self,
         f: impl for<'a> FnOnce(Input<'a, Self::Extra>) -> Result<T>,
+    ) -> Result<T>;
+    fn borrow_regular<'b, T>(
+        &'b mut self,
+        f: impl for<'a> FnOnce(&'b mut Input<'a, Self::Extra>) -> Result<T>,
     ) -> Result<T>;
 }
 
