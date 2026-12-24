@@ -1,8 +1,11 @@
 use macro_rules_attribute::apply;
 use object_rainbow::{
     ascii::AsciiSplit,
-    extras::tuple::{cross::OneCrossN, map::Map1, swap::Swap},
-    map_extra::{Compose, FMap, Flatten, Return, UniqueSorted},
+    extras::{
+        map::flatten::Flatten,
+        tuple::{cross::OneCrossN, map::Map1, swap::Swap},
+    },
+    map_extra::{Compose, FMap, Return, UniqueSorted},
     zero_terminated::Zt,
 };
 use object_rainbow_amt::{AmtMap, AmtSet};
