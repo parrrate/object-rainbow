@@ -186,10 +186,7 @@ impl ToOutput for ValueToA {
     }
 }
 
-impl<I: PointInput<Extra = (Arc<TailSchema>, Arc<TailSchema>)>> Parse<I> for ValueToA
-where
-    TailValue: Parse<I::WithExtra<Arc<TailSchema>>>,
-{
+impl<I: PointInput<Extra = (Arc<TailSchema>, Arc<TailSchema>)>> Parse<I> for ValueToA {
     fn parse(input: I) -> object_rainbow::Result<Self> {
         let (mut input, n) = input.remaining()?;
         let (a, b) = input.extra().clone();
