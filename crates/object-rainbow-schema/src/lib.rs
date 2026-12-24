@@ -10,11 +10,11 @@ use object_rainbow::{
     Topological, Traversible, assert_impl,
     extras::{
         Extras,
+        map_extra::MappedExtra,
         option::{ExtraNoneOutput, ExtraOption},
         tuple::item::{Extra0, Extra1},
     },
     length_prefixed::LpVec,
-    map_extra::MappedExtra,
     pod,
     tuple_of_arrays::try_divide,
 };

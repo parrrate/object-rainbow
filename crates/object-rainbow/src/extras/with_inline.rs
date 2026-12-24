@@ -4,8 +4,9 @@ use object_rainbow_derive::pod;
 
 use crate::{
     CanonicalExtra, Object, Parse, ParseInline, PointInput, ToCanonicalExtra, assert_impl,
-    extras::replace::ReplaceExtra, map_extra::MappedExtra,
 };
+
+use super::{map_extra::MappedExtra, replace::ReplaceExtra};
 
 #[pod(no_ord)]
 pub struct WithInline<T, E = <T as CanonicalExtra>::Extra> {

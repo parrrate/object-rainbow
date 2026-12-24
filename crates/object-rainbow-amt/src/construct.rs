@@ -1,4 +1,4 @@
-use object_rainbow::{Component, length_prefixed::LpBytes, map_extra::MappedExtra};
+use object_rainbow::{Component, extras::map_extra::MappedExtra, length_prefixed::LpBytes};
 use object_rainbow_array_map::KeyedArrayMap;
 use object_rainbow_parse_prefix::{Prefix, WithBytes, WithPrefix};
 use object_rainbow_point::IntoPoint;

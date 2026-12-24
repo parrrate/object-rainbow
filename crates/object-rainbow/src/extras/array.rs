@@ -1,9 +1,6 @@
-use crate::{
-    extras::{Extras, tuple::item::Extra1},
-    map_extra::MappedExtra,
-    runtime_array::RuntimeArray,
-    *,
-};
+use crate::{runtime_array::RuntimeArray, *};
+
+use super::{Extras, map_extra::MappedExtra, tuple::item::Extra1};
 
 #[derive(
     Debug, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, PartialEq, Clone,
