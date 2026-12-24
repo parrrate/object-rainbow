@@ -5,7 +5,7 @@ use object_rainbow::inline_extra::ReplaceExtra;
 use crate::*;
 
 #[derive(Debug, ToOutput, InlineOutput, ListHashes, Topological, Parse, ParseInline, PartialEq)]
-pub struct InlineDynamic(pub MappedExtra<Arc<InlineValue>, ReplaceExtra<Arc<InlineSchema>>>);
+pub struct InlineDynamic(MappedExtra<Arc<InlineValue>, ReplaceExtra<Arc<InlineSchema>>>);
 
 assert_impl!(
     impl<E> Inline<E> for InlineDynamic where E: 'static + Send + Sync + Clone {}
