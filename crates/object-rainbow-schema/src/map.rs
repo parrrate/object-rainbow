@@ -1,12 +1,12 @@
 use std::{collections::BTreeSet, sync::Arc};
 
 use futures_concurrency::future::TryJoin;
-#[cfg(feature = "point")]
-use object_rainbow::Fetch;
 use object_rainbow::{
     Enum, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological,
     extra_option::ExtraOption, map_extra::TryMap, u63::U63,
 };
+#[cfg(feature = "point")]
+use object_rainbow::{Fetch, extras::with_inline::WithInline};
 #[cfg(feature = "apply")]
 use object_rainbow_apply::Apply;
 
@@ -18,7 +18,7 @@ use crate::{IsMap, point::ValuePoint};
 #[topology(unchecked)]
 pub enum InlineMap {
     Point(
-        #[cfg(feature = "point")] ValuePoint,
+        #[cfg(feature = "point")] WithInline<ValuePoint>,
         #[cfg(not(feature = "point"))] !,
     ),
     I,
@@ -122,7 +122,7 @@ impl AsMap<Arc<InlineMap>> for InlineValue {
             Self::Map(map) => Ok(map.clone()),
             #[cfg(feature = "point")]
             Self::Point(value) if value.extra.is_map() => {
-                Ok(Arc::new(InlineMap::Point(value.clone())))
+                Ok(Arc::new(InlineMap::Point(value.clone().into())))
             }
             _ => Err(object_rainbow::error_operation!("not a map")),
         }
