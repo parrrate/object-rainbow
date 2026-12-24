@@ -1,8 +1,6 @@
 use object_rainbow::{
     FullHash, Inline, InlineOutput, ListHashes, Parse, ParseInline, ToOutput, Topological,
-    assert_impl,
-    map_extra::{Identity, ToHash},
-    pod,
+    assert_impl, extras::map::to_hash::ToHash, map_extra::Identity, pod,
 };
 use object_rainbow_apply::{Apply, Parallel, Sequential, skip::FilterDiffs};
 use object_rainbow_hamt::HamtSet;
