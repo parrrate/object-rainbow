@@ -119,8 +119,7 @@ impl InlineOutput for LpBytes {}
 impl<I: ParseInput> ParseInline<I> for LpBytes {
     fn parse_inline(input: &mut I) -> crate::Result<Self> {
         let prefix: U63 = input.parse_inline()?;
-        let mut data = vec![0; prefix.as_usize()?];
-        input.read(&mut data)?;
+        let data = input.parse_vec_n(prefix.as_usize()?)?;
         Ok(Self(data))
     }
 }
