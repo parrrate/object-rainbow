@@ -2,10 +2,10 @@ use macro_rules_attribute::apply;
 use object_rainbow::{
     ascii::AsciiSplit,
     extras::{
-        map::{compose::Compose, flatten::Flatten, unique_sorted::UniqueSorted},
+        map::{compose::Compose, flatten::Flatten, fmap::FMap, unique_sorted::UniqueSorted},
         tuple::{cross::OneCrossN, map::Map1, swap::Swap},
     },
-    map_extra::{FMap, Return},
+    map_extra::Return,
     zero_terminated::Zt,
 };
 use object_rainbow_amt::{AmtMap, AmtSet};

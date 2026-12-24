@@ -119,9 +119,6 @@ mod private {
     #[phantom]
     #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Hash)]
     pub struct SmExtra<M>;
-
-    #[phantom]
-    pub struct StaticFMap<M>;
 }
 #[doc(hidden)]
 pub use self::private::*;
@@ -211,15 +208,3 @@ impl<T: FullHash> StaticMap<T> for StaticToHash {
 }
 
 pub type ToHash = SmExtra<StaticToHash>;
-
-pub type StaticFMap<M> = private::StaticFMap<M>;
-
-impl<T, I: IntoIterator<Item = T>, M: StaticMap<T>> StaticMap<I> for StaticFMap<M> {
-    type Mapped = Vec<M::Mapped>;
-
-    fn static_map(it: I) -> Self::Mapped {
-        it.into_iter().map(M::static_map).collect()
-    }
-}
-
-pub type FMap<M> = SmExtra<StaticFMap<M>>;
