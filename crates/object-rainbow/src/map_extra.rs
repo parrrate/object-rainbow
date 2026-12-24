@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use crate::*;
+use crate::{po::Po, *};
 
 #[derive(
     Debug,
@@ -82,15 +82,14 @@ impl<
     M: 'static + Send + Sync + Clone + ParseInline<I> + TryMap<X, Mapped = E>,
     E: 'static + Send + Sync + Clone,
     X: 'static + Send + Sync + Clone,
-    T: Parse<J> + for<'a> Parse<Input<'a, E>>,
-    I: PointInput<Extra = X, WithExtra<E> = J>,
-    J: ParseInput,
+    T: for<'a> Parse<Input<'a, E>>,
+    I: PointInput<Extra = X>,
 > Parse<I> for MappedExtra<T, M>
 {
     fn parse(mut input: I) -> crate::Result<Self> {
         let m = input.parse_inline::<M>()?;
         let x = input.extra().clone();
-        let t = input.parse_extra(m.map(x)?)?;
+        let Po(t) = input.parse_extra(m.map(x)?)?;
         Ok(Self(m, t))
     }
 }
