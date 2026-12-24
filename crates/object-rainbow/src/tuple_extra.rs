@@ -46,18 +46,6 @@ impl<A, B> StaticMap<(A, B)> for StaticExtra1 {
 
 pub type Extra1 = SmExtra<StaticExtra1>;
 
-pub struct StaticSwap;
-
-impl<A, B> StaticMap<(A, B)> for StaticSwap {
-    type Mapped = (B, A);
-
-    fn static_map((a, b): (A, B)) -> Self::Mapped {
-        (b, a)
-    }
-}
-
-pub type Swap = SmExtra<StaticSwap>;
-
 pub struct StaticOneCrossN;
 
 impl<A: Clone, B, T: IntoIterator<Item = B>> StaticMap<(A, T)> for StaticOneCrossN {
