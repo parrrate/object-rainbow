@@ -13,4 +13,8 @@ impl<T: ToCanonicalExtra> WithInline<T> {
             inner: MappedExtra(ReplaceExtra(value.canonical_extra()), value),
         }
     }
+
+    pub fn as_inner(&self) -> &T {
+        &self.inner
+    }
 }
