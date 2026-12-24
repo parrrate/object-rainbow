@@ -2261,7 +2261,7 @@ fn gen_kind(data: &Data) -> proc_macro2::TokenStream {
             let variants = data.variants.iter().map(|v| {
                 let ident = &v.ident;
                 quote_spanned! { ident.span() =>
-                    Self::#ident {..} => __Kind::#ident,
+                    Self::#ident { .. } => __Kind::#ident,
                 }
             });
             quote! {
