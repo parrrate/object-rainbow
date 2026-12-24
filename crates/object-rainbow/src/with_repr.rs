@@ -94,5 +94,5 @@ impl<T: Size> Size for WithRepr<T> {
 }
 
 impl<T: MaybeHasNiche> MaybeHasNiche for WithRepr<T> {
-    type MnArray = WithRepr<T>;
+    type MnArray = T::MnArray;
 }
