@@ -1,5 +1,7 @@
 use object_rainbow_derive::derive_for_wrapped;
 
+use crate::map_extra::TryMap;
+
 pub mod collect;
 pub mod compose;
 pub mod flatten;
@@ -15,4 +17,12 @@ pub mod unique_sorted;
 pub trait Map<Arg: 'static + Clone = ()> {
     type Mapped: 'static + Clone;
     fn map(&self, arg: Arg) -> Self::Mapped;
+}
+
+impl<Arg: 'static + Clone, M: Map<Arg>> TryMap<Arg> for M {
+    type Mapped = M::Mapped;
+
+    fn map(&self, arg: Arg) -> crate::Result<Self::Mapped> {
+        Ok(self.map(arg))
+    }
 }
