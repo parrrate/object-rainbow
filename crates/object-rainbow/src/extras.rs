@@ -6,6 +6,7 @@ pub mod inline;
 pub mod none_terminated;
 pub mod option;
 pub mod replace;
+pub mod tuple;
 pub mod with_inline;
 
 #[derive(Debug, Clone, ParseAsInline, PartialEq)]
