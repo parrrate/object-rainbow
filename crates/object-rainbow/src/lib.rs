@@ -811,6 +811,13 @@ impl<'d, Extra: 'static + Clone> PointInput for Input<'d, Extra> {
         refless.data = input.refless.data.take();
         Ok(value)
     }
+
+    fn consume_regular<T>(
+        self,
+        f: impl for<'a> FnOnce(Input<'a, Self::Extra>) -> Result<T>,
+    ) -> Result<T> {
+        f(self)
+    }
 }
 
 /// [`Digest::update`]s the hasher.
@@ -1886,6 +1893,10 @@ pub trait PointInput: ParseInput {
         &mut self,
         extra: E,
         f: impl FnOnce(&mut Self::WithExtra<E>) -> Result<T>,
+    ) -> Result<T>;
+    fn consume_regular<T>(
+        self,
+        f: impl for<'a> FnOnce(Input<'a, Self::Extra>) -> Result<T>,
     ) -> Result<T>;
 }
 
