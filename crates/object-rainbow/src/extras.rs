@@ -3,6 +3,7 @@ use crate::*;
 pub mod array;
 pub mod fetch_extra;
 pub mod inline;
+pub mod map;
 pub mod none_terminated;
 pub mod option;
 pub mod parse;
