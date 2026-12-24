@@ -625,7 +625,7 @@ impl<
             InlineSchema::Zt(schema) => Self::Zt(input.parse_inline_extra(schema.clone())?),
             InlineSchema::InlineSchema => Self::InlineSchema(input.parse_inline()?),
             InlineSchema::TailSchema => Self::TailSchema(input.parse_inline()?),
-            InlineSchema::Map => Self::InlineSchema(input.parse_inline()?),
+            InlineSchema::Map => Self::Map(input.parse_inline()?),
         })
     }
 }
