@@ -688,7 +688,7 @@ fn bounds_list_hashes(
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
                 for attr in &f.attrs {
-                    if attr_str(attr).as_deref() == Some("output") {
+                    if attr_str(attr).as_deref() == Some("hashes") {
                         let FieldHashesArgs { unchecked, .. } = attr.parse_args()?;
                         if unchecked {
                             continue 'field;
@@ -709,7 +709,7 @@ fn bounds_list_hashes(
                 'field: for f in v.fields.iter() {
                     let ty = &f.ty;
                     for attr in &f.attrs {
-                        if attr_str(attr).as_deref() == Some("output") {
+                        if attr_str(attr).as_deref() == Some("hashes") {
                             let FieldHashesArgs { unchecked, .. } = attr.parse_args()?;
                             if unchecked {
                                 continue 'field;
