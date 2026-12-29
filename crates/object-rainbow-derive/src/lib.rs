@@ -2001,7 +2001,7 @@ pub fn derive_enum(input: TokenStream) -> TokenStream {
     let length = gen_length(&input.data).unwrap_or_else(Error::into_compile_error);
     let variants = gen_variants(&input.data).unwrap_or_else(Error::into_compile_error);
     let variant_count = gen_variant_count(&input.data).unwrap_or_else(Error::into_compile_error);
-    let to_tag = gen_to_tag(&input.data);
+    let to_tag = gen_to_tag(&input.data).unwrap_or_else(Error::into_compile_error);
     let from_tag = gen_from_tag(&input.data);
     let kind = gen_kind(&input.data);
     let (impl_generics, _, where_clause) = generics.split_for_impl();
@@ -2122,11 +2122,12 @@ fn gen_variant_count(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     }
 }
 
-fn gen_to_tag(data: &Data) -> proc_macro2::TokenStream {
+fn gen_to_tag(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     match data {
-        Data::Struct(data) => {
-            Error::new_spanned(data.struct_token, "`struct`s are not supported").to_compile_error()
-        }
+        Data::Struct(data) => Err(Error::new_spanned(
+            data.struct_token,
+            "`struct`s are not supported",
+        )),
         Data::Enum(data) => {
             let to_tag = data.variants.iter().enumerate().map(|(i, v)| {
                 let ident = &v.ident;
@@ -2134,15 +2135,16 @@ fn gen_to_tag(data: &Data) -> proc_macro2::TokenStream {
                     Self::#ident => ::object_rainbow::enumkind::EnumTag::from_const::<#i>(),
                 }
             });
-            quote! {
+            Ok(quote! {
                 match self {
                     #(#to_tag)*
                 }
-            }
+            })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
