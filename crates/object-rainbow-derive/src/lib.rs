@@ -1264,9 +1264,9 @@ fn fields_size_arr(fields: &syn::Fields, as_enum: bool) -> proc_macro2::TokenStr
 }
 
 fn gen_size_arr(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => Ok(fields_size_arr(&data.fields, false)),
-        Data::Enum(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => Ok(fields_size_arr(&data.fields, false)),
+        ObjectData::Enum(data) => {
             if let Some(v) = data.variants.first() {
                 Ok(fields_size_arr(&v.fields, true))
             } else {
@@ -1276,10 +1276,6 @@ fn gen_size_arr(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 ))
             }
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
