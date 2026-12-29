@@ -1117,8 +1117,8 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::To
 pub fn derive_size(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
-        let size_arr = gen_size_arr(&input.data).unwrap_or_else(Error::into_compile_error);
-        let size = gen_size(&input.data).unwrap_or_else(Error::into_compile_error);
+        let size_arr = gen_size_arr(&input.data)?;
+        let size = gen_size(&input.data)?;
         let mut original_generics = input.generics.clone();
         let (generics, needs_output) = bounds_size(input.generics.clone(), &input.data, &size_arr)?;
         let generics_array = generics.clone();
