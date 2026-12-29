@@ -2747,6 +2747,7 @@ pub fn derive_xpartial_eq(input: TokenStream) -> TokenStream {
             #[automatically_derived]
             impl #impl_generics ::core::cmp::PartialEq for #ident #ty_generics #where_clause {
                 #[allow(clippy::diverging_sub_expression)]
+                #[allow(nonstandard_style)]
                 fn eq(&self, __other: &Self) -> bool {
                     match (self, __other) {
                         #clone
