@@ -99,7 +99,8 @@ pub fn derive_to_output(input: TokenStream) -> TokenStream {
         Ok(g) => g,
         Err(e) => return e.into_compile_error().into(),
     };
-    let to_output = gen_to_output(&input.data, &input.attrs);
+    let to_output =
+        gen_to_output(&input.data, &input.attrs).unwrap_or_else(Error::into_compile_error);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let target = parse_for(&name, &input.attrs);
     let output = quote! {
@@ -277,23 +278,20 @@ fn fields_to_output(fields: &syn::Fields) -> proc_macro2::TokenStream {
     }
 }
 
-fn gen_to_output(data: &Data, attrs: &[Attribute]) -> proc_macro2::TokenStream {
-    let untagged = match parse_untagged(attrs) {
-        Ok(untagged) => untagged,
-        Err(e) => return e.into_compile_error(),
-    };
+fn gen_to_output(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
+    let untagged = parse_untagged(attrs)?;
     match data {
         Data::Struct(data) => {
             let arm = fields_to_output(&data.fields);
-            quote! {
+            Ok(quote! {
                 match self {
                     Self #arm
                 }
-            }
+            })
         }
         Data::Enum(data) => {
             if data.variants.is_empty() {
-                return quote! {};
+                return Ok(quote! {});
             }
             let to_output = data.variants.iter().map(|v| {
                 let ident = &v.ident;
@@ -309,16 +307,17 @@ fn gen_to_output(data: &Data, attrs: &[Attribute]) -> proc_macro2::TokenStream {
             } else {
                 quote! {}
             };
-            quote! {
+            Ok(quote! {
                 #tagged
                 match self {
                     #(#to_output)*
                 }
-            }
+            })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
