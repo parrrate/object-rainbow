@@ -1683,7 +1683,8 @@ pub fn derive_parse_inline(input: TokenStream) -> TokenStream {
         Ok(g) => g,
         Err(e) => return e.into_compile_error().into(),
     };
-    let (parse_inline, enum_parse_inline) = gen_parse_inline(&input.data);
+    let (parse_inline, enum_parse_inline) =
+        gen_parse_inline(&input.data).unwrap_or_else(|e| (e.into_compile_error(), None));
     let (impl_generics, _, where_clause) = generics.split_for_impl();
     let target = parse_for(&name, &input.attrs);
     let enum_parse_inline = enum_parse_inline.map(|enum_parse_inline| {
@@ -1811,11 +1812,13 @@ fn fields_parse_inline(fields: &syn::Fields) -> proc_macro2::TokenStream {
     }
 }
 
-fn gen_parse_inline(data: &Data) -> (proc_macro2::TokenStream, Option<proc_macro2::TokenStream>) {
+fn gen_parse_inline(
+    data: &Data,
+) -> syn::Result<(proc_macro2::TokenStream, Option<proc_macro2::TokenStream>)> {
     match data {
         Data::Struct(data) => {
             let arm = fields_parse_inline(&data.fields);
-            (quote! { Ok(Self #arm) }, None)
+            Ok((quote! { Ok(Self #arm) }, None))
         }
         Data::Enum(data) => {
             let parse_inline = data.variants.iter().map(|v| {
@@ -1825,7 +1828,7 @@ fn gen_parse_inline(data: &Data) -> (proc_macro2::TokenStream, Option<proc_macro
                     <Self as ::object_rainbow::Enum>::Kind::#ident => Self::#ident #arm,
                 }
             });
-            (
+            Ok((
                 quote! {
                     ::object_rainbow::enumkind::EnumParseInline::parse_as_inline_enum(input)
                 },
@@ -1840,12 +1843,12 @@ fn gen_parse_inline(data: &Data) -> (proc_macro2::TokenStream, Option<proc_macro
                         })
                     }
                 }),
-            )
+            ))
         }
-        Data::Union(data) => (
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error(),
-            None,
-        ),
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
