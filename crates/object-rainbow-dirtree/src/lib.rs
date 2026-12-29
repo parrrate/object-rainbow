@@ -11,10 +11,10 @@ use object_rainbow_amt::AmtMap;
 )]
 #[output(bound = "Segment: InlineOutput")]
 #[hashes(bound = "Segment: ListHashes")]
-#[topology(unchecked)]
 #[topology(bound = "Segment: InlineOutput + Traversible")]
 #[topology(bound = "File: InlineOutput + Traversible")]
-#[topology(bound = "Directory: InlineOutput + Traversible")]
+#[topology(bound = "Directory: InlineOutput")]
+#[topology(recursive)]
 #[parse(input = "I", unchecked)]
 #[parse(generic = "E: 'static + Send + Sync + Clone")]
 #[parse(bound = "I: PointInput<Extra = E>")]
@@ -26,6 +26,7 @@ pub enum DirEntry<Segment, File, Directory = ()> {
     Directory {
         #[output(unchecked)]
         #[hashes(unchecked)]
+        #[topology(unchecked)]
         children: AmtMap<Segment, Arc<Self>>,
         directory: Directory,
     },
