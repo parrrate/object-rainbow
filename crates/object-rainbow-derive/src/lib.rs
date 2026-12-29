@@ -347,7 +347,8 @@ fn gen_to_output(data: &ObjectData, attrs: &[Attribute]) -> syn::Result<proc_mac
 pub fn derive_inline_output(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
-        let generics = bounds_inline_output(input.generics, &input.data, &input.attrs)?;
+        let generics =
+            bounds_inline_output(input.generics, &(&input.data).try_into()?, &input.attrs)?;
         let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
@@ -361,11 +362,11 @@ pub fn derive_inline_output(input: TokenStream) -> TokenStream {
 
 fn bounds_inline_output(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
 ) -> syn::Result<Generics> {
     let (u, wheres, auto) = parse_output_bounds(attrs)?;
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
