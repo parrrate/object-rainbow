@@ -1052,8 +1052,8 @@ fn fields_traverse(fields: &syn::Fields) -> proc_macro2::TokenStream {
 
 fn gen_traverse(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
     let untagged = parse_untagged(attrs)?;
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             let arm = fields_traverse(&data.fields);
             Ok(quote! {
                 match self {
@@ -1061,7 +1061,7 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::To
                 }
             })
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             if data.variants.is_empty() {
                 return Ok(quote! {});
             }
@@ -1086,10 +1086,6 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::To
                 }
             })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
