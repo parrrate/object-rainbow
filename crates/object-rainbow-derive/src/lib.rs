@@ -2003,7 +2003,7 @@ pub fn derive_enum(input: TokenStream) -> TokenStream {
     let variant_count = gen_variant_count(&input.data).unwrap_or_else(Error::into_compile_error);
     let to_tag = gen_to_tag(&input.data).unwrap_or_else(Error::into_compile_error);
     let from_tag = gen_from_tag(&input.data).unwrap_or_else(Error::into_compile_error);
-    let kind = gen_kind(&input.data);
+    let kind = gen_kind(&input.data).unwrap_or_else(Error::into_compile_error);
     let (impl_generics, _, where_clause) = generics.split_for_impl();
     let mut errors = Vec::new();
     let mut enumtag = None;
@@ -2167,16 +2167,17 @@ fn gen_from_tag(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     }
 }
 
-fn gen_kind(data: &Data) -> proc_macro2::TokenStream {
+fn gen_kind(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     match data {
-        Data::Struct(data) => {
-            Error::new_spanned(data.struct_token, "`struct`s are not supported").to_compile_error()
-        }
+        Data::Struct(data) => Err(Error::new_spanned(
+            data.struct_token,
+            "`struct`s are not supported",
+        )),
         Data::Enum(data) => {
             if data.variants.is_empty() {
-                return quote! {
+                return Ok(quote! {
                     match *self {}
-                };
+                });
             }
             let variants = data.variants.iter().map(|v| {
                 let ident = &v.ident;
@@ -2184,15 +2185,16 @@ fn gen_kind(data: &Data) -> proc_macro2::TokenStream {
                     Self::#ident { .. } => __Kind::#ident,
                 }
             });
-            quote! {
+            Ok(quote! {
                 match self {
                     #(#variants)*
                 }
-            }
+            })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
