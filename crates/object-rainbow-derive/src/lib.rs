@@ -814,31 +814,30 @@ fn gen_list_hashes(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2:
 /// ```
 #[proc_macro_derive(Topological, attributes(topology))]
 pub fn derive_topological(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics.clone();
-    let (_, ty_generics, _) = generics.split_for_impl();
-    let generics = match bounds_topological(input.generics, &input.data, &input.attrs, &name) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let traverse =
-        gen_traverse(&input.data, &input.attrs).unwrap_or_else(Error::into_compile_error);
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        const _: () = {
-            #[automatically_derived]
-            impl #impl_generics ::object_rainbow::Topological for #target #ty_generics
-            #where_clause
-            {
-                fn traverse(&self, visitor: &mut (impl ?::core::marker::Sized + ::object_rainbow::PointVisitor)) {
-                    #traverse
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = input.generics.clone();
+        let (_, ty_generics, _) = generics.split_for_impl();
+        let generics = bounds_topological(input.generics, &input.data, &input.attrs, &name)?;
+        let traverse = gen_traverse(&input.data, &input.attrs)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            const _: () = {
+                #[automatically_derived]
+                impl #impl_generics ::object_rainbow::Topological for #target #ty_generics
+                #where_clause
+                {
+                    fn traverse(
+                        &self,
+                        visitor: &mut (impl ?::core::marker::Sized + ::object_rainbow::PointVisitor),
+                    ) {
+                        #traverse
+                    }
                 }
-            }
-        };
-    };
-    TokenStream::from(output)
+            };
+        })
+    })
 }
 
 #[derive(Debug, FromMeta)]
