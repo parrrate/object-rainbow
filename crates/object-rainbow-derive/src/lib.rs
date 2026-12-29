@@ -428,25 +428,22 @@ fn bounds_inline_output(
 
 #[proc_macro_derive(ByteOrd)]
 pub fn derive_byte_ord(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = match bounds_byte_ord(input.generics, &input.data) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let bytes_cmp = gen_bytes_cmp(&input.data).unwrap_or_else(Error::into_compile_error);
-    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::ByteOrd for #target #ty_generics #where_clause {
-            #[allow(nonstandard_style)]
-            fn bytes_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
-                #bytes_cmp
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = bounds_byte_ord(input.generics, &input.data)?;
+        let bytes_cmp = gen_bytes_cmp(&input.data)?;
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::ByteOrd for #target #ty_generics #where_clause {
+                #[allow(nonstandard_style)]
+                fn bytes_cmp(&self, other: &Self) -> ::core::cmp::Ordering {
+                    #bytes_cmp
+                }
             }
-        }
-    };
-    TokenStream::from(output)
+        })
+    })
 }
 
 fn bounds_byte_ord(mut generics: Generics, data: &Data) -> syn::Result<Generics> {
