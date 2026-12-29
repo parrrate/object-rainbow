@@ -1670,43 +1670,39 @@ fn fields_parse(fields: &syn::Fields) -> proc_macro2::TokenStream {
 /// ```
 #[proc_macro_derive(ParseInline, attributes(parse))]
 pub fn derive_parse_inline(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics.clone();
-    let (_, ty_generics, _) = generics.split_for_impl();
-    let (inp, generics) = match bounds_parse_inline(input.generics, &input.data, &input.attrs) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let (parse_inline, enum_parse_inline) =
-        gen_parse_inline(&input.data).unwrap_or_else(|e| (e.into_compile_error(), None));
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let enum_parse_inline = enum_parse_inline.map(|enum_parse_inline| {
-        quote! {
-            #[automatically_derived]
-            impl #impl_generics ::object_rainbow::enumkind::EnumParseInline<#inp>
-            for #target #ty_generics #where_clause {
-                fn enum_parse_inline(
-                    kind: <Self as ::object_rainbow::Enum>::Kind, input: &mut #inp,
-                ) -> ::object_rainbow::Result<Self> {
-                    #enum_parse_inline
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = input.generics.clone();
+        let (_, ty_generics, _) = generics.split_for_impl();
+        let (inp, generics) = bounds_parse_inline(input.generics, &input.data, &input.attrs)?;
+        let (parse_inline, enum_parse_inline) = gen_parse_inline(&input.data)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        let enum_parse_inline = enum_parse_inline.map(|enum_parse_inline| {
+            quote! {
+                #[automatically_derived]
+                impl #impl_generics ::object_rainbow::enumkind::EnumParseInline<#inp>
+                for #target #ty_generics #where_clause {
+                    fn enum_parse_inline(
+                        kind: <Self as ::object_rainbow::Enum>::Kind, input: &mut #inp,
+                    ) -> ::object_rainbow::Result<Self> {
+                        #enum_parse_inline
+                    }
                 }
             }
-        }
-    });
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::ParseInline<#inp>
-        for #target #ty_generics #where_clause {
-            fn parse_inline(input: &mut #inp) -> ::object_rainbow::Result<Self> {
-                #parse_inline
+        });
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::ParseInline<#inp>
+            for #target #ty_generics #where_clause {
+                fn parse_inline(input: &mut #inp) -> ::object_rainbow::Result<Self> {
+                    #parse_inline
+                }
             }
-        }
 
-        #enum_parse_inline
-    };
-    TokenStream::from(output)
+            #enum_parse_inline
+        })
+    })
 }
 
 fn bounds_parse_inline(
