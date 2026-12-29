@@ -1130,7 +1130,11 @@ pub fn derive_size(input: TokenStream) -> TokenStream {
         let size_arr = gen_size_arr(&input.data)?;
         let size = gen_size(&input.data)?;
         let mut original_generics = input.generics.clone();
-        let (generics, needs_output) = bounds_size(input.generics.clone(), &input.data, &size_arr)?;
+        let (generics, needs_output) = bounds_size(
+            input.generics.clone(),
+            &(&input.data).try_into()?,
+            &size_arr,
+        )?;
         let generics_array = generics.clone();
         let (_, _, where_clause_array) = generics_array.split_for_impl();
         original_generics
@@ -1179,11 +1183,11 @@ pub fn derive_size(input: TokenStream) -> TokenStream {
 
 fn bounds_size(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     size_arr: &proc_macro2::TokenStream,
 ) -> syn::Result<(Generics, bool)> {
     let g = &bounds_g(&generics);
-    let is_enum = match ObjectData::try_from(data)? {
+    let is_enum = match data {
         ObjectData::Struct(data) => {
             for f in data.fields.iter() {
                 let ty = &f.ty;
