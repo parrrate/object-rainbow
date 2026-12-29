@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use darling::{FromMeta, util::SpannedValue};
+use darling::{FromDeriveInput, FromMeta, util::SpannedValue};
 use proc_macro::TokenStream;
 use proc_macro2::Span;
 use quote::{ToTokens, quote, quote_spanned};
@@ -2529,6 +2529,133 @@ fn gen_canonical_extra(data: &ObjectData) -> syn::Result<proc_macro2::TokenStrea
             })
         }
     }
+}
+
+#[derive(FromDeriveInput)]
+struct Simple {
+    ident: Ident,
+    generics: Generics,
+    data: ObjectData,
+}
+
+fn destruct_fields(fields: &syn::Fields, names: &[Ident]) -> proc_macro2::TokenStream {
+    match fields {
+        syn::Fields::Named(_) => {
+            quote! { { #(#names),* } }
+        }
+        syn::Fields::Unnamed(_) => {
+            quote! { (#(#names),*) }
+        }
+        syn::Fields::Unit => quote! { { .. } },
+    }
+}
+
+fn construct_fields(fields: &syn::Fields, names: &[Ident]) -> proc_macro2::TokenStream {
+    match fields {
+        syn::Fields::Named(_) => {
+            quote! { { #(#names),* } }
+        }
+        syn::Fields::Unnamed(_) => {
+            quote! { (#(#names),*) }
+        }
+        syn::Fields::Unit => quote! {},
+    }
+}
+
+fn field_names(fields: &syn::Fields) -> Vec<Ident> {
+    match fields {
+        syn::Fields::Named(fields) => fields
+            .named
+            .iter()
+            .map(|f| f.ident.clone().unwrap())
+            .collect(),
+        syn::Fields::Unnamed(fields) => fields
+            .unnamed
+            .iter()
+            .enumerate()
+            .map(|(i, f)| Ident::new(&format!("field{i}"), f.ty.span()))
+            .collect(),
+        syn::Fields::Unit => Vec::new(),
+    }
+}
+
+fn fields_simple_bounds(
+    generics: &mut Generics,
+    fields: &syn::Fields,
+    g: &BTreeSet<Ident>,
+    tr: &proc_macro2::TokenStream,
+) {
+    for field in fields {
+        let ty = &field.ty;
+        if type_contains_generics(GContext { g, always: false }, ty) {
+            generics
+                .make_where_clause()
+                .predicates
+                .push(parse_quote_spanned! { ty.span() =>
+                    #ty: #tr
+                });
+        }
+    }
+}
+
+fn simple_bounds(
+    generics: &mut Generics,
+    data: &ObjectData,
+    g: &BTreeSet<Ident>,
+    tr: &proc_macro2::TokenStream,
+) {
+    match data {
+        ObjectData::Struct(data) => fields_simple_bounds(generics, &data.fields, g, tr),
+        ObjectData::Enum(data) => {
+            for variant in &data.variants {
+                fields_simple_bounds(generics, &variant.fields, g, tr);
+            }
+        }
+    }
+}
+
+#[proc_macro_derive(XClone)]
+pub fn derive_xclone(input: TokenStream) -> TokenStream {
+    derive(input, |input| {
+        let Simple {
+            ident,
+            mut generics,
+            data,
+        } = Simple::from_derive_input(&input)?;
+        let g = bounds_g(&generics);
+        simple_bounds(&mut generics, &data, &g, &quote! { ::core::clone::Clone });
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let for_fields = |variant, fields| {
+            let names = field_names(fields);
+            let destruct = destruct_fields(fields, &names);
+            let construct = construct_fields(fields, &names);
+            let clone = names.iter().map(|ident| {
+                quote! {
+                    let #ident = ::core::clone::Clone::clone(#ident);
+                }
+            });
+            quote! { #variant #destruct => { #(#clone)* #variant #construct } }
+        };
+        let clone = match data {
+            ObjectData::Struct(data) => for_fields(quote! { Self }, &data.fields),
+            ObjectData::Enum(data) => {
+                let v = data.variants.iter().map(|variant| {
+                    let vn = &variant.ident;
+                    for_fields(quote! { #ident::#vn }, &variant.fields)
+                });
+                quote! { #(#v)* }
+            }
+        };
+        Ok(quote! {
+            impl #impl_generics ::core::clone::Clone for #ident #ty_generics #where_clause {
+                fn clone(&self) -> Self {
+                    match self {
+                        #clone
+                    }
+                }
+            }
+        })
+    })
 }
 
 #[proc_macro_attribute]
