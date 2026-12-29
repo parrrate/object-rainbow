@@ -103,7 +103,7 @@ fn parse_untagged(attrs: &[Attribute]) -> syn::Result<Option<SpannedValue<bool>>
 pub fn derive_to_output(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
-        let generics = bounds_to_output(input.generics, &input.data, &input.attrs)?;
+        let generics = bounds_to_output(input.generics, &(&input.data).try_into()?, &input.attrs)?;
         let to_output = gen_to_output(&input.data, &input.attrs)?;
         let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
@@ -164,12 +164,12 @@ fn parse_output_bounds(attrs: &[Attribute]) -> syn::Result<(bool, Vec<WherePredi
 
 fn bounds_to_output(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
 ) -> syn::Result<Generics> {
     let (u, wheres, auto) = parse_output_bounds(attrs)?;
     let g = &bounds_g(&generics);
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             let last_at = data.fields.len().saturating_sub(1);
             'field: for (i, f) in data.fields.iter().enumerate() {
