@@ -5,7 +5,7 @@ use crate::{assert_impl, extras::Extras, object_marker::ObjectMarker};
 #[pod]
 pub struct ParseBytes<F, T, E = ()> {
     extra: Extras<E>,
-    bytes: F,
+    fetch: F,
     _object: ObjectMarker<T>,
 }
 
