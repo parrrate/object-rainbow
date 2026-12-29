@@ -2359,12 +2359,12 @@ pub fn derive_canonical_extra(input: TokenStream) -> TokenStream {
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::CanonicalExtra for #target #ty_generics
-        #where_clause
-        {
-            type Extra = __Extra;
-        }
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::CanonicalExtra for #target #ty_generics
+            #where_clause
+            {
+                type Extra = __Extra;
+            }
         })
     })
 }
