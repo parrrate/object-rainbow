@@ -1127,7 +1127,7 @@ fn gen_traverse(data: &ObjectData, attrs: &[Attribute]) -> syn::Result<proc_macr
 pub fn derive_size(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
-        let size_arr = gen_size_arr(&input.data)?;
+        let size_arr = gen_size_arr(&(&input.data).try_into()?)?;
         let size = gen_size(&input.data)?;
         let mut original_generics = input.generics.clone();
         let (generics, needs_output) = bounds_size(
@@ -1276,8 +1276,8 @@ fn fields_size_arr(fields: &syn::Fields, as_enum: bool) -> proc_macro2::TokenStr
     }
 }
 
-fn gen_size_arr(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match ObjectData::try_from(data)? {
+fn gen_size_arr(data: &ObjectData) -> syn::Result<proc_macro2::TokenStream> {
+    match data {
         ObjectData::Struct(data) => Ok(fields_size_arr(&data.fields, false)),
         ObjectData::Enum(data) => {
             if let Some(v) = data.variants.first() {
