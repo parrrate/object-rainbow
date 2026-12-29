@@ -1364,7 +1364,7 @@ pub fn derive_parse(input: TokenStream) -> TokenStream {
         let (_, ty_generics, _) = generics.split_for_impl();
         let (inp, generics) =
             bounds_parse(input.generics, &(&input.data).try_into()?, &input.attrs)?;
-        let (parse, enum_parse) = gen_parse(&input.data, &input.attrs)?;
+        let (parse, enum_parse) = gen_parse(&(&input.data).try_into()?, &input.attrs)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         let enum_parse = enum_parse.map(|enum_parse| {
@@ -1536,7 +1536,7 @@ fn bounds_parse(
 }
 
 fn gen_parse(
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
 ) -> syn::Result<(proc_macro2::TokenStream, Option<proc_macro2::TokenStream>)> {
     match parse_untagged(attrs)? {
@@ -1548,7 +1548,7 @@ fn gen_parse(
             ));
         }
     };
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             let arm = fields_parse(&data.fields);
             Ok((quote! { Ok(Self #arm)}, None))
