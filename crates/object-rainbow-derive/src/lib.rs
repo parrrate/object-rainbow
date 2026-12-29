@@ -1689,7 +1689,8 @@ pub fn derive_parse_inline(input: TokenStream) -> TokenStream {
         let name = input.ident;
         let generics = input.generics.clone();
         let (_, ty_generics, _) = generics.split_for_impl();
-        let (inp, generics) = bounds_parse_inline(input.generics, &input.data, &input.attrs)?;
+        let (inp, generics) =
+            bounds_parse_inline(input.generics, &(&input.data).try_into()?, &input.attrs)?;
         let (parse_inline, enum_parse_inline) = gen_parse_inline(&input.data)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
@@ -1722,7 +1723,7 @@ pub fn derive_parse_inline(input: TokenStream) -> TokenStream {
 
 fn bounds_parse_inline(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
 ) -> syn::Result<(Ident, Generics)> {
     let (recursive, _, _, _) = parse_recursive_inline(attrs)?;
@@ -1732,7 +1733,7 @@ fn bounds_parse_inline(
     } else {
         quote!(::object_rainbow::ParseInline<#inp>)
     };
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
