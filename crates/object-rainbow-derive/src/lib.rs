@@ -2168,12 +2168,12 @@ fn gen_from_tag(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
 }
 
 fn gen_kind(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => Err(Error::new_spanned(
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => Err(Error::new_spanned(
             data.struct_token,
             "`struct`s are not supported",
         )),
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             if data.variants.is_empty() {
                 return Ok(quote! {
                     match *self {}
@@ -2191,10 +2191,6 @@ fn gen_kind(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 }
             })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
