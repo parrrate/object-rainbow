@@ -6,16 +6,15 @@ pub(crate) enum ObjectData {
 }
 
 impl TryFrom<&syn::Data> for ObjectData {
-    type Error = Error;
+    type Error = darling::Error;
 
     fn try_from(data: &syn::Data) -> Result<Self, Self::Error> {
         match data {
             syn::Data::Struct(data) => Ok(Self::Struct(data.clone())),
             syn::Data::Enum(data) => Ok(Self::Enum(data.clone())),
-            syn::Data::Union(data) => Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            )),
+            syn::Data::Union(data) => {
+                Err(Error::new_spanned(data.union_token, "`union`s are not supported").into())
+            }
         }
     }
 }
