@@ -34,6 +34,14 @@ fn bounds_g(generics: &Generics) -> BTreeSet<Ident> {
         .collect()
 }
 
+fn derive(
+    input: proc_macro::TokenStream,
+    f: impl FnOnce(DeriveInput) -> syn::Result<proc_macro2::TokenStream>,
+) -> proc_macro::TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    f(input).unwrap_or_else(Error::into_compile_error).into()
+}
+
 #[derive(Debug, FromMeta)]
 #[darling(derive_syn_parse)]
 struct RainbowArgs {
@@ -93,25 +101,24 @@ fn parse_untagged(attrs: &[Attribute]) -> syn::Result<Option<SpannedValue<bool>>
 /// ```
 #[proc_macro_derive(ToOutput, attributes(rainbow, output))]
 pub fn derive_to_output(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = match bounds_to_output(input.generics, &input.data, &input.attrs) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let to_output =
-        gen_to_output(&input.data, &input.attrs).unwrap_or_else(Error::into_compile_error);
-    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::ToOutput for #target #ty_generics #where_clause {
-            fn to_output(&self, output: &mut (impl ?::core::marker::Sized + ::object_rainbow::Output)) {
-                #to_output
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = bounds_to_output(input.generics, &input.data, &input.attrs)?;
+        let to_output = gen_to_output(&input.data, &input.attrs)?;
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::ToOutput for #target #ty_generics #where_clause {
+                fn to_output(
+                    &self,
+                    output: &mut (impl ?::core::marker::Sized + ::object_rainbow::Output),
+                ) {
+                    #to_output
+                }
             }
-        }
-    };
-    TokenStream::from(output)
+        })
+    })
 }
 
 #[derive(Debug, FromMeta)]
