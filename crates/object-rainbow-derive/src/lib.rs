@@ -2342,9 +2342,9 @@ fn fields_mn_array(fields: &syn::Fields, variant: Option<usize>) -> proc_macro2:
 
 fn gen_mn_array(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
     let tag = parse_niche_tag(attrs)?;
-    match data {
-        Data::Struct(data) => Ok(fields_mn_array(&data.fields, None)),
-        Data::Enum(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => Ok(fields_mn_array(&data.fields, None)),
+        ObjectData::Enum(data) => {
             if tag {
                 return Ok(quote! {
                     <
@@ -2360,10 +2360,6 @@ fn gen_mn_array(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::To
                 ::object_rainbow::NicheFoldOrArray<tarr![#(#mn_array),*]>
             })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
