@@ -104,7 +104,7 @@ pub fn derive_to_output(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
         let generics = bounds_to_output(input.generics, &(&input.data).try_into()?, &input.attrs)?;
-        let to_output = gen_to_output(&input.data, &input.attrs)?;
+        let to_output = gen_to_output(&(&input.data).try_into()?, &input.attrs)?;
         let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
@@ -285,9 +285,9 @@ fn fields_to_output(fields: &syn::Fields) -> proc_macro2::TokenStream {
     }
 }
 
-fn gen_to_output(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
+fn gen_to_output(data: &ObjectData, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
     let untagged = parse_untagged(attrs)?;
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             let arm = fields_to_output(&data.fields);
             Ok(quote! {
