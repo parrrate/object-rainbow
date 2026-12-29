@@ -2409,8 +2409,8 @@ pub fn derive_to_canonical_extra(input: TokenStream) -> TokenStream {
 }
 
 fn bounds_canonical_extra(mut generics: Generics, data: &Data) -> syn::Result<Generics> {
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             if let Some(f) = data.fields.iter().next() {
                 let ty = &f.ty;
                 generics
@@ -2421,7 +2421,7 @@ fn bounds_canonical_extra(mut generics: Generics, data: &Data) -> syn::Result<Ge
                     });
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             for variant in &data.variants {
                 if let Some(f) = variant.fields.iter().next() {
                     let ty = &f.ty;
@@ -2432,12 +2432,6 @@ fn bounds_canonical_extra(mut generics: Generics, data: &Data) -> syn::Result<Ge
                     );
                 }
             }
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     }
     generics.params.push(parse_quote!(__Extra));
