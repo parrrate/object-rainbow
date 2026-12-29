@@ -1857,25 +1857,24 @@ fn gen_parse_inline(
 /// ```
 #[proc_macro_derive(ParseAsInline)]
 pub fn derive_parse_as_inline(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics.clone();
-    let (_, ty_generics, _) = generics.split_for_impl();
-    let generics = match bounds_parse_as_inline(input.generics, &name) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::Parse<__I> for #target #ty_generics #where_clause {
-            fn parse(input: __I) -> ::object_rainbow::Result<Self> {
-                ::object_rainbow::ParseInline::<__I>::parse_as_inline(input)
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = input.generics.clone();
+        let (_, ty_generics, _) = generics.split_for_impl();
+        let generics = bounds_parse_as_inline(input.generics, &name)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::Parse<__I> for #target #ty_generics
+            #where_clause
+            {
+                fn parse(input: __I) -> ::object_rainbow::Result<Self> {
+                    ::object_rainbow::ParseInline::<__I>::parse_as_inline(input)
+                }
             }
-        }
-    };
-    TokenStream::from(output)
+        })
+    })
 }
 
 fn bounds_parse_as_inline(mut generics: Generics, name: &Ident) -> syn::Result<Generics> {
