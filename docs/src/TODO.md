@@ -30,8 +30,6 @@ Alisa Feistel maintains this list for herself, please do NOT treat this as an in
   - `#[derive(Ord)]`
   - `#[derive(Default)]`
   - `#[derive(Hash)]`
-  - `#[derive(Clone)]`
-  - `#[derive(Copy)]`
   - `#[derive(Debug)]`
 - collations
 - Git
