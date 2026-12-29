@@ -552,8 +552,8 @@ fn bytes_cmp_self_other(fields: &syn::Fields) -> proc_macro2::TokenStream {
 }
 
 fn gen_bytes_cmp(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             let let_self = let_self_other(&data.fields, "__self_");
             let let_other = let_self_other(&data.fields, "__other_");
             let bytes_cmp = bytes_cmp_self_other(&data.fields);
@@ -563,7 +563,7 @@ fn gen_bytes_cmp(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 }
             })
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             let arms = data.variants.iter().map(|variant| {
                 let ident = &variant.ident;
                 let let_self = let_self_other(&variant.fields, "__self_");
@@ -581,10 +581,6 @@ fn gen_bytes_cmp(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 }
             })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
