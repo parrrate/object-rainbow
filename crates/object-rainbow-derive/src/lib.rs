@@ -432,7 +432,7 @@ pub fn derive_byte_ord(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
         let generics = bounds_byte_ord(input.generics, &(&input.data).try_into()?)?;
-        let bytes_cmp = gen_bytes_cmp(&input.data)?;
+        let bytes_cmp = gen_bytes_cmp(&(&input.data).try_into()?)?;
         let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
@@ -555,8 +555,8 @@ fn bytes_cmp_self_other(fields: &syn::Fields) -> proc_macro2::TokenStream {
     quote! { ::core::cmp::Ordering::Equal #then }
 }
 
-fn gen_bytes_cmp(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match ObjectData::try_from(data)? {
+fn gen_bytes_cmp(data: &ObjectData) -> syn::Result<proc_macro2::TokenStream> {
+    match data {
         ObjectData::Struct(data) => {
             let let_self = let_self_other(&data.fields, "__self_");
             let let_other = let_self_other(&data.fields, "__other_");
