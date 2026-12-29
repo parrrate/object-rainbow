@@ -608,27 +608,28 @@ fn gen_bytes_cmp(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
 /// ```
 #[proc_macro_derive(ListHashes, attributes(topology, rainbow, hashes))]
 pub fn derive_list_hashes(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics.clone();
-    let (_, ty_generics, _) = generics.split_for_impl();
-    let generics = match bounds_list_hashes(input.generics, &input.data, &input.attrs) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let list_hashes =
-        gen_list_hashes(&input.data, &input.attrs).unwrap_or_else(Error::into_compile_error);
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::ListHashes for #target #ty_generics #where_clause {
-            fn list_hashes(&self, visitor: &mut (impl ?::core::marker::Sized + FnMut(::object_rainbow::Hash))) {
-                #list_hashes
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = input.generics.clone();
+        let (_, ty_generics, _) = generics.split_for_impl();
+        let generics = bounds_list_hashes(input.generics, &input.data, &input.attrs)?;
+        let list_hashes = gen_list_hashes(&input.data, &input.attrs)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::ListHashes for #target #ty_generics
+            #where_clause
+            {
+                fn list_hashes(
+                    &self,
+                    visitor: &mut (impl ?::core::marker::Sized + FnMut(::object_rainbow::Hash)),
+                ) {
+                    #list_hashes
+                }
             }
-        }
-    };
-    TokenStream::from(output)
+        })
+    })
 }
 
 #[derive(Debug, FromMeta)]
