@@ -2660,6 +2660,24 @@ pub fn derive_xclone(input: TokenStream) -> TokenStream {
     })
 }
 
+#[proc_macro_derive(XCopy)]
+pub fn derive_xcopy(input: TokenStream) -> TokenStream {
+    derive(input, |input| {
+        let Simple {
+            ident,
+            mut generics,
+            data,
+        } = Simple::from_derive_input(&input)?;
+        let g = bounds_g(&generics);
+        simple_bounds(&mut generics, &data, &g, &quote! { ::core::marker::Copy });
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::core::marker::Copy for #ident #ty_generics #where_clause {}
+        })
+    })
+}
+
 #[proc_macro_attribute]
 pub fn derive_for_wrapped(args: TokenStream, input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as ItemTrait);
