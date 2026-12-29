@@ -2198,29 +2198,25 @@ fn gen_kind(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
 /// ```
 #[proc_macro_derive(MaybeHasNiche, attributes(niche))]
 pub fn derive_maybe_has_niche(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let mn_array =
-        gen_mn_array(&input.data, &input.attrs).unwrap_or_else(Error::into_compile_error);
-    let (_, ty_generics, _) = input.generics.split_for_impl();
-    let generics = match bounds_maybe_has_niche(input.generics.clone(), &input.data, &input.attrs) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        const _: () = {
-            use ::object_rainbow::typenum::tarr;
+    derive(input, |input| {
+        let name = input.ident;
+        let mn_array = gen_mn_array(&input.data, &input.attrs)?;
+        let (_, ty_generics, _) = input.generics.split_for_impl();
+        let generics = bounds_maybe_has_niche(input.generics.clone(), &input.data, &input.attrs)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            const _: () = {
+                use ::object_rainbow::typenum::tarr;
 
-            #[automatically_derived]
-            impl #impl_generics ::object_rainbow::MaybeHasNiche
-            for #target #ty_generics #where_clause {
-                type MnArray = #mn_array;
-            }
-        };
-    };
-    TokenStream::from(output)
+                #[automatically_derived]
+                impl #impl_generics ::object_rainbow::MaybeHasNiche
+                for #target #ty_generics #where_clause {
+                    type MnArray = #mn_array;
+                }
+            };
+        })
+    })
 }
 
 #[derive(Debug, FromMeta)]
