@@ -2258,8 +2258,8 @@ fn bounds_maybe_has_niche(
     attrs: &[Attribute],
 ) -> syn::Result<Generics> {
     let tag = parse_niche_tag(attrs)?;
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             for f in data.fields.iter() {
                 let ty = &f.ty;
                 generics
@@ -2274,7 +2274,7 @@ fn bounds_maybe_has_niche(
                     });
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             if tag {
                 return Ok(generics);
             }
@@ -2304,12 +2304,6 @@ fn bounds_maybe_has_niche(
                     );
                 }
             }
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     }
     Ok(generics)
