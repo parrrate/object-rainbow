@@ -2218,7 +2218,11 @@ pub fn derive_maybe_has_niche(input: TokenStream) -> TokenStream {
         let name = input.ident;
         let mn_array = gen_mn_array(&input.data, &input.attrs)?;
         let (_, ty_generics, _) = input.generics.split_for_impl();
-        let generics = bounds_maybe_has_niche(input.generics.clone(), &input.data, &input.attrs)?;
+        let generics = bounds_maybe_has_niche(
+            input.generics.clone(),
+            &(&input.data).try_into()?,
+            &input.attrs,
+        )?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
@@ -2257,11 +2261,11 @@ fn parse_niche_tag(attrs: &[Attribute]) -> syn::Result<bool> {
 
 fn bounds_maybe_has_niche(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
 ) -> syn::Result<Generics> {
     let tag = parse_niche_tag(attrs)?;
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             for f in data.fields.iter() {
                 let ty = &f.ty;
