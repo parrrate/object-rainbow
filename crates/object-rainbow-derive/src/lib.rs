@@ -2216,7 +2216,7 @@ fn gen_kind(data: &ObjectData) -> syn::Result<proc_macro2::TokenStream> {
 pub fn derive_maybe_has_niche(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
-        let mn_array = gen_mn_array(&input.data, &input.attrs)?;
+        let mn_array = gen_mn_array(&(&input.data).try_into()?, &input.attrs)?;
         let (_, ty_generics, _) = input.generics.split_for_impl();
         let generics = bounds_maybe_has_niche(
             input.generics.clone(),
@@ -2346,9 +2346,9 @@ fn fields_mn_array(fields: &syn::Fields, variant: Option<usize>) -> proc_macro2:
     }
 }
 
-fn gen_mn_array(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
+fn gen_mn_array(data: &ObjectData, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
     let tag = parse_niche_tag(attrs)?;
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => Ok(fields_mn_array(&data.fields, None)),
         ObjectData::Enum(data) => {
             if tag {
