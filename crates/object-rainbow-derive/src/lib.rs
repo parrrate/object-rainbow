@@ -3049,7 +3049,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
             #derive_clone
             #derive_copy
             ::object_rainbow::XPartialEq,
-            ::core::cmp::Eq,
+            ::object_rainbow::XEq,
             #derive_ord
             #derive_default
             ::core::fmt::Debug,
