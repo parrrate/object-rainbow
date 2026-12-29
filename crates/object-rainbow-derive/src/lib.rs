@@ -445,8 +445,8 @@ pub fn derive_byte_ord(input: TokenStream) -> TokenStream {
 
 fn bounds_byte_ord(mut generics: Generics, data: &Data) -> syn::Result<Generics> {
     let g = &bounds_g(&generics);
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
                 let tr = quote!(::object_rainbow::ByteOrd);
@@ -467,7 +467,7 @@ fn bounds_byte_ord(mut generics: Generics, data: &Data) -> syn::Result<Generics>
                 }
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             for v in data.variants.iter() {
                 'field: for f in v.fields.iter() {
                     let ty = &f.ty;
@@ -497,12 +497,6 @@ fn bounds_byte_ord(mut generics: Generics, data: &Data) -> syn::Result<Generics>
                 >::Tag:
                     ::object_rainbow::ByteOrd + ::object_rainbow::InlineOutput
             });
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     }
     generics.make_where_clause().predicates.push(parse_quote! {
