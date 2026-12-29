@@ -2000,7 +2000,7 @@ pub fn derive_enum(input: TokenStream) -> TokenStream {
     let generics = input.generics;
     let length = gen_length(&input.data).unwrap_or_else(Error::into_compile_error);
     let variants = gen_variants(&input.data).unwrap_or_else(Error::into_compile_error);
-    let variant_count = gen_variant_count(&input.data);
+    let variant_count = gen_variant_count(&input.data).unwrap_or_else(Error::into_compile_error);
     let to_tag = gen_to_tag(&input.data);
     let from_tag = gen_from_tag(&input.data);
     let kind = gen_kind(&input.data);
@@ -2109,18 +2109,20 @@ fn gen_variants(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     }
 }
 
-fn gen_variant_count(data: &Data) -> proc_macro2::TokenStream {
+fn gen_variant_count(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     match data {
-        Data::Struct(data) => {
-            Error::new_spanned(data.struct_token, "`struct`s are not supported").to_compile_error()
-        }
+        Data::Struct(data) => Err(Error::new_spanned(
+            data.struct_token,
+            "`struct`s are not supported",
+        )),
         Data::Enum(data) => {
             let variant_count = data.variants.len();
-            quote! { #variant_count }
+            Ok(quote! { #variant_count })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
