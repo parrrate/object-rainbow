@@ -2110,19 +2110,15 @@ fn gen_variants(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
 }
 
 fn gen_variant_count(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => Err(Error::new_spanned(
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => Err(Error::new_spanned(
             data.struct_token,
             "`struct`s are not supported",
         )),
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             let variant_count = data.variants.len();
             Ok(quote! { #variant_count })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
