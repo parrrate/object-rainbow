@@ -23,7 +23,7 @@ use generic_array::{ArrayLength, GenericArray, functional::FunctionalSequence, s
 use hybrid_array::{Array, ArraySize};
 pub use object_rainbow_derive::{
     CanonicalExtra, Enum, InlineOutput, ListHashes, MaybeHasNiche, Parse, ParseAsInline,
-    ParseInline, Size, ToCanonicalExtra, ToOutput, Topological, XClone, XCopy, XPartialEq,
+    ParseInline, Size, ToCanonicalExtra, ToOutput, Topological, XClone, XCopy, XEq, XPartialEq,
     derive_for_wrapped, pod,
 };
 use sha2::{Digest, Sha256};
