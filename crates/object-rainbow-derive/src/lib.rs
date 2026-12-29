@@ -1115,60 +1115,56 @@ fn gen_traverse(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::To
 /// ```
 #[proc_macro_derive(Size)]
 pub fn derive_size(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let size_arr = gen_size_arr(&input.data).unwrap_or_else(Error::into_compile_error);
-    let size = gen_size(&input.data).unwrap_or_else(Error::into_compile_error);
-    let mut original_generics = input.generics.clone();
-    let (generics, needs_output) = match bounds_size(input.generics.clone(), &input.data, &size_arr)
-    {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let generics_array = generics.clone();
-    let (_, _, where_clause_array) = generics_array.split_for_impl();
-    original_generics
-        .make_where_clause()
-        .predicates
-        .push(parse_quote!(
-            Self: ::object_rainbow::SizeSumHelper<
-                SizeArray: ::object_rainbow::typenum::FoldAdd<
-                    Output: ::object_rainbow::typenum::Unsigned
+    derive(input, |input| {
+        let name = input.ident;
+        let size_arr = gen_size_arr(&input.data).unwrap_or_else(Error::into_compile_error);
+        let size = gen_size(&input.data).unwrap_or_else(Error::into_compile_error);
+        let mut original_generics = input.generics.clone();
+        let (generics, needs_output) = bounds_size(input.generics.clone(), &input.data, &size_arr)?;
+        let generics_array = generics.clone();
+        let (_, _, where_clause_array) = generics_array.split_for_impl();
+        original_generics
+            .make_where_clause()
+            .predicates
+            .push(parse_quote!(
+                Self: ::object_rainbow::SizeSumHelper<
+                    SizeArray: ::object_rainbow::typenum::FoldAdd<
+                        Output: ::object_rainbow::typenum::Unsigned
+                    >
                 >
-            >
-        ));
-    let (impl_generics, ty_generics, where_clause) = original_generics.split_for_impl();
-    let mut generics = input.generics;
-    if needs_output {
-        generics.params.push(parse_quote!(
-            __Output: ::object_rainbow::typenum::Unsigned
-        ));
-    }
-    let (impl_generics_array, _, _) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        const _: () = {
-            use ::object_rainbow::typenum::tarr;
+            ));
+        let (impl_generics, ty_generics, where_clause) = original_generics.split_for_impl();
+        let mut generics = input.generics;
+        if needs_output {
+            generics.params.push(parse_quote!(
+                __Output: ::object_rainbow::typenum::Unsigned
+            ));
+        }
+        let (impl_generics_array, _, _) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            const _: () = {
+                use ::object_rainbow::typenum::tarr;
 
-            #[automatically_derived]
-            impl #impl_generics_array ::object_rainbow::SizeSumHelper
-            for #target #ty_generics #where_clause_array {
-                const SIZE_ARRAY: usize = #size;
-                type SizeArray = #size_arr;
-            }
+                #[automatically_derived]
+                impl #impl_generics_array ::object_rainbow::SizeSumHelper
+                for #target #ty_generics #where_clause_array {
+                    const SIZE_ARRAY: usize = #size;
+                    type SizeArray = #size_arr;
+                }
 
-            #[automatically_derived]
-            impl #impl_generics ::object_rainbow::Size for #target #ty_generics #where_clause {
-                const SIZE: usize = <Self as ::object_rainbow::SizeSumHelper>::SIZE_ARRAY;
-                type Size = <
-                    <Self as ::object_rainbow::SizeSumHelper>::SizeArray
-                    as
-                    ::object_rainbow::typenum::FoldAdd
-                >::Output;
-            }
-        };
-    };
-    TokenStream::from(output)
+                #[automatically_derived]
+                impl #impl_generics ::object_rainbow::Size for #target #ty_generics #where_clause {
+                    const SIZE: usize = <Self as ::object_rainbow::SizeSumHelper>::SIZE_ARRAY;
+                    type Size = <
+                        <Self as ::object_rainbow::SizeSumHelper>::SizeArray
+                        as
+                        ::object_rainbow::typenum::FoldAdd
+                    >::Output;
+                }
+            };
+        })
+    })
 }
 
 fn bounds_size(
