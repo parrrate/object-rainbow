@@ -2562,6 +2562,29 @@ fn construct_fields(fields: &syn::Fields, names: &[Ident]) -> proc_macro2::Token
     }
 }
 
+fn destruct_fields_prefix(
+    fields: &syn::Fields,
+    names: &[Ident],
+    prefix: &str,
+) -> proc_macro2::TokenStream {
+    match fields {
+        syn::Fields::Named(_) => {
+            let names = names.iter().map(|ident| {
+                let var = Ident::new(&format!("{prefix}{ident}"), ident.span());
+                quote! { #ident: #var }
+            });
+            quote! { { #(#names),* } }
+        }
+        syn::Fields::Unnamed(_) => {
+            let names = names
+                .iter()
+                .map(|ident| Ident::new(&format!("{prefix}{ident}"), ident.span()));
+            quote! { (#(#names),*) }
+        }
+        syn::Fields::Unit => quote! { { .. } },
+    }
+}
+
 fn field_names(fields: &syn::Fields) -> Vec<Ident> {
     match fields {
         syn::Fields::Named(fields) => fields
@@ -2674,6 +2697,62 @@ pub fn derive_xcopy(input: TokenStream) -> TokenStream {
         Ok(quote! {
             #[automatically_derived]
             impl #impl_generics ::core::marker::Copy for #ident #ty_generics #where_clause {}
+        })
+    })
+}
+
+#[proc_macro_derive(XPartialEq)]
+pub fn derive_xpartial_eq(input: TokenStream) -> TokenStream {
+    derive(input, |input| {
+        let Simple {
+            ident,
+            mut generics,
+            data,
+        } = Simple::from_derive_input(&input)?;
+        let g = bounds_g(&generics);
+        simple_bounds(&mut generics, &data, &g, &quote! { ::core::cmp::PartialEq });
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let for_fields = |variant, fields| {
+            let names = field_names(fields);
+            let destruct_self = destruct_fields_prefix(fields, &names, "__self_");
+            let destruct_other = destruct_fields_prefix(fields, &names, "__other_");
+            let eq = if names.is_empty() {
+                quote! { true }
+            } else {
+                let eq = names.iter().map(|ident| {
+                    let ident_self = Ident::new(&format!("__self_{ident}"), ident.span());
+                    let ident_other = Ident::new(&format!("__other_{ident}"), ident.span());
+                    quote! {
+                        #ident_self == #ident_other
+                    }
+                });
+                quote! { #(#eq)&&* }
+            };
+            quote! { (#variant #destruct_self, #variant #destruct_other) => #eq, }
+        };
+        let clone = match data {
+            ObjectData::Struct(data) => for_fields(quote! { Self }, &data.fields),
+            ObjectData::Enum(data) => {
+                let v = data.variants.iter().map(|variant| {
+                    let vn = &variant.ident;
+                    for_fields(quote! { #ident::#vn }, &variant.fields)
+                });
+                quote! {
+                    #(#v)*
+                    _ => false,
+                }
+            }
+        };
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::core::cmp::PartialEq for #ident #ty_generics #where_clause {
+                #[allow(clippy::diverging_sub_expression)]
+                fn eq(&self, __other: &Self) -> bool {
+                    match (self, __other) {
+                        #clone
+                    }
+                }
+            }
         })
     })
 }
