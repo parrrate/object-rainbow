@@ -24,8 +24,6 @@ Alisa Feistel maintains this list for herself, please do NOT treat this as an in
 - fixed-size reverse parse-ahead
 - externally defined (de)serialisation
 - better builtin-trait `#[derive]`s
-  - `#[derive(PartialEq)]`
-  - `#[derive(Eq)]`
   - `#[derive(PartialOrd)]`
   - `#[derive(Ord)]`
   - `#[derive(Default)]`
