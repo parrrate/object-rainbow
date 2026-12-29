@@ -2394,7 +2394,8 @@ pub fn derive_to_canonical_extra(input: TokenStream) -> TokenStream {
         Ok(g) => g,
         Err(e) => return e.into_compile_error().into(),
     };
-    let canonical_extra = gen_canonical_extra(&input.data);
+    let canonical_extra =
+        gen_canonical_extra(&input.data).unwrap_or_else(Error::into_compile_error);
     let (impl_generics, _, where_clause) = generics.split_for_impl();
     let target = parse_for(&name, &input.attrs);
     let output = quote! {
@@ -2500,15 +2501,15 @@ fn fields_canonical_extra(
     }
 }
 
-fn gen_canonical_extra(data: &Data) -> proc_macro2::TokenStream {
+fn gen_canonical_extra(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     match data {
         Data::Struct(data) => {
             let arm = fields_canonical_extra(&data.fields, data.semi_token.map(|x| x.span));
-            quote! {
+            Ok(quote! {
                 match self {
                     Self #arm
                 }
-            }
+            })
         }
         Data::Enum(data) => {
             let arms = data.variants.iter().map(|variant| {
@@ -2518,15 +2519,16 @@ fn gen_canonical_extra(data: &Data) -> proc_macro2::TokenStream {
                     Self::#ident #arm
                 }
             });
-            quote! {
+            Ok(quote! {
                 match self {
                     #(#arms)*
                 }
-            }
+            })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
