@@ -428,7 +428,7 @@ pub fn derive_byte_ord(input: TokenStream) -> TokenStream {
         Ok(g) => g,
         Err(e) => return e.into_compile_error().into(),
     };
-    let bytes_cmp = gen_bytes_cmp(&input.data);
+    let bytes_cmp = gen_bytes_cmp(&input.data).unwrap_or_else(Error::into_compile_error);
     let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
     let target = parse_for(&name, &input.attrs);
     let output = quote! {
@@ -551,17 +551,17 @@ fn bytes_cmp_self_other(fields: &syn::Fields) -> proc_macro2::TokenStream {
     quote! { ::core::cmp::Ordering::Equal #then }
 }
 
-fn gen_bytes_cmp(data: &Data) -> proc_macro2::TokenStream {
+fn gen_bytes_cmp(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     match data {
         Data::Struct(data) => {
             let let_self = let_self_other(&data.fields, "__self_");
             let let_other = let_self_other(&data.fields, "__other_");
             let bytes_cmp = bytes_cmp_self_other(&data.fields);
-            quote! {
+            Ok(quote! {
                 match (self, other) {
                     (Self #let_self, Self #let_other) => #bytes_cmp,
                 }
-            }
+            })
         }
         Data::Enum(data) => {
             let arms = data.variants.iter().map(|variant| {
@@ -575,15 +575,16 @@ fn gen_bytes_cmp(data: &Data) -> proc_macro2::TokenStream {
                     (_, Self::#ident { .. }) => ::core::cmp::Ordering::Greater,
                 }
             });
-            quote! {
+            Ok(quote! {
                 match (self, other) {
                     #(#arms)*
                 }
-            }
+            })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
