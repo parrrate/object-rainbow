@@ -1725,8 +1725,8 @@ fn bounds_parse_inline(
     } else {
         quote!(::object_rainbow::ParseInline<#inp>)
     };
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
                 for attr in &f.attrs {
@@ -1748,7 +1748,7 @@ fn bounds_parse_inline(
                     });
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             for v in data.variants.iter() {
                 'field: for f in v.fields.iter() {
                     let ty = &f.ty;
@@ -1770,12 +1770,6 @@ fn bounds_parse_inline(
                     );
                 }
             }
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     }
     generics.params.push(if recursive {
