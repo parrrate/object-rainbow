@@ -3048,7 +3048,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
             #derive_enum
             #derive_clone
             #derive_copy
-            ::core::cmp::PartialEq,
+            ::object_rainbow::XPartialEq,
             ::core::cmp::Eq,
             #derive_ord
             #derive_default
