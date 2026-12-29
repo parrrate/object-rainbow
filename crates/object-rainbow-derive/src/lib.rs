@@ -2647,6 +2647,7 @@ pub fn derive_xclone(input: TokenStream) -> TokenStream {
             }
         };
         Ok(quote! {
+            #[automatically_derived]
             impl #impl_generics ::core::clone::Clone for #ident #ty_generics #where_clause {
                 fn clone(&self) -> Self {
                     match self {
