@@ -1115,7 +1115,7 @@ pub fn derive_size(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = input.ident;
     let size_arr = gen_size_arr(&input.data).unwrap_or_else(Error::into_compile_error);
-    let size = gen_size(&input.data);
+    let size = gen_size(&input.data).unwrap_or_else(Error::into_compile_error);
     let mut original_generics = input.generics.clone();
     let (generics, needs_output) = match bounds_size(input.generics.clone(), &input.data, &size_arr)
     {
@@ -1292,9 +1292,9 @@ fn fields_size(fields: &syn::Fields) -> proc_macro2::TokenStream {
     }
 }
 
-fn gen_size(data: &Data) -> proc_macro2::TokenStream {
+fn gen_size(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
     match data {
-        Data::Struct(data) => fields_size(&data.fields),
+        Data::Struct(data) => Ok(fields_size(&data.fields)),
         Data::Enum(data) => {
             if let Some(v) = data.variants.first() {
                 let size = fields_size(&v.fields);
@@ -1312,15 +1312,18 @@ fn gen_size(data: &Data) -> proc_macro2::TokenStream {
                         as  ::object_rainbow::Size
                     >::SIZE
                 };
-                quote! { #kind_size + #size }
+                Ok(quote! { #kind_size + #size })
             } else {
-                Error::new_spanned(data.enum_token, "empty `enum`s are not supported")
-                    .into_compile_error()
+                Err(Error::new_spanned(
+                    data.enum_token,
+                    "empty `enum`s are not supported",
+                ))
             }
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").into_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
