@@ -1174,8 +1174,8 @@ fn bounds_size(
     size_arr: &proc_macro2::TokenStream,
 ) -> syn::Result<(Generics, bool)> {
     let g = &bounds_g(&generics);
-    let is_enum = match data {
-        Data::Struct(data) => {
+    let is_enum = match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             for f in data.fields.iter() {
                 let ty = &f.ty;
                 if type_contains_generics(GContext { g, always: false }, ty) {
@@ -1202,7 +1202,7 @@ fn bounds_size(
                 true
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             for v in data.variants.iter() {
                 for f in v.fields.iter() {
                     let ty = &f.ty;
@@ -1225,12 +1225,6 @@ fn bounds_size(
                 #size_arr: ::object_rainbow::typenum::FoldAdd<Output = __Output>
             ));
             true
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     };
     Ok((generics, is_enum))
