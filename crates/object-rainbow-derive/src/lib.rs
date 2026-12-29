@@ -2425,7 +2425,7 @@ pub fn derive_to_canonical_extra(input: TokenStream) -> TokenStream {
         let name = input.ident;
         let generics = input.generics.clone();
         let (_, ty_generics, _) = generics.split_for_impl();
-        let generics = bounds_to_canonical_extra(input.generics, &input.data)?;
+        let generics = bounds_to_canonical_extra(input.generics, &(&input.data).try_into()?)?;
         let canonical_extra = gen_canonical_extra(&input.data)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
@@ -2442,8 +2442,8 @@ pub fn derive_to_canonical_extra(input: TokenStream) -> TokenStream {
     })
 }
 
-fn bounds_to_canonical_extra(mut generics: Generics, data: &Data) -> syn::Result<Generics> {
-    match ObjectData::try_from(data)? {
+fn bounds_to_canonical_extra(mut generics: Generics, data: &ObjectData) -> syn::Result<Generics> {
+    match data {
         ObjectData::Struct(data) => {
             if let Some(f) = data.fields.iter().next() {
                 let ty = &f.ty;
