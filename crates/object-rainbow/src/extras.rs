@@ -12,7 +12,7 @@ pub mod replace;
 pub mod tuple;
 pub mod with_inline;
 
-#[derive(Debug, Clone, Copy, ParseAsInline, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, ParseAsInline, PartialEq, Eq, PartialOrd, Ord, Default)]
 /// Only participates in [`ParseInline`] (and [`CanonicalExtra`]), by extracting the extra context.
 pub struct Extras<Extra>(pub Extra);
 
