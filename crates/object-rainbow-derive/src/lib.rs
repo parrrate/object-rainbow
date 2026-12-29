@@ -359,8 +359,8 @@ fn bounds_inline_output(
     attrs: &[Attribute],
 ) -> syn::Result<Generics> {
     let (u, wheres, auto) = parse_output_bounds(attrs)?;
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
                 for attr in &f.attrs {
@@ -382,7 +382,7 @@ fn bounds_inline_output(
                     });
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             for v in data.variants.iter() {
                 'field: for f in v.fields.iter() {
                     let ty = &f.ty;
@@ -404,12 +404,6 @@ fn bounds_inline_output(
                     );
                 }
             }
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     }
     for bound in wheres {
