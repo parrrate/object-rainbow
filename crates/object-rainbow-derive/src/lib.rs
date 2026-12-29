@@ -2502,8 +2502,8 @@ fn fields_canonical_extra(
 }
 
 fn gen_canonical_extra(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             let arm = fields_canonical_extra(&data.fields, data.semi_token.map(|x| x.span));
             Ok(quote! {
                 match self {
@@ -2511,7 +2511,7 @@ fn gen_canonical_extra(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 }
             })
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             let arms = data.variants.iter().map(|variant| {
                 let ident = &variant.ident;
                 let arm = fields_canonical_extra(&variant.fields, Some(ident.span()));
@@ -2525,10 +2525,6 @@ fn gen_canonical_extra(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 }
             })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
