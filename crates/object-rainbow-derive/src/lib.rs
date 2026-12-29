@@ -1983,93 +1983,93 @@ fn attr_str(attr: &Attribute) -> Option<String> {
 /// ```
 #[proc_macro_derive(Enum, attributes(enumtag))]
 pub fn derive_enum(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics.clone();
-    let (_, ty_generics, _) = generics.split_for_impl();
-    let generics = input.generics;
-    let length = gen_length(&input.data).unwrap_or_else(Error::into_compile_error);
-    let variants = gen_variants(&input.data).unwrap_or_else(Error::into_compile_error);
-    let variant_count = gen_variant_count(&input.data).unwrap_or_else(Error::into_compile_error);
-    let to_tag = gen_to_tag(&input.data).unwrap_or_else(Error::into_compile_error);
-    let from_tag = gen_from_tag(&input.data).unwrap_or_else(Error::into_compile_error);
-    let kind = gen_kind(&input.data).unwrap_or_else(Error::into_compile_error);
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let mut errors = Vec::new();
-    let mut enumtag = None;
-    for attr in &input.attrs {
-        if attr_str(attr).as_deref() == Some("enumtag") {
-            match parse_path(attr) {
-                Ok(path) => {
-                    if enumtag.is_some() {
-                        errors.push(Error::new_spanned(path, "duplicate tag"));
-                    } else {
-                        enumtag = Some(path);
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = input.generics.clone();
+        let (_, ty_generics, _) = generics.split_for_impl();
+        let generics = input.generics;
+        let length = gen_length(&input.data)?;
+        let variants = gen_variants(&input.data)?;
+        let variant_count = gen_variant_count(&input.data)?;
+        let to_tag = gen_to_tag(&input.data)?;
+        let from_tag = gen_from_tag(&input.data)?;
+        let kind = gen_kind(&input.data)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let mut errors = Vec::new();
+        let mut enumtag = None;
+        for attr in &input.attrs {
+            if attr_str(attr).as_deref() == Some("enumtag") {
+                match parse_path(attr) {
+                    Ok(path) => {
+                        if enumtag.is_some() {
+                            errors.push(Error::new_spanned(path, "duplicate tag"));
+                        } else {
+                            enumtag = Some(path);
+                        }
                     }
+                    Err(e) => errors.push(e),
                 }
-                Err(e) => errors.push(e),
             }
         }
-    }
-    let enumtag = enumtag.unwrap_or_else(|| {
-        parse_quote!(
-            ::object_rainbow::partial_byte_tag::PartialByteTag<#length>
-        )
-    });
-    let errors = errors.into_iter().map(|e| e.into_compile_error());
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        const _: () = {
-            #(#errors)*
+        let enumtag = enumtag.unwrap_or_else(|| {
+            parse_quote!(
+                ::object_rainbow::partial_byte_tag::PartialByteTag<#length>
+            )
+        });
+        let errors = errors.into_iter().map(|e| e.into_compile_error());
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            const _: () = {
+                #(#errors)*
 
-            use ::object_rainbow::enumkind::EnumKind;
+                use ::object_rainbow::enumkind::EnumKind;
 
-            #[derive(
-                ::core::clone::Clone,
-                ::core::marker::Copy,
-                ::object_rainbow::ParseAsInline,
-            )]
-            pub enum __Kind {
-                #variants
-            }
-
-            #[automatically_derived]
-            impl ::object_rainbow::enumkind::EnumKind for __Kind {
-                type Tag = ::object_rainbow::enumkind::EnumTag<
-                    #enumtag,
-                    #variant_count,
-                >;
-
-                fn to_tag(self) -> Self::Tag {
-                    #to_tag
+                #[derive(
+                    ::core::clone::Clone,
+                    ::core::marker::Copy,
+                    ::object_rainbow::ParseAsInline,
+                )]
+                pub enum __Kind {
+                    #variants
                 }
 
-                fn from_tag(tag: Self::Tag) -> Self {
-                    #from_tag
+                #[automatically_derived]
+                impl ::object_rainbow::enumkind::EnumKind for __Kind {
+                    type Tag = ::object_rainbow::enumkind::EnumTag<
+                        #enumtag,
+                        #variant_count,
+                    >;
+
+                    fn to_tag(self) -> Self::Tag {
+                        #to_tag
+                    }
+
+                    fn from_tag(tag: Self::Tag) -> Self {
+                        #from_tag
+                    }
                 }
-            }
 
-            impl<I: ::object_rainbow::ParseInput> ::object_rainbow::ParseInline<I> for __Kind {
-                fn parse_inline(input: &mut I) -> ::object_rainbow::Result<Self> {
-                    Ok(::object_rainbow::enumkind::EnumKind::from_tag(input.parse_inline()?))
+                impl<I: ::object_rainbow::ParseInput> ::object_rainbow::ParseInline<I> for __Kind {
+                    fn parse_inline(input: &mut I) -> ::object_rainbow::Result<Self> {
+                        Ok(::object_rainbow::enumkind::EnumKind::from_tag(input.parse_inline()?))
+                    }
                 }
-            }
 
-            impl ::object_rainbow::MaybeHasNiche for __Kind {
-                type MnArray = <#enumtag as ::object_rainbow::MaybeHasNiche>::MnArray;
-            }
-
-            #[automatically_derived]
-            impl #impl_generics ::object_rainbow::Enum for #target #ty_generics #where_clause {
-                type Kind = __Kind;
-
-                fn kind(&self) -> Self::Kind {
-                    #kind
+                impl ::object_rainbow::MaybeHasNiche for __Kind {
+                    type MnArray = <#enumtag as ::object_rainbow::MaybeHasNiche>::MnArray;
                 }
-            }
-        };
-    };
-    TokenStream::from(output)
+
+                #[automatically_derived]
+                impl #impl_generics ::object_rainbow::Enum for #target #ty_generics #where_clause {
+                    type Kind = __Kind;
+
+                    fn kind(&self) -> Self::Kind {
+                        #kind
+                    }
+                }
+            };
+        })
+    })
 }
 
 fn gen_length(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
