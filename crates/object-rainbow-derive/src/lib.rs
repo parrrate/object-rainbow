@@ -431,7 +431,7 @@ fn bounds_inline_output(
 pub fn derive_byte_ord(input: TokenStream) -> TokenStream {
     derive(input, |input| {
         let name = input.ident;
-        let generics = bounds_byte_ord(input.generics, &input.data)?;
+        let generics = bounds_byte_ord(input.generics, &(&input.data).try_into()?)?;
         let bytes_cmp = gen_bytes_cmp(&input.data)?;
         let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
@@ -447,9 +447,9 @@ pub fn derive_byte_ord(input: TokenStream) -> TokenStream {
     })
 }
 
-fn bounds_byte_ord(mut generics: Generics, data: &Data) -> syn::Result<Generics> {
+fn bounds_byte_ord(mut generics: Generics, data: &ObjectData) -> syn::Result<Generics> {
     let g = &bounds_g(&generics);
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
