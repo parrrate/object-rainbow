@@ -1353,7 +1353,8 @@ pub fn derive_parse(input: TokenStream) -> TokenStream {
         Ok(g) => g,
         Err(e) => return e.into_compile_error().into(),
     };
-    let (parse, enum_parse) = gen_parse(&input.data, &input.attrs);
+    let (parse, enum_parse) =
+        gen_parse(&input.data, &input.attrs).unwrap_or_else(|e| (e.into_compile_error(), None));
     let (impl_generics, _, where_clause) = generics.split_for_impl();
     let target = parse_for(&name, &input.attrs);
     let enum_parse = enum_parse.map(|enum_parse| {
@@ -1527,22 +1528,20 @@ fn bounds_parse(
 fn gen_parse(
     data: &Data,
     attrs: &[Attribute],
-) -> (proc_macro2::TokenStream, Option<proc_macro2::TokenStream>) {
-    match parse_untagged(attrs) {
-        Ok(None) => {}
-        Ok(Some(untagged)) => {
-            return (
-                syn::Error::new(untagged.span(), "`untagged` cannot be parsed")
-                    .into_compile_error(),
-                None,
-            );
+) -> syn::Result<(proc_macro2::TokenStream, Option<proc_macro2::TokenStream>)> {
+    match parse_untagged(attrs)? {
+        None => {}
+        Some(untagged) => {
+            return Err(syn::Error::new(
+                untagged.span(),
+                "`untagged` cannot be parsed",
+            ));
         }
-        Err(e) => return (e.into_compile_error(), None),
     };
     match data {
         Data::Struct(data) => {
             let arm = fields_parse(&data.fields);
-            (quote! { Ok(Self #arm)}, None)
+            Ok((quote! { Ok(Self #arm)}, None))
         }
         Data::Enum(data) => {
             let parse = data.variants.iter().map(|v| {
@@ -1552,7 +1551,7 @@ fn gen_parse(
                     <Self as ::object_rainbow::Enum>::Kind::#ident => Self::#ident #arm,
                 }
             });
-            (
+            Ok((
                 quote! {
                     ::object_rainbow::enumkind::EnumParse::parse_as_enum(input)
                 },
@@ -1567,12 +1566,12 @@ fn gen_parse(
                         })
                     }
                 }),
-            )
+            ))
         }
-        Data::Union(data) => (
-            Error::new_spanned(data.union_token, "`union`s are not supported").to_compile_error(),
-            None,
-        ),
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
