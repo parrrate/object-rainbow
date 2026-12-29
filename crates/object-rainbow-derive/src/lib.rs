@@ -2083,20 +2083,16 @@ pub fn derive_enum(input: TokenStream) -> TokenStream {
 }
 
 fn gen_length(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => Err(Error::new_spanned(
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => Err(Error::new_spanned(
             data.struct_token,
             "`struct`s are not supported",
         )),
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             let name = format!("U{}", data.variants.len());
             let ident = Ident::new(&name, data.variants.span());
             Ok(quote! { ::object_rainbow::typenum::#ident })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
