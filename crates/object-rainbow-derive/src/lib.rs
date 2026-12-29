@@ -2145,12 +2145,12 @@ fn gen_to_tag(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
 }
 
 fn gen_from_tag(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match data {
-        Data::Struct(data) => Err(Error::new_spanned(
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => Err(Error::new_spanned(
             data.struct_token,
             "`struct`s are not supported",
         )),
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             let from_tag = data.variants.iter().enumerate().map(|(i, v)| {
                 let ident = &v.ident;
                 quote_spanned! { ident.span() =>
@@ -2164,10 +2164,6 @@ fn gen_from_tag(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
                 }
             })
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
