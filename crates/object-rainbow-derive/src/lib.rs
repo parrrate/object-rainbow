@@ -1815,12 +1815,12 @@ fn fields_parse_inline(fields: &syn::Fields) -> proc_macro2::TokenStream {
 fn gen_parse_inline(
     data: &Data,
 ) -> syn::Result<(proc_macro2::TokenStream, Option<proc_macro2::TokenStream>)> {
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             let arm = fields_parse_inline(&data.fields);
             Ok((quote! { Ok(Self #arm) }, None))
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             let parse_inline = data.variants.iter().map(|v| {
                 let ident = &v.ident;
                 let arm = fields_parse_inline(&v.fields);
@@ -1845,10 +1845,6 @@ fn gen_parse_inline(
                 }),
             ))
         }
-        Data::Union(data) => Err(Error::new_spanned(
-            data.union_token,
-            "`union`s are not supported",
-        )),
     }
 }
 
