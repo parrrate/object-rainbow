@@ -823,7 +823,12 @@ pub fn derive_topological(input: TokenStream) -> TokenStream {
         let name = input.ident;
         let generics = input.generics.clone();
         let (_, ty_generics, _) = generics.split_for_impl();
-        let generics = bounds_topological(input.generics, &input.data, &input.attrs, &name)?;
+        let generics = bounds_topological(
+            input.generics,
+            &(&input.data).try_into()?,
+            &input.attrs,
+            &name,
+        )?;
         let traverse = gen_traverse(&input.data, &input.attrs)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
@@ -900,7 +905,7 @@ struct FieldTopologyArgs {
 
 fn bounds_topological(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
     name: &Ident,
 ) -> syn::Result<Generics> {
@@ -911,7 +916,7 @@ fn bounds_topological(
     } else {
         quote! { ::object_rainbow::Topological }
     };
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             'field: for f in data.fields.iter() {
                 let ty = &f.ty;
