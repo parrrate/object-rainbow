@@ -615,7 +615,7 @@ pub fn derive_list_hashes(input: TokenStream) -> TokenStream {
         let (_, ty_generics, _) = generics.split_for_impl();
         let generics =
             bounds_list_hashes(input.generics, &(&input.data).try_into()?, &input.attrs)?;
-        let list_hashes = gen_list_hashes(&input.data, &input.attrs)?;
+        let list_hashes = gen_list_hashes(&(&input.data).try_into()?, &input.attrs)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
@@ -756,9 +756,12 @@ fn fields_list_hashes(fields: &syn::Fields) -> proc_macro2::TokenStream {
     }
 }
 
-fn gen_list_hashes(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
+fn gen_list_hashes(
+    data: &ObjectData,
+    attrs: &[Attribute],
+) -> syn::Result<proc_macro2::TokenStream> {
     let untagged = parse_untagged(attrs)?;
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             let arm = fields_list_hashes(&data.fields);
             Ok(quote! {
