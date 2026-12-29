@@ -2842,7 +2842,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
     let yes_copy = !no_copy.into_inner();
     let derive_clone = if yes_clone {
         quote! {
-            ::core::clone::Clone,
+            ::object_rainbow::XClone,
         }
     } else {
         quote! {}
