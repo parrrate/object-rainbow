@@ -2210,7 +2210,8 @@ fn gen_kind(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
 pub fn derive_maybe_has_niche(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     let name = input.ident;
-    let mn_array = gen_mn_array(&input.data, &input.attrs);
+    let mn_array =
+        gen_mn_array(&input.data, &input.attrs).unwrap_or_else(Error::into_compile_error);
     let (_, ty_generics, _) = input.generics.split_for_impl();
     let generics = match bounds_maybe_has_niche(input.generics.clone(), &input.data, &input.attrs) {
         Ok(g) => g,
@@ -2339,32 +2340,30 @@ fn fields_mn_array(fields: &syn::Fields, variant: Option<usize>) -> proc_macro2:
     }
 }
 
-fn gen_mn_array(data: &Data, attrs: &[Attribute]) -> proc_macro2::TokenStream {
-    let tag = match parse_niche_tag(attrs) {
-        Ok(tag) => tag,
-        Err(e) => return e.into_compile_error(),
-    };
+fn gen_mn_array(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::TokenStream> {
+    let tag = parse_niche_tag(attrs)?;
     match data {
-        Data::Struct(data) => fields_mn_array(&data.fields, None),
+        Data::Struct(data) => Ok(fields_mn_array(&data.fields, None)),
         Data::Enum(data) => {
             if tag {
-                return quote! {
+                return Ok(quote! {
                     <
                         <Self as ::object_rainbow::Enum>::Kind as ::object_rainbow::MaybeHasNiche
                     >::MnArray
-                };
+                });
             }
             let mn_array = data.variants.iter().enumerate().map(|(i, v)| {
                 let mn_array = fields_mn_array(&v.fields, Some(i));
                 quote! { <#mn_array as ::object_rainbow::MnArray>::MaybeNiche }
             });
-            quote! {
+            Ok(quote! {
                 ::object_rainbow::NicheFoldOrArray<tarr![#(#mn_array),*]>
-            }
+            })
         }
-        Data::Union(data) => {
-            Error::new_spanned(data.union_token, "`union`s are not supported").into_compile_error()
-        }
+        Data::Union(data) => Err(Error::new_spanned(
+            data.union_token,
+            "`union`s are not supported",
+        )),
     }
 }
 
