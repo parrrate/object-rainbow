@@ -12,9 +12,13 @@ use syn::{
     parse_quote_spanned, spanned::Spanned,
 };
 
-use self::contains_generics::{GContext, type_contains_generics};
+use self::{
+    contains_generics::{GContext, type_contains_generics},
+    object_data::ObjectData,
+};
 
 mod contains_generics;
+mod object_data;
 
 /// leave all hope
 fn bounds_g(generics: &Generics) -> BTreeSet<Ident> {
@@ -157,8 +161,8 @@ fn bounds_to_output(
 ) -> syn::Result<Generics> {
     let (u, wheres, auto) = parse_output_bounds(attrs)?;
     let g = &bounds_g(&generics);
-    match data {
-        Data::Struct(data) => {
+    match ObjectData::try_from(data)? {
+        ObjectData::Struct(data) => {
             let last_at = data.fields.len().saturating_sub(1);
             'field: for (i, f) in data.fields.iter().enumerate() {
                 let last = i == last_at;
@@ -188,7 +192,7 @@ fn bounds_to_output(
                 }
             }
         }
-        Data::Enum(data) => {
+        ObjectData::Enum(data) => {
             for v in data.variants.iter() {
                 let last_at = v.fields.len().saturating_sub(1);
                 'field: for (i, f) in v.fields.iter().enumerate() {
@@ -219,12 +223,6 @@ fn bounds_to_output(
                     }
                 }
             }
-        }
-        Data::Union(data) => {
-            return Err(Error::new_spanned(
-                data.union_token,
-                "`union`s are not supported",
-            ));
         }
     }
     for bound in wheres {
