@@ -1362,7 +1362,8 @@ pub fn derive_parse(input: TokenStream) -> TokenStream {
         let name = input.ident;
         let generics = input.generics.clone();
         let (_, ty_generics, _) = generics.split_for_impl();
-        let (inp, generics) = bounds_parse(input.generics, &input.data, &input.attrs)?;
+        let (inp, generics) =
+            bounds_parse(input.generics, &(&input.data).try_into()?, &input.attrs)?;
         let (parse, enum_parse) = gen_parse(&input.data, &input.attrs)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
@@ -1452,7 +1453,7 @@ struct ParseArgs {
 
 fn bounds_parse(
     mut generics: Generics,
-    data: &Data,
+    data: &ObjectData,
     attrs: &[Attribute],
 ) -> syn::Result<(Ident, Generics)> {
     let (recursive, _, _, _) = parse_recursive_inline(attrs)?;
@@ -1467,7 +1468,7 @@ fn bounds_parse(
         }
         (false, false) => quote!(::object_rainbow::ParseInline<#inp>),
     };
-    match ObjectData::try_from(data)? {
+    match data {
         ObjectData::Struct(data) => {
             let last_at = data.fields.len().saturating_sub(1);
             'field: for (i, f) in data.fields.iter().enumerate() {
