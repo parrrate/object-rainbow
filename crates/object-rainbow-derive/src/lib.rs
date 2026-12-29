@@ -345,19 +345,18 @@ fn gen_to_output(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::T
 /// ```
 #[proc_macro_derive(InlineOutput)]
 pub fn derive_inline_output(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = match bounds_inline_output(input.generics, &input.data, &input.attrs) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
-        #[automatically_derived]
-        impl #impl_generics ::object_rainbow::InlineOutput for #target #ty_generics #where_clause {}
-    };
-    TokenStream::from(output)
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = bounds_inline_output(input.generics, &input.data, &input.attrs)?;
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::InlineOutput for #target #ty_generics
+            #where_clause
+            {}
+        })
+    })
 }
 
 fn bounds_inline_output(
