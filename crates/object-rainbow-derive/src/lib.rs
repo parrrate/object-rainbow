@@ -2005,7 +2005,7 @@ pub fn derive_enum(input: TokenStream) -> TokenStream {
         let (_, ty_generics, _) = generics.split_for_impl();
         let generics = input.generics;
         let length = gen_length(&(&input.data).try_into()?)?;
-        let variants = gen_variants(&input.data)?;
+        let variants = gen_variants(&(&input.data).try_into()?)?;
         let variant_count = gen_variant_count(&input.data)?;
         let to_tag = gen_to_tag(&input.data)?;
         let from_tag = gen_from_tag(&input.data)?;
@@ -2102,8 +2102,8 @@ fn gen_length(data: &ObjectData) -> syn::Result<proc_macro2::TokenStream> {
     }
 }
 
-fn gen_variants(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match ObjectData::try_from(data)? {
+fn gen_variants(data: &ObjectData) -> syn::Result<proc_macro2::TokenStream> {
+    match data {
         ObjectData::Struct(data) => Err(Error::new_spanned(
             data.struct_token,
             "`struct`s are not supported",
