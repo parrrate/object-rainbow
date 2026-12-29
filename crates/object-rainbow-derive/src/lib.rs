@@ -2867,7 +2867,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
     };
     let derive_copy = if yes_clone && yes_copy {
         quote! {
-            ::core::marker::Copy,
+            ::object_rainbow::XCopy,
         }
     } else {
         quote! {}
