@@ -2351,23 +2351,22 @@ fn gen_mn_array(data: &Data, attrs: &[Attribute]) -> syn::Result<proc_macro2::To
 
 #[proc_macro_derive(CanonicalExtra)]
 pub fn derive_canonical_extra(input: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(input as DeriveInput);
-    let name = input.ident;
-    let generics = input.generics.clone();
-    let (_, ty_generics, _) = generics.split_for_impl();
-    let generics = match bounds_canonical_extra(input.generics, &input.data) {
-        Ok(g) => g,
-        Err(e) => return e.into_compile_error().into(),
-    };
-    let (impl_generics, _, where_clause) = generics.split_for_impl();
-    let target = parse_for(&name, &input.attrs);
-    let output = quote! {
+    derive(input, |input| {
+        let name = input.ident;
+        let generics = input.generics.clone();
+        let (_, ty_generics, _) = generics.split_for_impl();
+        let generics = bounds_canonical_extra(input.generics, &input.data)?;
+        let (impl_generics, _, where_clause) = generics.split_for_impl();
+        let target = parse_for(&name, &input.attrs);
+        Ok(quote! {
         #[automatically_derived]
-        impl #impl_generics ::object_rainbow::CanonicalExtra for #target #ty_generics #where_clause {
+        impl #impl_generics ::object_rainbow::CanonicalExtra for #target #ty_generics
+        #where_clause
+        {
             type Extra = __Extra;
         }
-    };
-    TokenStream::from(output)
+        })
+    })
 }
 
 #[proc_macro_derive(ToCanonicalExtra)]
