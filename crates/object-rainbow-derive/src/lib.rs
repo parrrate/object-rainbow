@@ -7,8 +7,8 @@ use proc_macro::TokenStream;
 use proc_macro2::Span;
 use quote::{ToTokens, quote, quote_spanned};
 use syn::{
-    Attribute, Data, DeriveInput, Error, Expr, FnArg, GenericParam, Generics, Ident, ImplItem,
-    Item, ItemTrait, LitStr, TraitItem, Type, WherePredicate, parse_macro_input, parse_quote,
+    Attribute, DeriveInput, Error, Expr, FnArg, GenericParam, Generics, Ident, ImplItem, Item,
+    ItemTrait, LitStr, TraitItem, Type, WherePredicate, parse_macro_input, parse_quote,
     parse_quote_spanned, spanned::Spanned,
 };
 
@@ -2426,7 +2426,7 @@ pub fn derive_to_canonical_extra(input: TokenStream) -> TokenStream {
         let generics = input.generics.clone();
         let (_, ty_generics, _) = generics.split_for_impl();
         let generics = bounds_to_canonical_extra(input.generics, &(&input.data).try_into()?)?;
-        let canonical_extra = gen_canonical_extra(&input.data)?;
+        let canonical_extra = gen_canonical_extra(&(&input.data).try_into()?)?;
         let (impl_generics, _, where_clause) = generics.split_for_impl();
         let target = parse_for(&name, &input.attrs);
         Ok(quote! {
@@ -2504,8 +2504,8 @@ fn fields_canonical_extra(
     }
 }
 
-fn gen_canonical_extra(data: &Data) -> syn::Result<proc_macro2::TokenStream> {
-    match ObjectData::try_from(data)? {
+fn gen_canonical_extra(data: &ObjectData) -> syn::Result<proc_macro2::TokenStream> {
+    match data {
         ObjectData::Struct(data) => {
             let arm = fields_canonical_extra(&data.fields, data.semi_token.map(|x| x.span));
             Ok(quote! {
