@@ -5,7 +5,7 @@ use crate::{
     object_marker::ObjectMarker, pod,
 };
 
-#[pod]
+#[pod(no_topology)]
 #[derive(FetchBytes, Singular, CanonicalExtra, ToCanonicalExtra)]
 pub struct ParseBytes<F, T, E = ()> {
     extra: Extras<E>,
