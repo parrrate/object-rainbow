@@ -1,6 +1,9 @@
 use object_rainbow_derive::{CanonicalExtra, ToCanonicalExtra};
 
-use crate::{FetchBytes, Singular, assert_impl, extras::Extras, object_marker::ObjectMarker, pod};
+use crate::{
+    ExtraFor, Fetch, FetchBytes, FullHash, Singular, SingularFetch, assert_impl, extras::Extras,
+    object_marker::ObjectMarker, pod,
+};
 
 #[pod]
 #[derive(FetchBytes, Singular, CanonicalExtra, ToCanonicalExtra)]
@@ -24,3 +27,11 @@ assert_impl!(
     {
     }
 );
+
+impl<F: Singular, T: FullHash, E: Send + Sync + ExtraFor<T>> Fetch for ParseBytes<F, T, E> {
+    type T = T;
+
+    fn fetch(&'_ self) -> crate::FailFuture<'_, Self::T> {
+        self.fetch_checked()
+    }
+}
