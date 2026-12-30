@@ -18,7 +18,6 @@ use object_rainbow::{
     addressed::{Addressed, AddressedBytes},
     extras::fetch_extra::{ParseFetch, ParseFetchInline},
     local_fetch::Local,
-    object_marker::ObjectMarker,
     parse_bytes::ParseBytes,
 };
 
@@ -72,108 +71,7 @@ impl<T: Send + FullHash, D: Fetch<T: Send + Sync + ExtraFor<T>>> Fetch for Fetch
     }
 }
 
-#[derive(ToOutput, InlineOutput, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
-pub struct RawPoint<T, Extra = ()> {
-    extra: Extras<Extra>,
-    inner: RawPointInner,
-    object: ObjectMarker<T>,
-}
-
-impl<T, Extra> ListHashes for RawPoint<T, Extra> {
-    fn list_hashes(&self, f: &mut (impl ?Sized + FnMut(Hash))) {
-        self.inner.list_hashes(f);
-    }
-
-    fn topology_hash(&self) -> Hash {
-        self.inner.topology_hash()
-    }
-
-    fn point_count(&self) -> usize {
-        self.inner.point_count()
-    }
-}
-
-impl<T, Extra: 'static + Clone> RawPoint<T, Extra> {
-    fn from_inner(inner: RawPointInner, extra: Extra) -> Self {
-        RawPoint {
-            extra: Extras(extra),
-            inner,
-            object: Default::default(),
-        }
-    }
-}
-
-impl<T, Extra: Clone> Clone for RawPoint<T, Extra> {
-    fn clone(&self) -> Self {
-        Self {
-            extra: self.extra.clone(),
-            inner: self.inner.clone(),
-            object: Default::default(),
-        }
-    }
-}
-
-impl<T: 'static + Traversible, Extra: 'static + Send + Sync + Clone + ExtraFor<T>> Topological
-    for RawPoint<T, Extra>
-{
-    fn traverse(&self, visitor: &mut (impl ?Sized + PointVisitor)) {
-        visitor.visit(self);
-    }
-}
-
-impl<T, Extra: Send + Sync> Singular for RawPoint<T, Extra> {
-    fn hash(&self) -> Hash {
-        self.inner.hash()
-    }
-}
-
-impl<T, Extra> FetchBytes for RawPoint<T, Extra> {
-    fn fetch_bytes(&'_ self) -> FailFuture<'_, ByteNode> {
-        self.inner.fetch_bytes()
-    }
-
-    fn fetch_data(&'_ self) -> FailFuture<'_, Vec<u8>> {
-        self.inner.fetch_data()
-    }
-
-    fn fetch_bytes_local(&self) -> object_rainbow::Result<Option<ByteNode>> {
-        self.inner.fetch_bytes_local()
-    }
-
-    fn fetch_data_local(&self) -> Option<Vec<u8>> {
-        self.inner.fetch_data_local()
-    }
-
-    fn as_inner(&self) -> Option<&dyn Any> {
-        Some(&self.inner)
-    }
-
-    fn as_resolve(&self) -> Option<&Arc<dyn Resolve>> {
-        self.inner.as_resolve()
-    }
-
-    fn try_unwrap_resolve(self: Arc<Self>) -> Option<Arc<dyn Resolve>> {
-        Arc::try_unwrap(self).ok()?.inner.try_unwrap_resolve()
-    }
-}
-
-impl<T: FullHash, Extra: Send + Sync + ExtraFor<T>> Fetch for RawPoint<T, Extra> {
-    type T = T;
-
-    fn fetch(&'_ self) -> FailFuture<'_, Self::T> {
-        self.fetch_checked()
-    }
-
-    fn try_fetch_local(&self) -> object_rainbow::Result<Option<Self::T>> {
-        self.try_fetch_local_checked()
-    }
-}
-
-impl<T, Extra> AsRef<Extra> for RawPoint<T, Extra> {
-    fn as_ref(&self) -> &Extra {
-        &self.extra
-    }
-}
+pub type RawPoint<T, Extra = ()> = ParseBytes<RawPointInner, T, Extra>;
 
 impl<T> Point<T> {
     pub fn from_fetch(hash: Hash, fetch: impl 'static + Fetch<T = T>) -> Self
