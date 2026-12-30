@@ -1,9 +1,9 @@
-use object_rainbow_derive::CanonicalExtra;
+use object_rainbow_derive::{CanonicalExtra, ToCanonicalExtra};
 
 use crate::{FetchBytes, Singular, assert_impl, extras::Extras, object_marker::ObjectMarker, pod};
 
 #[pod]
-#[derive(FetchBytes, Singular, CanonicalExtra)]
+#[derive(FetchBytes, Singular, CanonicalExtra, ToCanonicalExtra)]
 pub struct ParseBytes<F, T, E = ()> {
     extra: Extras<E>,
     fetch: F,
