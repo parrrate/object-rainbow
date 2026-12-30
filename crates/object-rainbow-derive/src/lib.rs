@@ -2838,6 +2838,7 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
         };
         let fetch_bytes = call(quote! { fetch_bytes(fetch) })?;
         let fetch_data = call(quote! { fetch_data(fetch) })?;
+        let fetch_bytes_local = call(quote! { fetch_bytes_local(fetch) })?;
         Ok(quote! {
             #[automatically_derived]
             impl #impl_generics ::object_rainbow::FetchBytes for #ident #ty_generics #where_clause {
@@ -2856,6 +2857,14 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
                 > {
                     match self {
                         #fetch_data
+                    }
+                }
+
+                fn fetch_bytes_local(&self) -> ::object_rainbow::Result<
+                    ::core::option::Option<::object_rainbow::ByteNode>,
+                > {
+                    match self {
+                        #fetch_bytes_local
                     }
                 }
             }
