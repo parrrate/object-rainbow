@@ -1923,6 +1923,7 @@ name = "object-rainbow-opaque"
 version = "0.0.0-a.0"
 dependencies = [
  "object-rainbow",
+ "smol",
 ]
 
 [[package]]
