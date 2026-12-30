@@ -33,15 +33,15 @@ mod raw_inner;
 
 struct FetchExtra<T, D> {
     inner: AddressedBytes,
-    fetch: D,
+    extra: D,
     _object: PhantomData<fn() -> T>,
 }
 
 impl<T, D> FetchExtra<T, D> {
-    fn from_inner(inner: AddressedBytes, fetch: D) -> Self {
+    fn from_inner(inner: AddressedBytes, extra: D) -> Self {
         Self {
             inner,
-            fetch,
+            extra,
             _object: PhantomData,
         }
     }
@@ -67,7 +67,7 @@ impl<T: Send + FullHash, D: Fetch<T: Send + Sync + ExtraFor<T>>> Fetch for Fetch
     type T = T;
 
     fn fetch(&'_ self) -> FailFuture<'_, Self::T> {
-        self.fetch_checked_join(self.fetch.fetch())
+        self.fetch_checked_join(self.extra.fetch())
     }
 }
 
