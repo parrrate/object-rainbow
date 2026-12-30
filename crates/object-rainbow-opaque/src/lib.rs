@@ -71,18 +71,9 @@ impl Topological for dyn TraversibleDyn {
     }
 }
 
+#[derive(FetchBytes)]
 struct FetchDyn<T> {
     fetch: T,
-}
-
-impl<T: FetchBytes> FetchBytes for FetchDyn<T> {
-    fn fetch_bytes(&'_ self) -> object_rainbow::FailFuture<'_, object_rainbow::ByteNode> {
-        self.fetch.fetch_bytes()
-    }
-
-    fn fetch_data(&'_ self) -> object_rainbow::FailFuture<'_, Vec<u8>> {
-        self.fetch.fetch_data()
-    }
 }
 
 impl<T: Singular> Singular for FetchDyn<T> {
