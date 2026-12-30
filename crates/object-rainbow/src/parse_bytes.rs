@@ -1,8 +1,8 @@
 use object_rainbow_derive::{CanonicalExtra, ToCanonicalExtra};
 
 use crate::{
-    ExtraFor, Fetch, FetchBytes, FullHash, JustHash, Singular, SingularFetch, Topological,
-    Traversible, assert_impl, extras::Extras, object_marker::ObjectMarker, pod,
+    Equivalent, ExtraFor, Fetch, FetchBytes, FullHash, JustHash, Singular, SingularFetch,
+    Topological, Traversible, assert_impl, extras::Extras, object_marker::ObjectMarker, pod,
 };
 
 #[pod(no_topology)]
@@ -53,6 +53,26 @@ impl<F, T, E> ParseBytes<F, T, E> {
         Self {
             extra: Extras(extra),
             fetch,
+            _object: Default::default(),
+        }
+    }
+}
+
+impl<F, U: 'static + Equivalent<T>, T: 'static, Extra> Equivalent<ParseBytes<F, T, Extra>>
+    for ParseBytes<F, U, Extra>
+{
+    fn into_equivalent(self) -> ParseBytes<F, T, Extra> {
+        ParseBytes {
+            extra: self.extra,
+            fetch: self.fetch,
+            _object: Default::default(),
+        }
+    }
+
+    fn from_equivalent(object: ParseBytes<F, T, Extra>) -> Self {
+        Self {
+            extra: object.extra,
+            fetch: object.fetch,
             _object: Default::default(),
         }
     }
