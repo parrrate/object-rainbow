@@ -71,15 +71,9 @@ impl Topological for dyn TraversibleDyn {
     }
 }
 
-#[derive(FetchBytes)]
+#[derive(FetchBytes, Singular)]
 struct FetchDyn<T> {
     fetch: T,
-}
-
-impl<T: Singular> Singular for FetchDyn<T> {
-    fn hash(&self) -> Hash {
-        self.fetch.hash()
-    }
 }
 
 impl<T: Fetch<T: Traversible>> Fetch for FetchDyn<T> {
