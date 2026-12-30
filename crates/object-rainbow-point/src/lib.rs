@@ -78,17 +78,6 @@ trait FromInner {
     fn from_inner(inner: Self::Inner, extra: Self::Extra) -> Self;
 }
 
-trait InnerCast: FetchBytes {
-    fn inner_cast<T: FromInner>(&self, extra: &T::Extra) -> Option<T> {
-        self.as_inner()?
-            .downcast_ref()
-            .cloned()
-            .map(|inner| T::from_inner(inner, extra.clone()))
-    }
-}
-
-impl<T: ?Sized + FetchBytes> InnerCast for T {}
-
 #[derive(ToOutput, InlineOutput, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
 pub struct RawPoint<T, Extra = ()> {
     extra: Extras<Extra>,
@@ -307,17 +296,6 @@ impl<T> std::fmt::Debug for Point<T> {
             .field("hash", &self.hash)
             .field("fetch", &Arc)
             .finish()
-    }
-}
-
-impl<T> Point<T> {
-    pub fn raw<Extra: 'static + Clone>(self, extra: Extra) -> RawPoint<T, Extra> {
-        {
-            if let Some(raw) = self.fetch.inner_cast(&extra) {
-                return raw;
-            }
-        }
-        RawPointInner::new(self.hash(), self.fetch).cast(extra)
     }
 }
 
