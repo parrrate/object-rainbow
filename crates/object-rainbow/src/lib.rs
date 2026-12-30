@@ -1180,6 +1180,7 @@ pub trait Singular: Send + Sync + FetchBytes {
     }
 }
 
+/// Marker `trait` to indicate that [`ListHashes::list_hashes`] is exactly [`Singular::hash`].
 pub trait JustHash: Singular + ListHashes {}
 
 pub trait SingularFetch: Singular + Fetch {
