@@ -8,6 +8,12 @@ pub struct ParseBytes<F, T, E = ()> {
     _object: ObjectMarker<T>,
 }
 
+impl<F, T, E> AsRef<E> for ParseBytes<F, T, E> {
+    fn as_ref(&self) -> &E {
+        &self.extra
+    }
+}
+
 assert_impl!(
     impl<F, T, E> Clone for ParseBytes<F, T, E>
     where
