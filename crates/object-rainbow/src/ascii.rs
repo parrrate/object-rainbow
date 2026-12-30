@@ -5,12 +5,11 @@ use crate::{
 
 pub struct StaticAsciiSplit;
 
-impl<S: AsRef<str>> StaticMap<S> for StaticAsciiSplit {
+impl StaticMap<Zt<String>> for StaticAsciiSplit {
     type Mapped = Vec<Zt<String>>;
 
-    fn static_map(x: S) -> Self::Mapped {
-        x.as_ref()
-            .split(['\0', '\t', '\n', '\x0C', '\r', ' '].as_slice())
+    fn static_map(x: Zt<String>) -> Self::Mapped {
+        x.split(['\0', '\t', '\n', '\x0C', '\r', ' '].as_slice())
             .filter(|s| !s.is_empty())
             .map(|x| Zt::new(String::from(x)).expect("no zeroes allowed here"))
             .collect()
@@ -27,7 +26,7 @@ fn ascii_split1() -> crate::Result<()> {
     };
     type AsciiSplit1 = Compose<Map1<AsciiSplit>, OneCrossN>;
     assert_eq!(
-        AsciiSplit1::static_map((1, "a b")),
+        AsciiSplit1::static_map((1, Zt::new("a b".into())?)),
         [(1, "a".parse()?), (1, "b".parse()?)],
     );
     Ok(())
