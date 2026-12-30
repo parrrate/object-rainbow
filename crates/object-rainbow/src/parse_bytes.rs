@@ -34,4 +34,8 @@ impl<F: Singular, T: FullHash, E: Send + Sync + ExtraFor<T>> Fetch for ParseByte
     fn fetch(&'_ self) -> crate::FailFuture<'_, Self::T> {
         self.fetch_checked()
     }
+
+    fn try_fetch_local(&self) -> object_rainbow::Result<Option<Self::T>> {
+        self.try_fetch_local_checked()
+    }
 }
