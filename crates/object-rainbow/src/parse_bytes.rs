@@ -1,8 +1,8 @@
 use object_rainbow_derive::{CanonicalExtra, ToCanonicalExtra};
 
 use crate::{
-    ExtraFor, Fetch, FetchBytes, FullHash, Singular, SingularFetch, assert_impl, extras::Extras,
-    object_marker::ObjectMarker, pod,
+    ExtraFor, Fetch, FetchBytes, FullHash, JustHash, Singular, SingularFetch, Topological,
+    Traversible, assert_impl, extras::Extras, object_marker::ObjectMarker, pod,
 };
 
 #[pod(no_topology)]
@@ -16,6 +16,14 @@ pub struct ParseBytes<F, T, E = ()> {
 impl<F, T, E> AsRef<E> for ParseBytes<F, T, E> {
     fn as_ref(&self) -> &E {
         &self.extra
+    }
+}
+
+impl<F: 'static + Clone + JustHash, T: Traversible, E: 'static + Send + Sync + Clone + ExtraFor<T>>
+    Topological for ParseBytes<F, T, E>
+{
+    fn traverse(&self, visitor: &mut (impl ?Sized + crate::PointVisitor)) {
+        visitor.visit(self);
     }
 }
 
