@@ -21,15 +21,12 @@ use object_rainbow::{
     parse_bytes::ParseBytes,
 };
 
-pub use self::raw_inner::RawPointInner;
-
 #[cfg(feature = "apply")]
 pub mod apply;
 #[cfg(feature = "serde")]
 mod point_deserialize;
 #[cfg(feature = "point-serialize")]
 mod point_serialize;
-mod raw_inner;
 
 struct FetchExtra<T, D> {
     inner: AddressedBytes,
