@@ -167,26 +167,26 @@ impl ToBytes for usize {
 
 #[derive(Clone)]
 pub struct MarshalledRoot {
-    marshalled: MarshalledInner,
+    fetch: MarshalledInner,
 }
 
 impl FetchBytes for MarshalledRoot {
     fn fetch_bytes(&'_ self) -> FailFuture<'_, ByteNode> {
-        self.marshalled.fetch_bytes()
+        self.fetch.fetch_bytes()
     }
 
     fn fetch_data(&'_ self) -> FailFuture<'_, Vec<u8>> {
-        self.marshalled.fetch_data()
+        self.fetch.fetch_data()
     }
 
     fn fetch_bytes_local(&self) -> object_rainbow::Result<Option<ByteNode>> {
-        self.marshalled.fetch_bytes_local()
+        self.fetch.fetch_bytes_local()
     }
 }
 
 impl Singular for MarshalledRoot {
     fn hash(&self) -> Hash {
-        self.marshalled.hash()
+        self.fetch.hash()
     }
 }
 
@@ -234,14 +234,14 @@ pub fn marshall(map: &LocalMap, root: Hash) -> MarshalledRoot {
     }
     assert_eq!(*locations.get(&root).expect("root not saved?"), 0);
     let data = Arc::from(data);
-    let marshalled = MarshalledInner { data, root, at: 0 };
-    MarshalledRoot { marshalled }
+    let fetch = MarshalledInner { data, root, at: 0 };
+    MarshalledRoot { fetch }
 }
 
 impl ToOutput for MarshalledRoot {
     fn to_output(&self, output: &mut (impl ?Sized + Output)) {
-        self.marshalled.root.to_output(output);
-        self.marshalled.data.to_output(output);
+        self.fetch.root.to_output(output);
+        self.fetch.data.to_output(output);
     }
 }
 
@@ -252,8 +252,8 @@ impl<I: ParseInput> Parse<I> for MarshalledRoot {
     fn parse(mut input: I) -> object_rainbow::Result<Self> {
         let root = input.parse_inline()?;
         let data = Arc::<[u8]>::from(input.parse_all()?.as_ref());
-        let marshalled = MarshalledInner { data, root, at: 0 };
-        Ok(Self { marshalled })
+        let fetch = MarshalledInner { data, root, at: 0 };
+        Ok(Self { fetch })
     }
 }
 
@@ -278,11 +278,7 @@ impl<I: PointInput, T: Object<I::Extra>> Parse<I> for Marshalled<T> {
     fn parse(input: I) -> object_rainbow::Result<Self> {
         let extra = input.extra().clone();
         let root = input.parse::<MarshalledRoot>()?;
-        let object = T::parse_slice_extra(
-            root.marshalled.data()?,
-            &root.marshalled.to_resolve(),
-            &extra,
-        )?;
+        let object = T::parse_slice_extra(root.fetch.data()?, &root.fetch.to_resolve(), &extra)?;
         if object.full_hash() != root.hash() {
             return Err(object_rainbow::Error::FullHashMismatch);
         }
