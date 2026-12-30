@@ -71,13 +71,6 @@ impl<T: Send + FullHash, D: Fetch<T: Send + Sync + ExtraFor<T>>> Fetch for Fetch
     }
 }
 
-trait FromInner {
-    type Inner: 'static + Clone;
-    type Extra: 'static + Clone;
-
-    fn from_inner(inner: Self::Inner, extra: Self::Extra) -> Self;
-}
-
 #[derive(ToOutput, InlineOutput, Parse, ParseInline, CanonicalExtra, ToCanonicalExtra)]
 pub struct RawPoint<T, Extra = ()> {
     extra: Extras<Extra>,
@@ -99,11 +92,8 @@ impl<T, Extra> ListHashes for RawPoint<T, Extra> {
     }
 }
 
-impl<T, Extra: 'static + Clone> FromInner for RawPoint<T, Extra> {
-    type Inner = RawPointInner;
-    type Extra = Extra;
-
-    fn from_inner(inner: Self::Inner, extra: Self::Extra) -> Self {
+impl<T, Extra: 'static + Clone> RawPoint<T, Extra> {
+    fn from_inner(inner: RawPointInner, extra: Extra) -> Self {
         RawPoint {
             extra: Extras(extra),
             inner,

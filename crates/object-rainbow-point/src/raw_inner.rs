@@ -5,7 +5,7 @@ use object_rainbow::{
     ParseAsInline, ParseInline, PointInput, Resolve, Singular, ToOutput, addressed::AddressedBytes,
 };
 
-use crate::{FromInner, RawPoint};
+use crate::RawPoint;
 
 #[derive(Clone, ParseAsInline)]
 pub struct RawPointInner {
