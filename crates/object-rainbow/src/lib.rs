@@ -1241,6 +1241,8 @@ impl ListHashes for dyn '_ + Singular {
     }
 }
 
+impl JustHash for dyn '_ + Singular {}
+
 impl Size for dyn '_ + Singular {
     type Size = <Hash as Size>::Size;
     const SIZE: usize = <Hash as Size>::SIZE;
