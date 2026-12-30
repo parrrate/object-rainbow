@@ -2906,6 +2906,72 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
     })
 }
 
+#[proc_macro_derive(Singular)]
+pub fn derive_singular(input: TokenStream) -> TokenStream {
+    derive(input, |input| {
+        let Simple {
+            ident,
+            mut generics,
+            data,
+        } = Simple::from_derive_input(&input)?;
+        let g = bounds_g(&generics);
+        data_bounds(
+            &mut generics,
+            &data,
+            &g,
+            &quote! { ::object_rainbow::Singular },
+            &|ix, f| match f.ident.as_ref() {
+                Some(ident) => ident == "fetch",
+                None => ix == 0,
+            },
+        );
+        generics.make_where_clause().predicates.push(parse_quote! {
+            Self: ::std::marker::Sync + ::std::marker::Send
+        });
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let for_fields = |variant: proc_macro2::TokenStream,
+                          fields: &syn::Fields,
+                          tail: &proc_macro2::TokenStream| {
+            Ok(match fields {
+                syn::Fields::Named(_) => quote! {
+                    #variant { fetch, .. } => ::object_rainbow::Singular::#tail,
+                },
+                syn::Fields::Unnamed(_) => quote! {
+                    #variant(fetch, ..) => ::object_rainbow::Singular::#tail,
+                },
+                syn::Fields::Unit => {
+                    return Err(syn::Error::new(variant.span(), "nothing to fetch from"));
+                }
+            })
+        };
+        let call = |tail| match &data {
+            ObjectData::Struct(data) => for_fields(quote! { Self }, &data.fields, &tail),
+            ObjectData::Enum(data) => {
+                let v = data
+                    .variants
+                    .iter()
+                    .map(|variant| {
+                        let vn = &variant.ident;
+                        for_fields(quote! { #ident::#vn }, &variant.fields, &tail)
+                    })
+                    .collect::<syn::Result<Vec<_>>>()?;
+                Ok(quote! { #(#v)* })
+            }
+        };
+        let hash = call(quote! { hash(fetch) })?;
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::Singular for #ident #ty_generics #where_clause {
+                fn hash(&'_ self) -> ::object_rainbow::Hash {
+                    match self {
+                        #hash
+                    }
+                }
+            }
+        })
+    })
+}
+
 #[proc_macro_attribute]
 pub fn derive_for_wrapped(args: TokenStream, input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as ItemTrait);
