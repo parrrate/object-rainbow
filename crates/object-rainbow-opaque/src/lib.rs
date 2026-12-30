@@ -71,21 +71,23 @@ impl Topological for dyn TraversibleDyn {
     }
 }
 
-struct FetchDyn<T>(T);
+struct FetchDyn<T> {
+    fetch: T,
+}
 
 impl<T: FetchBytes> FetchBytes for FetchDyn<T> {
     fn fetch_bytes(&'_ self) -> object_rainbow::FailFuture<'_, object_rainbow::ByteNode> {
-        self.0.fetch_bytes()
+        self.fetch.fetch_bytes()
     }
 
     fn fetch_data(&'_ self) -> object_rainbow::FailFuture<'_, Vec<u8>> {
-        self.0.fetch_data()
+        self.fetch.fetch_data()
     }
 }
 
 impl<T: Singular> Singular for FetchDyn<T> {
     fn hash(&self) -> Hash {
-        self.0.hash()
+        self.fetch.hash()
     }
 }
 
@@ -93,13 +95,15 @@ impl<T: Fetch<T: Traversible>> Fetch for FetchDyn<T> {
     type T = Arc<dyn TraversibleDyn>;
 
     fn fetch(&'_ self) -> object_rainbow::FailFuture<'_, Self::T> {
-        Box::pin(async move { Ok(Arc::new(self.0.fetch().await?) as _) })
+        Box::pin(async move { Ok(Arc::new(self.fetch.fetch().await?) as _) })
     }
 }
 
 impl PointVisitor for dyn '_ + PointVisitorDyn {
     fn visit(&mut self, point: &(impl 'static + SingularFetch<T: Traversible> + Clone)) {
-        self.visit_dyn(Arc::new(FetchDyn(point.clone())));
+        self.visit_dyn(Arc::new(FetchDyn {
+            fetch: point.clone(),
+        }));
     }
 }
 
