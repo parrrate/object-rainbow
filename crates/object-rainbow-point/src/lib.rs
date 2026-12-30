@@ -195,14 +195,14 @@ impl<T: 'static + FullHash> Point<T> {
     pub fn from_fetch_extra<Extra: 'static + Send + Sync + Clone + ExtraFor<T>>(
         address: Address,
         resolve: Arc<dyn Resolve>,
-        fetch: impl 'static + Fetch<T = Extra>,
+        extra: impl 'static + Fetch<T = Extra>,
     ) -> Self
     where
         T: Send,
     {
         Self::from_trusted_singular(FetchExtra::from_inner(
             AddressedBytes { address, resolve },
-            fetch,
+            extra,
         ))
     }
 }
