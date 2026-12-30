@@ -3117,6 +3117,8 @@ struct PodArgs {
     no_ord: SpannedValue<bool>,
     #[darling(default)]
     no_byte_ord: SpannedValue<bool>,
+    #[darling(default)]
+    no_topology: SpannedValue<bool>,
 }
 
 #[proc_macro_attribute]
@@ -3134,6 +3136,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
             no_inline_output,
             no_ord,
             no_byte_ord,
+            no_topology,
         },
         args_error,
     ) = match syn::parse(args) {
@@ -3181,6 +3184,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
     let yes_byte_ord = !no_byte_ord.into_inner();
     let yes_size = !no_size.into_inner();
     let yes_niche = !no_niche.into_inner();
+    let yes_topology = !no_topology.into_inner();
     let derive_to_output = if yes_output {
         quote! {
             ::object_rainbow::ToOutput,
@@ -3238,6 +3242,13 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
     } else {
         quote! {}
     };
+    let derive_topology = if yes_topology {
+        quote! {
+            ::object_rainbow::Topological,
+        }
+    } else {
+        quote! {}
+    };
     let thing = quote! {
         #args_error
         #[derive(
@@ -3254,7 +3265,7 @@ pub fn pod(args: TokenStream, input: TokenStream) -> TokenStream {
             #derive_inline_output
             #derive_byte_ord
             ::object_rainbow::ListHashes,
-            ::object_rainbow::Topological,
+            #derive_topology
             #derive_parse
             #derive_parse_inline
             #derive_size
