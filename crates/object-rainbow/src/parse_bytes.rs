@@ -1,6 +1,4 @@
-use object_rainbow_derive::{FetchBytes, Singular, pod};
-
-use crate::{assert_impl, extras::Extras, object_marker::ObjectMarker};
+use crate::{FetchBytes, Singular, assert_impl, extras::Extras, object_marker::ObjectMarker, pod};
 
 #[pod]
 #[derive(FetchBytes, Singular)]
