@@ -19,6 +19,7 @@ use object_rainbow::{
     extras::fetch_extra::{ParseFetch, ParseFetchInline},
     local_fetch::Local,
     object_marker::ObjectMarker,
+    parse_bytes::ParseBytes,
 };
 
 pub use self::raw_inner::RawPointInner;
@@ -200,7 +201,7 @@ impl<T> Point<T> {
         (): ExtraFor<T>,
         T: 'static + FullHash,
     {
-        RawPointInner::from_singular(singular).cast(()).into_point()
+        Self::from_singular_fetch(ParseBytes::from_inner(singular, ()))
     }
 
     pub fn from_singular_fetch(singular: impl 'static + SingularFetch<T = T>) -> Self
