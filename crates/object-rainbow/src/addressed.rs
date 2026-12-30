@@ -50,6 +50,8 @@ impl Singular for AddressedBytes {
     }
 }
 
+impl JustHash for AddressedBytes {}
+
 impl<I: PointInput> Parse<I> for Arc<dyn '_ + Singular> {
     fn parse(input: I) -> crate::Result<Self> {
         Self::parse_as_inline(input)
