@@ -29,15 +29,15 @@ mod point_deserialize;
 mod point_serialize;
 
 struct FetchExtra<T, D> {
-    inner: AddressedBytes,
+    fetch: AddressedBytes,
     extra: D,
     _object: PhantomData<fn() -> T>,
 }
 
 impl<T, D> FetchExtra<T, D> {
-    fn from_inner(inner: AddressedBytes, extra: D) -> Self {
+    fn from_inner(fetch: AddressedBytes, extra: D) -> Self {
         Self {
-            inner,
+            fetch,
             extra,
             _object: PhantomData,
         }
@@ -46,17 +46,17 @@ impl<T, D> FetchExtra<T, D> {
 
 impl<T, D> FetchBytes for FetchExtra<T, D> {
     fn fetch_bytes(&'_ self) -> FailFuture<'_, ByteNode> {
-        self.inner.fetch_bytes()
+        self.fetch.fetch_bytes()
     }
 
     fn fetch_data(&'_ self) -> FailFuture<'_, Vec<u8>> {
-        self.inner.fetch_data()
+        self.fetch.fetch_data()
     }
 }
 
 impl<T, D: Send + Sync> Singular for FetchExtra<T, D> {
     fn hash(&self) -> Hash {
-        self.inner.hash()
+        self.fetch.hash()
     }
 }
 
