@@ -2787,6 +2787,82 @@ pub fn derive_xeq(input: TokenStream) -> TokenStream {
     })
 }
 
+#[proc_macro_derive(FetchBytes)]
+pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
+    derive(input, |input| {
+        let Simple {
+            ident,
+            mut generics,
+            data,
+        } = Simple::from_derive_input(&input)?;
+        let g = bounds_g(&generics);
+        data_bounds(
+            &mut generics,
+            &data,
+            &g,
+            &quote! { ::object_rainbow::FetchBytes },
+            &|ix, f| match f.ident.as_ref() {
+                Some(ident) => ident == "fetch",
+                None => ix == 0,
+            },
+        );
+        let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
+        let for_fields = |variant: proc_macro2::TokenStream,
+                          fields: &syn::Fields,
+                          tail: &proc_macro2::TokenStream| {
+            Ok(match fields {
+                syn::Fields::Named(_) => quote! {
+                    #variant { fetch, .. } => ::object_rainbow::FetchBytes::#tail,
+                },
+                syn::Fields::Unnamed(_) => quote! {
+                    #variant(fetch, ..) => ::object_rainbow::FetchBytes::#tail,
+                },
+                syn::Fields::Unit => {
+                    return Err(syn::Error::new(variant.span(), "nothing to fetch from"));
+                }
+            })
+        };
+        let call = |tail| match &data {
+            ObjectData::Struct(data) => for_fields(quote! { Self }, &data.fields, &tail),
+            ObjectData::Enum(data) => {
+                let v = data
+                    .variants
+                    .iter()
+                    .map(|variant| {
+                        let vn = &variant.ident;
+                        for_fields(quote! { #ident::#vn }, &variant.fields, &tail)
+                    })
+                    .collect::<syn::Result<Vec<_>>>()?;
+                Ok(quote! { #(#v)* })
+            }
+        };
+        let fetch_bytes = call(quote! { fetch_bytes(fetch) })?;
+        let fetch_data = call(quote! { fetch_data(fetch) })?;
+        Ok(quote! {
+            #[automatically_derived]
+            impl #impl_generics ::object_rainbow::FetchBytes for #ident #ty_generics #where_clause {
+                fn fetch_bytes(&'_ self) -> ::object_rainbow::FailFuture<
+                    '_,
+                    ::object_rainbow::ByteNode,
+                > {
+                    match self {
+                        #fetch_bytes
+                    }
+                }
+
+                fn fetch_data(&'_ self) -> ::object_rainbow::FailFuture<
+                    '_,
+                    ::std::vec::Vec<u8>,
+                > {
+                    match self {
+                        #fetch_data
+                    }
+                }
+            }
+        })
+    })
+}
+
 #[proc_macro_attribute]
 pub fn derive_for_wrapped(args: TokenStream, input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as ItemTrait);
