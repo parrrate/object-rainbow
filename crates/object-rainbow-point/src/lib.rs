@@ -127,12 +127,6 @@ impl<T, Extra: Send + Sync> Singular for RawPoint<T, Extra> {
     }
 }
 
-impl<T: 'static + FullHash, Extra: 'static + Send + Sync + ExtraFor<T>> RawPoint<T, Extra> {
-    pub fn into_point(self) -> Point<T> {
-        Point::from_singular_fetch(self)
-    }
-}
-
 impl<T, Extra> FetchBytes for RawPoint<T, Extra> {
     fn fetch_bytes(&'_ self) -> FailFuture<'_, ByteNode> {
         self.inner.fetch_bytes()
