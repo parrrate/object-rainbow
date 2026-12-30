@@ -20,3 +20,7 @@ owp = { workspace = true, features = ["union"] }
 
 [features]
 apply = ["dep:object-rainbow-apply"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
