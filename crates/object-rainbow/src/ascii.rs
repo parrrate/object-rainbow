@@ -11,7 +11,7 @@ impl StaticMap<Zt<String>> for StaticAsciiSplit {
     fn static_map(x: Zt<String>) -> Self::Mapped {
         x.split(['\0', '\t', '\n', '\x0C', '\r', ' '].as_slice())
             .filter(|s| !s.is_empty())
-            .map(|x| Zt::new(String::from(x)).expect("no zeroes allowed here"))
+            .map(|x| Zt::new(String::from(x)).expect("input does not contain 0"))
             .collect()
     }
 }
