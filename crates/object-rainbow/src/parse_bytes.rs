@@ -39,3 +39,13 @@ impl<F: Singular, T: FullHash, E: Send + Sync + ExtraFor<T>> Fetch for ParseByte
         self.try_fetch_local_checked()
     }
 }
+
+impl<F, T, E> ParseBytes<F, T, E> {
+    pub fn from_inner(fetch: F, extra: E) -> Self {
+        Self {
+            extra: Extras(extra),
+            fetch,
+            _object: Default::default(),
+        }
+    }
+}
