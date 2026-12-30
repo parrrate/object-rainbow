@@ -2607,11 +2607,11 @@ fn fields_bounds(
     fields: &syn::Fields,
     g: &BTreeSet<Ident>,
     tr: &proc_macro2::TokenStream,
-    when: &impl Fn(&syn::Field) -> bool,
+    when: &impl Fn(usize, &syn::Field) -> bool,
 ) {
-    for field in fields {
+    for (ix, field) in fields.iter().enumerate() {
         let ty = &field.ty;
-        if when(field) && type_contains_generics(GContext { g, always: false }, ty) {
+        if when(ix, field) && type_contains_generics(GContext { g, always: false }, ty) {
             generics
                 .make_where_clause()
                 .predicates
@@ -2627,7 +2627,7 @@ fn data_bounds(
     data: &ObjectData,
     g: &BTreeSet<Ident>,
     tr: &proc_macro2::TokenStream,
-    when: &impl Fn(&syn::Field) -> bool,
+    when: &impl Fn(usize, &syn::Field) -> bool,
 ) {
     match data {
         ObjectData::Struct(data) => fields_bounds(generics, &data.fields, g, tr, when),
@@ -2645,7 +2645,7 @@ fn simple_bounds(
     g: &BTreeSet<Ident>,
     tr: &proc_macro2::TokenStream,
 ) {
-    data_bounds(generics, data, g, tr, &|_| true);
+    data_bounds(generics, data, g, tr, &|_, _| true);
 }
 
 #[proc_macro_derive(XClone)]
