@@ -1,3 +1,7 @@
+#![forbid(unsafe_code)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+#![cfg_attr(docsrs, doc(cfg_hide(doc)))]
+
 use futures_util::{Stream, TryStreamExt, future::try_join};
 use genawaiter_try_stream::{Co, try_stream};
 #[cfg(feature = "get-mut")]

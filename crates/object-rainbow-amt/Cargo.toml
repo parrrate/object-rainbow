@@ -25,6 +25,10 @@ bulk2 = ["get-mut"]
 get-mut = ["object-rainbow/nested-mut"]
 owp = ["dep:owp", "object-rainbow/owp"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dev-dependencies]
 macro_rules_attribute.workspace = true
 owp = { workspace = true, features = ["union"] }
