@@ -22,11 +22,11 @@ serde = { workspace = true, features = ["derive"], optional = true }
 apply = ["dep:object-rainbow-apply"]
 serde = ["dep:serde"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dev-dependencies]
 macro_rules_attribute.workspace = true
 smol.workspace = true
 smol-macros.workspace = true
-
-[package.metadata.docs.rs]
-all-features = true
-rustdoc-args = ["--cfg", "docsrs"]
