@@ -28,7 +28,7 @@ mod point_deserialize;
 #[cfg(feature = "point-serialize")]
 mod point_serialize;
 
-#[derive(FetchBytes)]
+#[derive(FetchBytes, Singular)]
 struct FetchExtra<T, D> {
     fetch: AddressedBytes,
     extra: D,
@@ -42,12 +42,6 @@ impl<T, D> FetchExtra<T, D> {
             extra,
             _object: PhantomData,
         }
-    }
-}
-
-impl<T, D: Send + Sync> Singular for FetchExtra<T, D> {
-    fn hash(&self) -> Hash {
-        self.fetch.hash()
     }
 }
 
