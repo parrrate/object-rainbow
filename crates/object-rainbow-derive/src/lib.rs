@@ -2840,6 +2840,7 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
         let fetch_data = call(quote! { fetch_data(fetch) })?;
         let fetch_bytes_local = call(quote! { fetch_bytes_local(fetch) })?;
         let fetch_data_local = call(quote! { fetch_data_local(fetch) })?;
+        let as_inner = call(quote! { as_inner(fetch) })?;
         Ok(quote! {
             #[automatically_derived]
             impl #impl_generics ::object_rainbow::FetchBytes for #ident #ty_generics #where_clause {
@@ -2872,6 +2873,12 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
                 fn fetch_data_local(&self) -> ::core::option::Option<::std::vec::Vec<u8>> {
                     match self {
                         #fetch_data_local
+                    }
+                }
+
+                fn as_inner(&self) -> ::core::option::Option<&dyn ::core::any::Any> {
+                    match self {
+                        #as_inner
                     }
                 }
             }
