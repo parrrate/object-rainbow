@@ -1180,6 +1180,8 @@ pub trait Singular: Send + Sync + FetchBytes {
     }
 }
 
+pub trait JustHash: Singular + ListHashes {}
+
 pub trait SingularFetch: Singular + Fetch {
     fn fetch_checked<'a>(&'a self) -> FailFuture<'a, Self::T>
     where
