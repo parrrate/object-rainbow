@@ -126,12 +126,6 @@ impl<T, Extra: Send + Sync> Singular for RawPoint<T, Extra> {
     }
 }
 
-impl<T, Extra: 'static + Clone> RawPoint<T, Extra> {
-    pub fn cast<U>(self) -> RawPoint<U, Extra> {
-        self.inner.cast(self.extra.0)
-    }
-}
-
 impl<T: 'static + FullHash, Extra: 'static + Send + Sync + ExtraFor<T>> RawPoint<T, Extra> {
     pub fn into_point(self) -> Point<T> {
         Point::from_singular_fetch(self)
