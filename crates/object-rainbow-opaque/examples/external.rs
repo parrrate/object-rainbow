@@ -6,25 +6,25 @@ use object_rainbow::{
 };
 use object_rainbow_opaque::{Opaque, OpaqueFactory};
 
-struct External {
+struct ExternalObject {
     x: usize,
 }
 
-impl ToOutput for External {
+impl ToOutput for ExternalObject {
     fn to_output(&self, output: &mut (impl ?Sized + object_rainbow::Output)) {
         (self.x as u64).to_output(output);
     }
 }
 
-impl ListHashes for External {}
-impl Topological for External {}
+impl ListHashes for ExternalObject {}
+impl Topological for ExternalObject {}
 
 #[derive(Clone)]
 struct ExternalFactory;
 
-impl ExtraFor<External> for ExternalFactory {
-    fn parse(&self, data: &[u8], _: &Arc<dyn Resolve>) -> object_rainbow::Result<External> {
-        Ok(External {
+impl ExtraFor<ExternalObject> for ExternalFactory {
+    fn parse(&self, data: &[u8], _: &Arc<dyn Resolve>) -> object_rainbow::Result<ExternalObject> {
+        Ok(ExternalObject {
             x: data
                 .parse_as::<u64>()?
                 .try_into()
@@ -40,12 +40,12 @@ fn main() -> object_rainbow::Result<()> {
             &(Arc::new(Vec::new()) as _),
             &(Arc::new(OpaqueFactory {
                 extra: ExternalFactory,
-                object: ObjectMarker::<External>::new(),
+                object: ObjectMarker::<ExternalObject>::new(),
             }) as _),
         )?
         .0
         .any_ref()
-        .downcast_ref::<External>()
+        .downcast_ref::<ExternalObject>()
         .unwrap()
         .x;
         assert_eq!(x, 123);
