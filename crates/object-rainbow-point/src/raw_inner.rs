@@ -19,7 +19,7 @@ impl RawPointInner {
     }
 
     pub fn cast<T, Extra: 'static + Clone>(self, extra: Extra) -> RawPoint<T, Extra> {
-        RawPoint::from_inner(self, extra)
+        RawPoint::from_inner(Arc::new(self), extra)
     }
 
     pub fn from_address(address: Address, resolve: Arc<dyn Resolve>) -> Self {

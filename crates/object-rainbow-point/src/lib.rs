@@ -71,7 +71,7 @@ impl<T: Send + FullHash, D: Fetch<T: Send + Sync + ExtraFor<T>>> Fetch for Fetch
     }
 }
 
-pub type RawPoint<T, Extra = ()> = ParseBytes<RawPointInner, T, Extra>;
+pub type RawPoint<T, Extra = ()> = ParseBytes<Arc<dyn Singular>, T, Extra>;
 
 impl<T> Point<T> {
     pub fn from_fetch(hash: Hash, fetch: impl 'static + Fetch<T = T>) -> Self
