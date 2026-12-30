@@ -100,6 +100,12 @@ impl<T: Traversible> TopologicalDyn for T {
 
 pub struct ParsedOpaque(pub Arc<dyn TraversibleDyn>);
 
+impl<T: 'static + TraversibleDyn> From<T> for ParsedOpaque {
+    fn from(object: T) -> Self {
+        Self(Arc::new(object))
+    }
+}
+
 #[derive(ToOutput, ListHashes, Topological, Clone)]
 pub struct Opaque(pub Arc<dyn TraversibleDyn>);
 
