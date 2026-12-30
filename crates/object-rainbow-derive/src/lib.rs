@@ -2842,6 +2842,9 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
         let fetch_data_local = call(quote! { fetch_data_local(fetch) })?;
         let as_inner = call(quote! { as_inner(fetch) })?;
         let as_resolve = call(quote! { as_resolve(fetch) })?;
+        let try_unwrap_resolve = call(quote! {
+            try_unwrap_resolve(::std::sync::Arc::new(fetch))
+        })?;
         Ok(quote! {
             #[automatically_derived]
             impl #impl_generics ::object_rainbow::FetchBytes for #ident #ty_generics #where_clause {
@@ -2888,6 +2891,14 @@ pub fn derive_fetch_bytes(input: TokenStream) -> TokenStream {
                 > {
                     match self {
                         #as_resolve
+                    }
+                }
+
+                fn try_unwrap_resolve(
+                    self: ::std::sync::Arc<Self>,
+                ) -> ::core::option::Option<::std::sync::Arc<dyn ::object_rainbow::Resolve>> {
+                    match ::std::sync::Arc::try_unwrap(self).ok()? {
+                        #try_unwrap_resolve
                     }
                 }
             }
