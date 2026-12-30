@@ -180,3 +180,5 @@ impl<T: ToCanonicalExtra> ToCanonicalExtra for Arc<T> {
         (**self).canonical_extra()
     }
 }
+
+impl<T: JustHash> JustHash for Arc<T> {}
