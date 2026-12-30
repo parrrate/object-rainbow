@@ -1,6 +1,6 @@
 [package]
 name = "object-rainbow-apply"
-version = "0.0.0-a.8"
+version = "0.0.0-a.8+ci.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
