@@ -20,6 +20,10 @@ futures-util = { workspace = true, features = ["std"] }
 apply = ["dep:object-rainbow-apply"]
 get-mut = ["object-rainbow/nested-mut"]
 
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dev-dependencies]
 macro_rules_attribute.workspace = true
 smol.workspace = true
