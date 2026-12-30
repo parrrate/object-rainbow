@@ -28,6 +28,7 @@ mod point_deserialize;
 #[cfg(feature = "point-serialize")]
 mod point_serialize;
 
+#[derive(FetchBytes)]
 struct FetchExtra<T, D> {
     fetch: AddressedBytes,
     extra: D,
@@ -41,16 +42,6 @@ impl<T, D> FetchExtra<T, D> {
             extra,
             _object: PhantomData,
         }
-    }
-}
-
-impl<T, D> FetchBytes for FetchExtra<T, D> {
-    fn fetch_bytes(&'_ self) -> FailFuture<'_, ByteNode> {
-        self.fetch.fetch_bytes()
-    }
-
-    fn fetch_data(&'_ self) -> FailFuture<'_, Vec<u8>> {
-        self.fetch.fetch_data()
     }
 }
 
