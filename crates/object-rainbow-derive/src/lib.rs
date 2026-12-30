@@ -2602,15 +2602,16 @@ fn field_names(fields: &syn::Fields) -> Vec<Ident> {
     }
 }
 
-fn fields_simple_bounds(
+fn fields_bounds(
     generics: &mut Generics,
     fields: &syn::Fields,
     g: &BTreeSet<Ident>,
     tr: &proc_macro2::TokenStream,
+    when: &impl Fn(&syn::Field) -> bool,
 ) {
     for field in fields {
         let ty = &field.ty;
-        if type_contains_generics(GContext { g, always: false }, ty) {
+        if when(field) && type_contains_generics(GContext { g, always: false }, ty) {
             generics
                 .make_where_clause()
                 .predicates
@@ -2621,20 +2622,30 @@ fn fields_simple_bounds(
     }
 }
 
+fn data_bounds(
+    generics: &mut Generics,
+    data: &ObjectData,
+    g: &BTreeSet<Ident>,
+    tr: &proc_macro2::TokenStream,
+    when: &impl Fn(&syn::Field) -> bool,
+) {
+    match data {
+        ObjectData::Struct(data) => fields_bounds(generics, &data.fields, g, tr, when),
+        ObjectData::Enum(data) => {
+            for variant in &data.variants {
+                fields_bounds(generics, &variant.fields, g, tr, when);
+            }
+        }
+    }
+}
+
 fn simple_bounds(
     generics: &mut Generics,
     data: &ObjectData,
     g: &BTreeSet<Ident>,
     tr: &proc_macro2::TokenStream,
 ) {
-    match data {
-        ObjectData::Struct(data) => fields_simple_bounds(generics, &data.fields, g, tr),
-        ObjectData::Enum(data) => {
-            for variant in &data.variants {
-                fields_simple_bounds(generics, &variant.fields, g, tr);
-            }
-        }
-    }
+    data_bounds(generics, data, g, tr, &|_| true);
 }
 
 #[proc_macro_derive(XClone)]
