@@ -149,6 +149,9 @@ impl<T: 'static + InlineTraversibleDyn> From<T> for ParsedOpaqueInline {
 #[derive(ToOutput, ListHashes, Topological, Clone)]
 pub struct Opaque(pub Arc<dyn TraversibleDyn>);
 
+#[derive(ToOutput, ListHashes, Topological, Clone)]
+pub struct OpaqueInline(pub Arc<dyn InlineTraversibleDyn>);
+
 pub type OpaqueExtra = Arc<dyn ExtraFor<ParsedOpaque> + Send + Sync + 'static>;
 
 impl<I: PointInput<Extra = OpaqueExtra>> Parse<I> for Opaque {
