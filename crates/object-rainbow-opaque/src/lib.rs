@@ -77,6 +77,12 @@ impl ListHashes for dyn TraversibleDyn {
     }
 }
 
+impl ListHashes for dyn InlineTraversibleDyn {
+    fn list_hashes(&self, f: &mut (impl ?Sized + FnMut(Hash))) {
+        self.as_non_inline().list_hashes(f);
+    }
+}
+
 impl<T: ?Sized + PointVisitor> PointVisitorDyn for T {
     fn visit_dyn(&mut self, point: Arc<dyn SingularFetch<T = Arc<dyn TraversibleDyn>>>) {
         self.visit(&point);
