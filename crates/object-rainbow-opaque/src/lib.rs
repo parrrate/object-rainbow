@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
 use object_rainbow::{
-    AsAny, ExtraFor, Fetch, FetchBytes, Hash, ListHashes, Output, Parse, PointInput, PointVisitor,
-    Singular, SingularFetch, ToOutput, Topological, Traversible, object_marker::ObjectMarker, pod,
+    AsAny, CanonicalObject, ExtraFor, Fetch, FetchBytes, Hash, ListHashes, Output, Parse,
+    PointInput, PointVisitor, Singular, SingularFetch, ToOutput, Topological, Traversible,
+    object_marker::ObjectMarker, pod,
 };
 
 pub trait ToOutputDyn {
@@ -135,5 +136,14 @@ impl<
         Ok(Self(Arc::new(
             extra.extra.parse(&input.parse_all()?, &resolve)?,
         )))
+    }
+}
+
+impl<Extra: CanonicalObject<Object = T>, T> From<Extra> for OpaqueParser<Extra, T> {
+    fn from(extra: Extra) -> Self {
+        Self {
+            extra,
+            object: Default::default(),
+        }
     }
 }
