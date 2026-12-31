@@ -1,8 +1,7 @@
 use std::sync::Arc;
 
 use object_rainbow::{
-    CanonicalObject, ExtraFor, ListHashes, ParseAs, ParseSliceExtra, Resolve, ToOutput,
-    Topological, object_marker::ObjectMarker,
+    CanonicalObject, ExtraFor, ListHashes, ParseAs, ParseSliceExtra, Resolve, ToOutput, Topological,
 };
 use object_rainbow_opaque::{Opaque, OpaqueParser};
 
@@ -42,10 +41,7 @@ fn main() -> object_rainbow::Result<()> {
         let x = Opaque::parse_slice_extra(
             &123u64.vec(),
             &(Arc::new(Vec::new()) as _),
-            &(Arc::new(OpaqueParser {
-                extra: ExternalParser,
-                object: ObjectMarker::<ExternalObject>::new(),
-            }) as _),
+            &(Arc::new(OpaqueParser::from(ExternalParser)) as _),
         )?
         .0
         .any_ref()
