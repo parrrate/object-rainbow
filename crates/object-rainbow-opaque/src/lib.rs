@@ -65,6 +65,12 @@ impl ToOutput for dyn TraversibleDyn {
     }
 }
 
+impl ToOutput for dyn InlineTraversibleDyn {
+    fn to_output(&self, output: &mut (impl ?Sized + Output)) {
+        self.as_non_inline().to_output(output);
+    }
+}
+
 impl ListHashes for dyn TraversibleDyn {
     fn list_hashes(&self, f: &mut (impl ?Sized + FnMut(Hash))) {
         self.list_hashes_dyn(&mut &mut *f);
