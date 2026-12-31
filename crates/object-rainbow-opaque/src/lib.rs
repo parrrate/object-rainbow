@@ -195,6 +195,20 @@ impl<
     }
 }
 
+impl<
+    Extra: 'static + Clone + ExtraForInline<T>,
+    T: Send + Sync + Traversible + InlineOutput,
+    I: PointInput<Extra = OpaqueParser<Extra, T>>,
+> ParseInline<I> for ParsedOpaqueInline
+{
+    fn parse_inline(input: &mut I) -> object_rainbow::Result<Self> {
+        let extra = input.extra().clone();
+        Ok(Self(Arc::new(input.borrow_regular(|input| {
+            input.with_inline_extra((), |input| extra.parse_for_inline(input))
+        })?)))
+    }
+}
+
 impl<Extra: CanonicalObject<Object = T>, T> From<Extra> for OpaqueParser<Extra, T> {
     fn from(extra: Extra) -> Self {
         Self {
