@@ -16,6 +16,8 @@ impl<T: ?Sized + ToOutput> ToOutputDyn for T {
     }
 }
 
+pub trait InlineOutputDyn: ToOutputDyn {}
+
 pub trait ListHashesDyn {
     fn list_hashes_dyn(&self, f: &mut dyn FnMut(Hash));
 }
