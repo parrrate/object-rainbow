@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use object_rainbow::{
     AsAny, CanonicalObject, ExtraFor, ExtraForInline, Fetch, FetchBytes, Hash, InlineOutput,
-    ListHashes, Output, Parse, PointInput, PointVisitor, Singular, SingularFetch, ToOutput,
-    Topological, Traversible, object_marker::ObjectMarker, pod,
+    ListHashes, Output, Parse, ParseAsInline, PointInput, PointVisitor, Singular, SingularFetch,
+    ToOutput, Topological, Traversible, object_marker::ObjectMarker, pod,
 };
 
 pub trait ToOutputDyn {
@@ -149,7 +149,7 @@ impl<T: 'static + InlineTraversibleDyn> From<T> for ParsedOpaqueInline {
 #[derive(ToOutput, ListHashes, Topological, Clone)]
 pub struct Opaque(pub Arc<dyn TraversibleDyn>);
 
-#[derive(ToOutput, ListHashes, Topological, Clone)]
+#[derive(ToOutput, ListHashes, Topological, Clone, ParseAsInline)]
 pub struct OpaqueInline(pub Arc<dyn InlineTraversibleDyn>);
 
 pub type OpaqueExtra = Arc<dyn ExtraFor<ParsedOpaque> + Send + Sync + 'static>;
