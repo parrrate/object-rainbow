@@ -44,6 +44,8 @@ impl<T: ?Sized + Send + Sync + ToOutputDyn + TopologicalDyn + AsAny> Traversible
 
 pub trait InlineTraversibleDyn: TraversibleDyn + InlineOutputDyn {}
 
+impl<T: ?Sized + TraversibleDyn + InlineOutputDyn> InlineTraversibleDyn for T {}
+
 impl ToOutput for dyn TraversibleDyn {
     fn to_output(&self, output: &mut (impl ?Sized + Output)) {
         self.to_output_dyn(&mut &mut *output);
