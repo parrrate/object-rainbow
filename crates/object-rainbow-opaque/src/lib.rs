@@ -38,9 +38,12 @@ pub trait TopologicalDyn: ListHashesDyn {
     fn traverse_dyn(&self, visitor: &mut dyn PointVisitorDyn);
 }
 
-pub trait TraversibleDyn: Send + Sync + ToOutputDyn + TopologicalDyn + AsAny {}
+pub trait TraversibleDyn: 'static + Send + Sync + ToOutputDyn + TopologicalDyn + AsAny {}
 
-impl<T: ?Sized + Send + Sync + ToOutputDyn + TopologicalDyn + AsAny> TraversibleDyn for T {}
+impl<T: 'static + ?Sized + Send + Sync + ToOutputDyn + TopologicalDyn + AsAny> TraversibleDyn
+    for T
+{
+}
 
 pub trait InlineTraversibleDyn: TraversibleDyn + InlineOutputDyn {}
 
