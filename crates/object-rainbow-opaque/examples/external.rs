@@ -20,9 +20,9 @@ impl ListHashes for ExternalObject {}
 impl Topological for ExternalObject {}
 
 #[derive(Clone)]
-struct ExternalFactory;
+struct ExternalParser;
 
-impl ExtraFor<ExternalObject> for ExternalFactory {
+impl ExtraFor<ExternalObject> for ExternalParser {
     fn parse(&self, data: &[u8], _: &Arc<dyn Resolve>) -> object_rainbow::Result<ExternalObject> {
         Ok(ExternalObject {
             x: data
@@ -39,7 +39,7 @@ fn main() -> object_rainbow::Result<()> {
             &123u64.vec(),
             &(Arc::new(Vec::new()) as _),
             &(Arc::new(OpaqueFactory {
-                extra: ExternalFactory,
+                extra: ExternalParser,
                 object: ObjectMarker::<ExternalObject>::new(),
             }) as _),
         )?
