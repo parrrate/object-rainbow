@@ -110,7 +110,9 @@ impl<T: 'static + TraversibleDyn> From<T> for ParsedOpaque {
 #[derive(ToOutput, ListHashes, Topological, Clone)]
 pub struct Opaque(pub Arc<dyn TraversibleDyn>);
 
-impl<I: PointInput<Extra = Arc<dyn Send + Sync + ExtraFor<ParsedOpaque>>>> Parse<I> for Opaque {
+pub type OpaqueExtra = Arc<dyn ExtraFor<ParsedOpaque> + Send + Sync + 'static>;
+
+impl<I: PointInput<Extra = OpaqueExtra>> Parse<I> for Opaque {
     fn parse(input: I) -> object_rainbow::Result<Self> {
         let extra = input.extra().clone();
         let resolve = input.resolve().clone();
