@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use object_rainbow::{
     AsAny, CanonicalObject, ExtraFor, ExtraForInline, Fetch, FetchBytes, Hash, InlineOutput,
-    ListHashes, Output, Parse, ParseAsInline, PointInput, PointVisitor, Singular, SingularFetch,
-    ToOutput, Topological, Traversible, object_marker::ObjectMarker, pod,
+    ListHashes, Output, Parse, ParseAsInline, ParseInline, PointInput, PointVisitor, Singular,
+    SingularFetch, ToOutput, Topological, Traversible, object_marker::ObjectMarker, pod,
 };
 
 pub trait ToOutputDyn {
@@ -161,6 +161,15 @@ impl<I: PointInput<Extra = OpaqueExtra>> Parse<I> for Opaque {
         let extra = input.extra().clone();
         let resolve = input.resolve().clone();
         Ok(Self((*extra).parse(&input.parse_all()?, &resolve)?.0))
+    }
+}
+
+impl<I: PointInput<Extra = OpaqueInlineExtra>> ParseInline<I> for OpaqueInline {
+    fn parse_inline(input: &mut I) -> object_rainbow::Result<Self> {
+        let extra = input.extra().clone();
+        input.borrow_regular(|input| {
+            input.with_inline_extra((), |input| extra.parse_for_inline(input))
+        })
     }
 }
 
