@@ -2022,6 +2022,8 @@ assert_impl!(
     }
 );
 
+pub trait ExtraForInline<T> {}
+
 #[test]
 fn options() {
     type T0 = ();
