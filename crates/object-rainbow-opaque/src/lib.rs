@@ -97,6 +97,12 @@ impl Topological for dyn TraversibleDyn {
     }
 }
 
+impl Topological for dyn InlineTraversibleDyn {
+    fn traverse(&self, visitor: &mut (impl ?Sized + PointVisitor)) {
+        self.as_non_inline().traverse(visitor);
+    }
+}
+
 #[derive(FetchBytes, Singular)]
 struct FetchDyn<T> {
     fetch: T,
