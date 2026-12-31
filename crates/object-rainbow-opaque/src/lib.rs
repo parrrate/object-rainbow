@@ -50,6 +50,10 @@ impl dyn InlineTraversibleDyn {
     pub fn as_non_inline(&self) -> &dyn TraversibleDyn {
         self
     }
+
+    pub fn into_non_inline(self: Arc<Self>) -> Arc<dyn TraversibleDyn> {
+        self
+    }
 }
 
 impl ToOutput for dyn TraversibleDyn {
