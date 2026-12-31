@@ -132,6 +132,8 @@ impl<T: Traversible> TopologicalDyn for T {
 
 pub struct ParsedOpaque(pub Arc<dyn TraversibleDyn>);
 
+pub struct ParsedOpaqueInline(pub Arc<dyn InlineTraversibleDyn>);
+
 impl<T: 'static + TraversibleDyn> From<T> for ParsedOpaque {
     fn from(object: T) -> Self {
         Self(Arc::new(object))
