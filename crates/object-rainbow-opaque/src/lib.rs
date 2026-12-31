@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use object_rainbow::{
-    AsAny, CanonicalObject, ExtraFor, Fetch, FetchBytes, Hash, ListHashes, Output, Parse,
-    PointInput, PointVisitor, Singular, SingularFetch, ToOutput, Topological, Traversible,
+    AsAny, CanonicalObject, ExtraFor, Fetch, FetchBytes, Hash, InlineOutput, ListHashes, Output,
+    Parse, PointInput, PointVisitor, Singular, SingularFetch, ToOutput, Topological, Traversible,
     object_marker::ObjectMarker, pod,
 };
 
@@ -17,6 +17,8 @@ impl<T: ?Sized + ToOutput> ToOutputDyn for T {
 }
 
 pub trait InlineOutputDyn: ToOutputDyn {}
+
+impl<T: ?Sized + InlineOutput> InlineOutputDyn for T {}
 
 pub trait ListHashesDyn {
     fn list_hashes_dyn(&self, f: &mut dyn FnMut(Hash));
