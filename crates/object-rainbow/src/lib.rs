@@ -2022,7 +2022,9 @@ assert_impl!(
     }
 );
 
-pub trait ExtraForInline<T> {}
+pub trait ExtraForInline<T> {
+    fn parse_inline(&self, input: &mut Input<'_>) -> Result<T>;
+}
 
 #[test]
 fn options() {
