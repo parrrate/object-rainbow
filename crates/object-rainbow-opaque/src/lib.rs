@@ -46,6 +46,12 @@ pub trait InlineTraversibleDyn: TraversibleDyn + InlineOutputDyn {}
 
 impl<T: ?Sized + TraversibleDyn + InlineOutputDyn> InlineTraversibleDyn for T {}
 
+impl dyn InlineTraversibleDyn {
+    pub fn as_non_inline(&self) -> &dyn TraversibleDyn {
+        self
+    }
+}
+
 impl ToOutput for dyn TraversibleDyn {
     fn to_output(&self, output: &mut (impl ?Sized + Output)) {
         self.to_output_dyn(&mut &mut *output);
