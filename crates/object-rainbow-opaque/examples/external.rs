@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use object_rainbow::{
-    ExtraFor, ListHashes, ParseAs, ParseSliceExtra, Resolve, ToOutput, Topological,
-    object_marker::ObjectMarker,
+    CanonicalObject, ExtraFor, ListHashes, ParseAs, ParseSliceExtra, Resolve, ToOutput,
+    Topological, object_marker::ObjectMarker,
 };
 use object_rainbow_opaque::{Opaque, OpaqueParser};
 
@@ -31,6 +31,10 @@ impl ExtraFor<ExternalObject> for ExternalParser {
                 .map_err(|_| object_rainbow::Error::UnsupportedLength)?,
         })
     }
+}
+
+impl CanonicalObject for ExternalParser {
+    type Object = ExternalObject;
 }
 
 fn main() -> object_rainbow::Result<()> {
