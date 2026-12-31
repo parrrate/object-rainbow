@@ -2026,6 +2026,12 @@ pub trait ExtraForInline<T> {
     fn parse_for_inline(&self, input: &mut Input<'_>) -> Result<T>;
 }
 
+impl<T: for<'a> ParseInline<Input<'a, E>>, E: 'static + Clone> ExtraForInline<T> for E {
+    fn parse_for_inline(&self, input: &mut Input<'_>) -> Result<T> {
+        input.parse_inline_extra(self.clone())
+    }
+}
+
 #[test]
 fn options() {
     type T0 = ();
