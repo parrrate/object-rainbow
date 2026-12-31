@@ -4,7 +4,7 @@ use object_rainbow::{
     ExtraFor, ListHashes, ParseAs, ParseSliceExtra, Resolve, ToOutput, Topological,
     object_marker::ObjectMarker,
 };
-use object_rainbow_opaque::{Opaque, OpaqueFactory};
+use object_rainbow_opaque::{Opaque, OpaqueParser};
 
 struct ExternalObject {
     x: usize,
@@ -38,7 +38,7 @@ fn main() -> object_rainbow::Result<()> {
         let x = Opaque::parse_slice_extra(
             &123u64.vec(),
             &(Arc::new(Vec::new()) as _),
-            &(Arc::new(OpaqueFactory {
+            &(Arc::new(OpaqueParser {
                 extra: ExternalParser,
                 object: ObjectMarker::<ExternalObject>::new(),
             }) as _),

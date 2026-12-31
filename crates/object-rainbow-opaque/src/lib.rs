@@ -118,7 +118,7 @@ impl<I: PointInput<Extra = Arc<dyn Send + Sync + ExtraFor<ParsedOpaque>>>> Parse
 }
 
 #[pod]
-pub struct OpaqueFactory<Extra, T> {
+pub struct OpaqueParser<Extra, T> {
     pub extra: Extra,
     pub object: ObjectMarker<T>,
 }
@@ -126,7 +126,7 @@ pub struct OpaqueFactory<Extra, T> {
 impl<
     Extra: Clone + ExtraFor<T>,
     T: Send + Sync + Traversible,
-    I: PointInput<Extra = OpaqueFactory<Extra, T>>,
+    I: PointInput<Extra = OpaqueParser<Extra, T>>,
 > Parse<I> for ParsedOpaque
 {
     fn parse(input: I) -> object_rainbow::Result<Self> {
