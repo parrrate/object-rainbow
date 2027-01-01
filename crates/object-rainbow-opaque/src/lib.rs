@@ -217,3 +217,9 @@ impl<Extra: CanonicalObject<Object = T>, T> From<Extra> for OpaqueParser<Extra, 
         }
     }
 }
+
+impl From<OpaqueInline> for Opaque {
+    fn from(OpaqueInline(object): OpaqueInline) -> Self {
+        Self(object)
+    }
+}
